@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- The extension icon. Render with render.sh: #128 has the store's 16 px
+     transparent margin, #48 and #16 fill the canvas so they stay legible. -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent}
+svg{display:block}
+</style></head><body>
+<svg id="i" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g id="art">
+    <rect x="16" y="16" width="96" height="96" rx="24" fill="#1D1F23"/>
+    <!-- a tag, the app's own shape, pointing right -->
+    <path d="M33 43h40l21 21-21 21H33a7 7 0 0 1-7-7V50a7 7 0 0 1 7-7z" fill="#FF5917"/>
+    <!-- speed: a bolt cut into the tag -->
+    <path d="M60 49 46 67h11l-4 13 15-19H57z" fill="#fff"/>
+  </g>
+</svg>
+<script>
+const s = +location.hash.slice(1) || 128;
+const svg = document.getElementById('i');
+svg.setAttribute('width', s); svg.setAttribute('height', s);
+if (s < 128) svg.setAttribute('viewBox', '16 16 96 96'); // full bleed when small
+</script>
+</body></html>

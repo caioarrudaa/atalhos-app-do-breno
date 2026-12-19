@@ -1,0 +1,141 @@
+// app do breno: "salvar e adicionar outro"
+// Saves the open add form, then reopens a blank form of the same category
+// with the cursor in the amount field. Shortcut: Cmd/Ctrl + Enter.
+
+(() => {
+  const BTN_ID = 'adb-save-and-add-another';
+  const LABEL = 'salvar e adicionar outro';
+
+  // Submit button text "adicionar X" -> sidebar menu item aria-label.
+  const CATEGORY_TO_MENU = {
+    'entrada': 'Adicionar entrada',
+    'saída': 'Adicionar saída',
+    'diário': 'Adicionar diário',
+    'economia': 'Adicionar economia',
+    'cartão': 'Adicionar gastos com cartão',
+  };
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function waitFor(fn, timeout = 8000, step = 80) {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) {
+      const v = fn();
+      if (v) return v;
+      await sleep(step);
+    }
+    return null;
+  }
+
+  const getForm = () => document.querySelector('form[role="dialog"]');
+
+  function getSubmit(form) {
+    return form && form.querySelector('button[type="submit"]');
+  }
+
+  // Only "adicionar X" forms qualify; edit forms are left alone.
+  function categoryOf(submit) {
+    const m = submit && submit.textContent.trim().match(/^adicionar\s+(.+)$/i);
+    if (!m) return null;
+    const cat = m[1].trim().toLowerCase();
+    return CATEGORY_TO_MENU[cat] ? cat : null;
+  }
+
+  let busy = false;
+
+  async function saveAndAddAnother() {
+    if (busy) return;
+    const form = getForm();
+    const submit = getSubmit(form);
+    const cat = categoryOf(submit);
+    if (!cat) return;
+    busy = true;
+    try {
+      submit.click();
+
+      // Success = the modal closes. If it stays open (validation error), stop.
+      const closed = await waitFor(() => !document.contains(form) || !getForm());
+      if (!closed) return;
+      await sleep(250);
+
+      const opener = document.querySelector('button[aria-controls="sidebar-add-movement-select"]');
+      if (!opener) return;
+      let item = document.querySelector(`[role="menuitem"][aria-label="${CATEGORY_TO_MENU[cat]}"]`);
+      if (!item) {
+        opener.click();
+        item = await waitFor(
+          () => document.querySelector(`[role="menuitem"][aria-label="${CATEGORY_TO_MENU[cat]}"]`),
+          2000
+        );
+      }
+      if (!item) return;
+      item.click();
+
+      const amount = await waitFor(() => {
+        const f = getForm();
+        const el = f && f.querySelector('#balance-movement-amount');
+        return el && el.offsetParent ? el : null;
+      }, 3000);
+      if (amount) {
+        amount.focus();
+        amount.select();
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  function styleLike(btn, submit) {
+    const cs = getComputedStyle(submit);
+    const accent = cs.backgroundColor;
+    Object.assign(btn.style, {
+      width: '100%',
+      marginTop: '8px',
+      padding: cs.padding,
+      minHeight: cs.height,
+      borderRadius: cs.borderRadius,
+      font: cs.font,
+      fontWeight: cs.fontWeight,
+      background: 'transparent',
+      color: accent,
+      border: `1.5px solid ${accent}`,
+      cursor: 'pointer',
+      boxSizing: 'border-box',
+    });
+  }
+
+  function inject() {
+    const form = getForm();
+    const submit = getSubmit(form);
+    if (!categoryOf(submit)) return;
+    if (form.querySelector('#' + BTN_ID)) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = BTN_ID;
+    btn.textContent = LABEL;
+    btn.title = `${LABEL} (⌘/Ctrl + Enter)`;
+    styleLike(btn, submit);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      saveAndAddAnother();
+    });
+    submit.insertAdjacentElement('afterend', btn);
+  }
+
+  new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
+  inject();
+
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && getForm()) {
+        e.preventDefault();
+        e.stopPropagation();
+        saveAndAddAnother();
+      }
+    },
+    true
+  );
+})();

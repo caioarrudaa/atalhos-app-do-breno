@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Atalhos para o app do breno",
+  "short_name": "Atalhos",
+  "version": "1.14.0",
+  "description": "Extensão não oficial: salvar e adicionar outro lançamento, e combinações de tags em um clique, no app do breno.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "minimum_chrome_version": "111",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.appdobreno.com.br/*"
+      ],
+      "js": [
+        "tag-ids.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://web.appdobreno.com.br/*"
+      ],
+      "js": [
+        "save-and-add.js",
+        "bundles.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage"
+  ]
+}
