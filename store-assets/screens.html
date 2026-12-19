@@ -42,6 +42,14 @@ kbd { font-family:inherit; font-size:19px; font-weight:700; color:var(--ink); ba
 #tile img { width:64px; height:64px; display:block; margin:-8px 0 0 -8px; }
 #tile h2 { font-size:34px; line-height:1.08; letter-spacing:-0.02em; margin:22px 0 10px; }
 #tile div { font-size:16px; font-weight:500; color:#FF8A5C; }
+/* marquee promo tile, 1400x560 */
+#marquee { width:1400px; height:560px; background:var(--ink); color:#fff; }
+#marquee .copy { left:96px; width:600px; }
+#marquee .brand { display:flex; align-items:center; gap:12px; font-size:19px; font-weight:500; color:#FF8A5C; margin-bottom:26px; }
+#marquee .brand img { width:44px; height:44px; margin:-6px; }
+#marquee h1 { font-size:64px; color:#fff; margin-bottom:20px; }
+#marquee p { color:#B9BDC4; margin:0; font-size:23px; }
+#marquee .shot { box-shadow:0 30px 70px rgba(0,0,0,.45); }
 </style></head><body>
 
 <!-- 1: the promise -->
@@ -133,11 +141,23 @@ kbd { font-family:inherit; font-size:19px; font-weight:700; color:var(--ink); ba
   <div>Atalhos para o app do breno</div>
 </section>
 
+<!-- marquee promo tile -->
+<section class="slide" id="marquee">
+  <div class="copy">
+    <div class="brand"><img src="../icons/icon128.png" alt="">Atalhos para o app do breno</div>
+    <h1>Menos cliques em cada lançamento.</h1>
+    <p>Lance vários gastos seguidos e marque todas as tags com um clique.</p>
+  </div>
+  <div class="shot" style="left:820px; top:70px; width:380px; transform:rotate(-3deg)"><img src="src/form-diario.png"></div>
+  <div class="shot" style="left:1000px; top:120px; width:340px"><img src="src/combos.png"></div>
+</section>
+
 <script>
 const id = location.hash.slice(1) || '1';
-const s = document.getElementById(id === 'tile' ? 'tile' : 's' + id);
+const solo = id === 'tile' || id === 'marquee';
+const s = document.getElementById(solo ? id : 's' + id);
 s.classList.add('on');
-if (id !== 'tile') {
+if (!solo) {
   const f = document.createElement('div');
   f.className = 'foot';
   f.innerHTML = '<img src="../icons/icon128.png" alt="">Atalhos para o app do breno · extensão não oficial';

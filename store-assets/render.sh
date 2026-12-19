@@ -18,4 +18,8 @@ sips -z 16 16 out/icon-fullbleed.png --out ../icons/icon16.png >/dev/null
 rm out/icon-fullbleed.png
 for n in 1 2 3 4 5; do shot "file://$here/screens.html#$n" 1280 800 "out/screenshot-$n.png"; done
 shot "file://$here/screens.html#tile" 440 280 out/promo-small-440x280.png
+# The marquee must have no alpha: render it, then flatten to JPEG.
+shot "file://$here/screens.html#marquee" 1400 560 out/marquee.tmp.png
+sips -s format jpeg -s formatOptions 92 out/marquee.tmp.png --out out/promo-marquee-1400x560.jpg >/dev/null
+rm out/marquee.tmp.png
 ls -1 ../icons out
