@@ -278,10 +278,24 @@
   .printpage .fpill { border: 0 !important; padding: 0 !important; }
   .printpage .dt { border-color: transparent !important; padding-left: 0 !important; }
   .printpage .row.on { background: transparent; }
+  /* compact paper layout: the screen spacing wastes most of an A4 page */
+  .printpage .card { min-height: 0; padding: 14px 16px; }
+  .printpage .card .head { min-height: 0; }
+  .printpage .big { font-size: 24px; margin: 8px 0 6px; }
+  .printpage .card .head + .big { margin-top: 8px; }
+  .printpage .cards { gap: 10px; }
+  .printpage h2.sec { margin: 16px 0 8px; }
+  .printpage .hltoggle { padding: 10px 16px; }
+  .printpage .hltoggle .hlt span { display: none; }
+  .printpage .hlbox #hlBody { padding: 10px 16px; gap: 10px; }
+  .printpage .hlbox { margin-top: 10px; }
+  .printpage .row { padding-top: 8px; padding-bottom: 8px; }
+  .printpage .subsec { padding-top: 8px; }
+  .printpage .printhead { margin-bottom: 8px; }
   @media print {
     @page { size: A4; margin: 12mm; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .printpage main { padding: 0; zoom: .9; }
-    .card, .chartbox, .row, .subsec, .period { break-inside: avoid; }
+    .printpage main { padding: 0; zoom: .82; max-width: none; }
+    .card, .chartbox, .row, .period { break-inside: avoid; }
     h2.sec { break-after: avoid; }
   }
