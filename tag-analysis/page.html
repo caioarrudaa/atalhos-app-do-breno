@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>análise de tag</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>análise de tag</h1>
+  <button class="picker-btn" id="pickerBtn" aria-label="Escolher tag">
+    <span class="tagico" id="selIco"></span><span id="selName"></span>
+    <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6.5 9.5L12 15L17.5 9.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="topright"><button class="refresh" id="refresh">atualizar</button><div class="stamp" id="stamp"></div></div>
+  <div class="pnav" id="pnav">
+    <button class="arr" id="pPrev" aria-label="Período anterior"><svg viewBox="0 0 24 24" fill="none"><path d="M14.5 6.5L9 12L14.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="ppill" id="pPill" aria-haspopup="true"><strong id="pLabel"></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
+    <button class="arr" id="pNext" aria-label="Próximo período"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="pmenu" id="pMenu"></div>
+  </div>
+</header>
+
+<div class="loading" id="loading">carregando movimentações…</div>
+<main id="main" hidden>
+  <h2 class="sec"><span>cálculos da tag</span></h2>
+  <div class="cards" id="cards"></div>
+
+  <h2 class="sec"><span>datas da viagem</span><span class="aside">opcional: separa o que foi gasto durante a viagem do que veio depois</span></h2>
+  <div class="period">
+    <label>de <input type="date" id="ida"></label>
+    <label>até <input type="date" id="volta"></label>
+    <button class="clear" id="clearWin">limpar</button>
+  </div>
+  <div class="cards trip" id="tripCards"></div>
+
+  <h2 class="sec"><span class="ttl">mês a mês · <span class="formula" style="margin:0;display:inline-flex">ICOS</span> custo da tag</span><span class="aside" id="chartAside"></span></h2>
+  <div class="chartbox" id="chartbox">
+    <div class="legend" id="legend"></div>
+    <svg class="chart" id="chart" width="100%"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <h2 class="sec"><span>movimentações da tag</span></h2>
+  <div class="list" id="types"></div>
+
+
+  <h2 class="sec"><span style="display:flex;align-items:center;gap:14px"><span id="splitTitle">por tags</span><div class="fwrap" id="fwrap">
+    <button class="fpill" id="fPill"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--muted);flex:none"><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"/></svg><span class="lbl" id="fLabel"></span><svg class="chev" viewBox="0 0 24 24"><path d="M8.12 9.29 12 13.17l3.88-3.88c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-4.59 4.59c-.39.39-1.02.39-1.41 0L6.7 10.7a.996.996 0 0 1 0-1.41c.39-.38 1.03-.39 1.42 0"/></svg></button>
+    <div class="fpanel" id="fPanel"></div>
+  </div></span><span class="aside" id="splitAside"></span></h2>
+  <div class="list" id="split"></div>
+  <p class="hint" id="splitHint"></p>
+</main>
+
+<div class="ov" id="ov">
+  <div class="sheet" role="dialog" aria-label="Escolher tag">
+    <div class="hd"><b>escolher tag</b><button id="closeOv" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#91949A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20L16 16" stroke-linecap="round"/></svg>
+      <input id="q" placeholder="filtrar tags" autocomplete="off">
+    </div>
+    <div class="scroll"><div class="list" id="tagList"></div></div>
+  </div>
+</div>
+
+<script src="page.js"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@ version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' manifest.json)
 out="dist/atalhos-app-do-breno-$version.zip"
 mkdir -p dist
 rm -f "$out"
-files="manifest.json tag-ids.js save-and-add.js bundles.js side-panel.js currency.js"
+files="manifest.json tag-ids.js save-and-add.js bundles.js side-panel.js currency.js tag-analysis.js tag-analysis"
 [ -d icons ] && files="$files icons"
 zip -r -q "$out" $files -x '*.DS_Store'
 echo "$out"
