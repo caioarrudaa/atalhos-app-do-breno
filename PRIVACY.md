@@ -10,8 +10,8 @@
   - no armazenamento local do site: a largura do painel de movimentações;
   - no armazenamento local da extensão, só neste navegador: os grupos de "por tags", as datas destacadas por tag e as preferências da análise (tag escolhida, período, opções do gráfico). Ao exportar PDF, uma cópia da análise visível fica ali por instantes e é apagada assim que a página de impressão abre.
   - As movimentações em si não são guardadas: ficam só na memória da página da análise enquanto ela está aberta.
-- **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima. A extensão não usa analytics nem anúncios.
-- **Terceiros:** a página da análise carrega a fonte DM Sans do Google Fonts (`fonts.googleapis.com`), o que faz o seu navegador pedir a fonte ao Google. Nenhum dado seu vai junto. O PDF exportado traz um link para a página da extensão na Chrome Web Store.
+- **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima.
+- **Terceiros:** nenhum. A fonte da análise (DM Sans) vem dentro da extensão, e a extensão não usa analytics nem anúncios. O PDF exportado traz um link para a página da extensão na Chrome Web Store, que só abre se você clicar.
 - **Onde roda:** apenas em `https://web.appdobreno.com.br/*`.
 - **Permissão pedida:** `storage`, para guardar as combinações e a moeda.
 

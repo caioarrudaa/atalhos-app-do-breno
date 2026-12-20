@@ -1,3 +1,7 @@
+  /* DM Sans ships with the extension (latin subset, SIL OFL 1.1, see fonts/OFL.txt): no request to Google Fonts */
+  @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/dm-sans-400.woff2) format('woff2'); }
+  @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/dm-sans-500.woff2) format('woff2'); }
+  @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/dm-sans-700.woff2) format('woff2'); }
   :root {
     --bg: #1D1F23; --card: #1D1F23; --line: rgba(255,255,255,.15); --line2: rgba(255,255,255,.08);
     --text: #EDEDEE; --muted: #91949A; --dim: #6C7179; --accent: #FF5917;
