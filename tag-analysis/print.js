@@ -12,11 +12,12 @@
   st.textContent = `@page {
     @top-left { content: ${q(snap.tag || '')}; font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
     @top-right { content: ${q('análise de tag · ' + (snap.period || ''))}; font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
-    @bottom-left { content: "gerado com a extensão Atalhos para o app do breno"; font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
     @bottom-right { content: counter(page) " de " counter(pages); font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
   }`;
   document.head.appendChild(st);
   document.body.insertAdjacentHTML('beforeend', snap.html);
+  // The credit lives in the page, not in the page margins: only page content can carry a link.
+  document.querySelector('main').insertAdjacentHTML('beforeend', '<p class="credit">gerado com a extensão <a href="https://chromewebstore.google.com/detail/atalhos-para-o-app-do-bre/fbjobahiaeheodljjjfkmaanhmppddnj?hl=pt-BR">Atalhos para o app do breno</a></p>');
   window.addEventListener('afterprint', () => window.close());
   const go = () => setTimeout(() => window.print(), 150);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(go, go);

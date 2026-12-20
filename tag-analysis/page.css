@@ -292,6 +292,9 @@
   .printpage .row { padding-top: 8px; padding-bottom: 8px; }
   .printpage .subsec { padding-top: 8px; }
   .printpage .printhead { margin-bottom: 8px; }
+  .printpage .credit { margin: 20px 0 0; font-size: 11px; color: #91949A; font-weight: 500; text-align: center; }
+  .printpage .credit a { color: #FF5917; font-weight: 700; text-decoration: none; }
+  .barwrap .bar { display: flex; align-items: center; }
   @media print {
     @page { size: A4; margin: 12mm; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
