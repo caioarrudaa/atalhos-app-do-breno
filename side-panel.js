@@ -49,6 +49,19 @@
     document.head.appendChild(s);
   }
 
+  // The add/edit form shows the same chips under "tags", with the same clipping.
+  function markFormChips() {
+    const f = document.querySelector('form[role="dialog"]');
+    if (!f) return;
+    for (const sp of f.querySelectorAll('button span:not([data-adb-chip])')) {
+      if (sp.children.length) continue;
+      const cs = getComputedStyle(sp);
+      if (cs.maxWidth === 'none' || cs.overflow !== 'hidden' || cs.textOverflow !== 'ellipsis') continue;
+      sp.dataset.adbChip = '';
+      sp.title = sp.textContent.trim();
+    }
+  }
+
   function markChips(a) {
     for (const card of getCards(a)) {
       const [main, price] = card.children;
@@ -383,6 +396,8 @@
   let scheduled = false;
   function run() {
     scheduled = false;
+    addStyle();
+    markFormChips();
     const a = getPanel();
     if (!a) {
       query = ''; // closing the panel clears the search
