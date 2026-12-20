@@ -61,7 +61,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 | `save-and-add.js` | salvar e adicionar outro |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
 | `icons/` | Ícone da extensão em 16, 48 e 128 px |
-| `store-assets/` | Imagens da Chrome Web Store: `screens.html` e `icon.html` são as fontes, `render.sh` gera os PNG em `store-assets/out/` e `icons/` |
+| `store-assets/` | Imagens da Chrome Web Store: `screens.html` e `icon.html` são as fontes, `render.sh` gera os PNG em `store-assets/out/` e `icons/`. `listing.md` tem o texto da loja; `archive/1.14/` guarda as imagens da versão anterior |
 | `scripts/package.sh` | Gera o zip para a Chrome Web Store em `dist/` |
 
 Sem build e sem dependências: JavaScript puro, carregado direto pelo Chrome.
