@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.15.0, não publicada
+
+- O botão "salvar e adicionar outro" acompanha a cor do tipo quando você troca o tipo com o formulário aberto (diário, entrada, saída).
+- Painel de movimentações mais largo: arraste a alça na borda esquerda até o dobro da largura. Duplo clique volta ao normal. A largura fica salva.
+- Tags no painel terminam em "…" sem cortar dos dois lados, usam o espaço livre da linha e mostram o nome completo ao passar o mouse. O título ganha o espaço que sobra ao lado do valor.
+- Busca no painel, abaixo do filtro de tipo: procura por título, tag ou valor, mantém o texto ao trocar de dia ou mês e limpa ao fechar. O cursor já abre na busca.
+- Busca sem resultado mostra um "+" que abre o adicionar na categoria do painel, com o texto buscado como título.
+- Esc fecha o painel.
+- Configurações ganham "moeda": real (R$), dólar ($), euro (€) ou libra (£). Só troca o símbolo na tela da versão web, sem conversão, e pede confirmação.
+- Novos `side-panel.js` e `currency.js`.
+
 ## 1.14.0, 2026-12-19
 
 - Combinações continuam funcionando quando você renomeia uma tag no app. Elas passam a guardar o identificador da tag, não só o nome. As combinações já salvas são atualizadas sozinhas na próxima vez que a lista de tags abre.

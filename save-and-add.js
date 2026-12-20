@@ -104,11 +104,38 @@
     });
   }
 
+  // The type can change inside an open form (diário -> entrada), which recolours
+  // the submit button without remounting it. Follow its colour. The app
+  // animates the change, so check again once the transition has settled.
+  let recheck = null;
+  function syncColor(btn, submit) {
+    const accent = getComputedStyle(submit).backgroundColor;
+    if (btn.style.color !== accent) {
+      btn.style.color = accent;
+      btn.style.borderColor = accent;
+    }
+    clearTimeout(recheck);
+    recheck = setTimeout(() => {
+      const f = getForm();
+      const s = getSubmit(f);
+      const b = f && f.querySelector('#' + BTN_ID);
+      if (s && b) {
+        const c = getComputedStyle(s).backgroundColor;
+        b.style.color = c;
+        b.style.borderColor = c;
+      }
+    }, 400);
+  }
+
   function inject() {
     const form = getForm();
     const submit = getSubmit(form);
     if (!categoryOf(submit)) return;
-    if (form.querySelector('#' + BTN_ID)) return;
+    const existing = form.querySelector('#' + BTN_ID);
+    if (existing) {
+      syncColor(existing, submit);
+      return;
+    }
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -124,7 +151,15 @@
     submit.insertAdjacentElement('afterend', btn);
   }
 
-  new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
+  // characterData and class changes catch the submit relabelling and recolouring
+  // when the type changes inside the open form.
+  new MutationObserver(inject).observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['class'],
+  });
   inject();
 
   document.addEventListener(
