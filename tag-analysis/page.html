@@ -10,7 +10,7 @@
 <body>
 
 <header class="top">
-  <div class="titlebox"><h1>análise de tag</h1><div class="topright"><button class="refresh" id="refresh">atualizar</button><span class="stamp" id="stamp"></span></div></div>
+  <div class="titlebox"><h1>análise de tag</h1><div class="topright"><button class="refresh" id="refresh">atualizar</button><button class="refresh" id="exportPdf">exportar PDF</button><span class="stamp" id="stamp"></span></div></div>
   <div class="center">
   <button class="picker-btn" id="pickerBtn" aria-label="Escolher tag">
     <span class="tagico" id="selIco"></span><span id="selName"></span>
@@ -27,6 +27,7 @@
 
 <div class="loading" id="loading"><span class="spinner"></span><span id="loadingText">carregando suas tags e movimentações…</span></div>
 <main id="main" hidden>
+  <div id="printHead" class="printhead"></div>
   <h2 class="sec"><span>cálculos da tag</span></h2>
   <div class="cards" id="cards"></div>
 

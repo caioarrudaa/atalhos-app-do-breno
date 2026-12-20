@@ -262,7 +262,7 @@ function start(D) {
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
     svg.innerHTML = out;
-    $('chartAside').textContent = 'meses futuros mais claros';
+    $('chartAside').textContent = data.some(o => o.ym > curYM) ? 'meses futuros mais claros' : '';
     const tip = $('tip');
     svg.querySelectorAll('.hit').forEach(r => {
       r.addEventListener('mousemove', e => {
@@ -486,6 +486,20 @@ function start(D) {
   $('hlToggle').addEventListener('click', () => setHl($('hlBody').hidden));
   $('clearWin').addEventListener('click', () => { wins[D.tags[sel][2]] = ['', '']; store.set('win', wins); render(); });
   document.documentElement.dataset.theme = D.theme;
+  // ---------- exportar PDF: the browser's print, laid out for paper (see @media print) ----------
+  $('exportPdf').addEventListener('click', () => {
+    const now = new Date(), dd = n => String(n).padStart(2, '0');
+    const when = `${dd(now.getDate())}/${dd(now.getMonth() + 1)}/${now.getFullYear()}`;
+    const period = $('pLabel').textContent;
+    $('printHead').innerHTML = `<div class="ph-k">análise de tag</div><div class="ph-t"><span class="tagico" style="background:${tagColor(sel)}"></span>${esc(tagName(sel))}</div><div class="ph-s">${esc(period)} · gerado em ${when} · app do breno</div>`;
+    const theme = document.documentElement.dataset.theme, title = document.title;
+    document.documentElement.dataset.theme = 'light';
+    document.title = `análise de tag - ${tagName(sel).replace(/[\\/:*?"<>|]/g, ' ').trim()} - ${period}`;
+    setOpt(false); render();
+    const restore = () => { document.documentElement.dataset.theme = theme; document.title = title; render(); window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
+    setTimeout(() => window.print(), 50);
+  });
   $('refresh').addEventListener('click', () => { $('refresh').textContent = 'atualizando…'; parent.postMessage({ type: 'adb-ta-refresh' }, APP); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
 
