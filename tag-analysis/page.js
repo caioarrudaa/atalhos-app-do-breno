@@ -80,7 +80,9 @@ function start(D) {
   // period filter: granularity + offset from the current period
   const GRAN = { m: { n: 1, label: 'mês atual' }, q: { n: 3, label: 'trimestre atual' }, s: { n: 6, label: 'semestre atual' }, y: { n: 12, label: 'ano atual' }, all: { n: 0, label: 'todo o período' } };
   let optOpen = false, hlTag = null;
-  document.addEventListener('click', e => { if (optOpen && !e.target.closest('.opts')) { optOpen = false; render(); } });
+  const setOpt = (open) => { optOpen = open; const p = document.querySelector('.optpanel'), b = $('optBtn'); if (p) p.classList.toggle('show', open); if (b) b.setAttribute('aria-expanded', open); };
+  document.addEventListener('click', e => { if (optOpen && e.target.isConnected && !e.target.closest('.opts')) setOpt(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && optOpen) setOpt(false); });
   // "destacar período": open by default when this tag already has dates
   const setHl = (open) => { $('hlBody').hidden = !open; $('hlToggle').setAttribute('aria-expanded', open); };
   let gran = store.get('gran', 'all'); if (!GRAN[gran]) gran = 'all';
@@ -176,7 +178,7 @@ function start(D) {
     const showAvg = store.get('avg', true), showVar = store.get('var', true);
     const CK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
     $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,89,23,.7)"></span>período</span>' : '')
-      + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><span class="optmenu ${optOpen ? 'show' : ''}"><span class="opthead">mostrar no gráfico</span><button class="tog" data-tog="avg"><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span>média do período</button><button class="tog" data-tog="var"><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span>variação mês a mês</button></span></span>`;
+      + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><div class="fpanel optpanel ${optOpen ? 'show' : ''}"><div class="fh">mostrar</div><button class="fr" data-tog="avg"><span class="n">média do período</span><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span></button><button class="fr" data-tog="var"><span class="n">variação mês a mês</span><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span></button></div></span>`;
     if (!costItems.length && !P) { svg.innerHTML = ''; svg.setAttribute('height', 40); $('chartAside').textContent = ''; return; }
     const ds = costItems.map(m => m.d).sort();
     const a0 = P ? P.start : absM(ds[0]), a1 = P ? P.end : absM(ds[ds.length - 1]);
@@ -234,9 +236,10 @@ function start(D) {
     });
     if (showAvg && data.length) {
       const y = padT + ih - avg / max * ih;
-      const lab = 'média ' + brl(avg), lw = lab.length * 6.3 + 14;
-      out += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`
-        + `<rect x="${padL}" y="${y - 9}" width="${lw}" height="18" rx="9" fill="#FF5917"/>`
+      const lab = brl(avg), lw = lab.length * 6.6 + 14;
+      out += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+      // a crowded chart has no room for the label: the average stays in the tooltip
+      if (!rot) out += `<rect x="${padL}" y="${y - 9}" width="${lw}" height="18" rx="9" fill="#FF5917"/>`
         + `<text x="${padL + lw / 2}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${lab}</text>`;
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
@@ -376,7 +379,7 @@ function start(D) {
     window.scrollTo({ top, behavior: 'smooth' });
   });
   $('legend').addEventListener('click', e => {
-    if (e.target.closest('#optBtn')) { optOpen = !optOpen; render(); return; }
+    if (e.target.closest('#optBtn')) { setOpt(!optOpen); return; }
     const b = e.target.closest('[data-tog]'); if (!b) return; const k = b.dataset.tog; store.set(k, !store.get(k, true)); render(); });
   $('split').addEventListener('click', e => {
     const b = e.target.closest('[data-g]'); if (!b) return;
@@ -396,7 +399,6 @@ function start(D) {
       }
     });
   });
-  document.querySelectorAll('.dcal').forEach(b => b.addEventListener('click', () => { try { $(b.dataset.for).showPicker(); } catch {} }));
   $('hlToggle').addEventListener('click', () => setHl($('hlBody').hidden));
   $('clearWin').addEventListener('click', () => { wins[D.tags[sel][2]] = ['', '']; store.set('win', wins); render(); });
   document.documentElement.dataset.theme = D.theme;

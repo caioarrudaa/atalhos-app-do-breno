@@ -184,11 +184,34 @@
   .dt { position: relative; display: inline-flex; align-items: center; border: 2px solid var(--line2); border-radius: 12px; padding: 0 4px 0 10px; height: 36px; }
   .dtxt { width: 96px; border: 0; background: transparent; color: var(--text); font: 600 14px/20px inherit; font-family: inherit; outline: none; }
   .dtxt::placeholder { color: var(--dim); }
-  .dcal { display: inline-flex; padding: 4px; color: var(--muted); }
   .dcal svg { width: 18px; height: 18px; }
-  .dt input[type=date] { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
   h2.sec .hltoggle { white-space: nowrap; flex: none; font-weight: 700; font-size: inherit; }
   h2.sec .hltoggle svg { width: 22px; height: 22px; flex: none; }
   .optmenu .tog { justify-content: flex-start; text-align: left; width: 100%; }
   .optmenu .opthead { text-align: left; }
   .legend .optmenu .opthead { display: block; text-align: left; }
+  .titlebox { display: flex; flex-direction: column; gap: 4px; }
+  .titlebox .topright { display: flex; align-items: center; gap: 8px; }
+  .titlebox .stamp { justify-self: auto; }
+  .opts .optpanel { left: auto; right: 0; width: 280px; }
+  .opts .optpanel .fh { color: var(--muted); }
+  .opts .optpanel .fr { color: var(--text); }
+  .opts .optpanel .fr:last-child { border-bottom: 0; }
+  .opts .optpanel .fr:hover { background: var(--hover); }
+  .hlbox { border: 1px solid var(--line); border-radius: 16px; margin-bottom: 8px; overflow: hidden; }
+  .hltoggle { display: flex; width: 100%; align-items: center; gap: 12px; padding: 14px 18px; text-align: left; margin: 0; }
+  .hltoggle .hlt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .hltoggle .hlt b { font-size: 16px; color: var(--text); }
+  .hltoggle .hlt span { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .hltoggle svg { width: 24px; height: 24px; color: var(--muted); flex: none; transition: transform .15s; }
+  .hltoggle[aria-expanded=true] svg { transform: rotate(180deg); }
+  .hltoggle[aria-expanded=false] svg { transform: none; }
+  .hlbox #hlBody { border-top: 1px solid var(--line2); padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .hlbox #hlBody[hidden] { display: none; }
+  .hlbox .period { border: 0; padding: 0; border-radius: 0; }
+  .hlbox .cards.trip { margin: 0; }
+  .dcal { position: relative; display: inline-flex; padding: 4px; color: var(--muted); cursor: pointer; }
+  .dcal input[type=date] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; pointer-events: auto; }
+  .dcal input[type=date]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+  .legend .optbtn svg { width: 20px; height: 20px; }
+  .hlbox { margin-top: 16px; }
