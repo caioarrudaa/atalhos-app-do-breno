@@ -502,7 +502,7 @@ function start(D) {
     document.documentElement.dataset.theme = theme; render();
     main.hidden = false;
     main.querySelector('#printHead').innerHTML = `<div class="ph-k">análise de tag</div><div class="ph-t"><span class="tagico" style="background:${tagColor(sel)}"></span>${esc(tagName(sel))}</div><div class="ph-s">${esc(period)} · gerado em ${when} · app do breno</div>`;
-    localStorage.setItem('adb-ta-print', JSON.stringify({ html: main.outerHTML, title: `análise de tag - ${tagName(sel).replace(/[\\/:*?"<>|]/g, ' ').trim()} - ${period}` }));
+    localStorage.setItem('adb-ta-print', JSON.stringify({ html: main.outerHTML, period, tag: tagName(sel), title: `análise de tag - ${tagName(sel).replace(/[\\/:*?"<>|]/g, ' ').trim()} - ${period}` }));
     window.open('print.html', '_blank');
   });
   $('refresh').addEventListener('click', () => { $('refresh').textContent = 'atualizando…'; parent.postMessage({ type: 'adb-ta-refresh' }, APP); });
