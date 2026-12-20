@@ -7,7 +7,11 @@
 
 (() => {
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  const ROWS = '[role="dialog"][aria-label="Selecionar tags"] button[aria-label^="Selecionar tag"]:not([data-adb-id])';
+  // a ticked row reads "Remover tag X" instead of "Selecionar tag X"
+  const PICKER = '[role="dialog"][aria-label="Selecionar tags"] ';
+  const ROWS =
+    PICKER + 'button[aria-label^="Selecionar tag"]:not([data-adb-id]), ' +
+    PICKER + 'button[aria-label^="Remover tag"]:not([data-adb-id])';
 
   function idOf(node) {
     const k = Object.keys(node).find((x) => x.startsWith('__reactFiber$'));

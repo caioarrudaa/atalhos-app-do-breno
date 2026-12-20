@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.1, 2026-12-20
+
+- Corrigido: na busca de tags, marcar a única tag encontrada fazia aparecer "nenhuma tag encontrada". A tag marcada passa a contar como encontrada, e as combinações também a reconhecem.
+
 ## 1.14.0, 2026-12-19
 
 - Combinações continuam funcionando quando você renomeia uma tag no app. Elas passam a guardar o identificador da tag, não só o nome. As combinações já salvas são atualizadas sozinhas na próxima vez que a lista de tags abre.
