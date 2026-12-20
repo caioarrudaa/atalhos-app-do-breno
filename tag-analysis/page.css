@@ -261,3 +261,7 @@
   .info:hover, .info:focus-visible { color: var(--text); }
   .infotip { display: none; position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); width: 300px; z-index: 30; background: var(--tip); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 10px 12px; font-size: 13px; font-weight: 500; line-height: 18px; text-transform: none; white-space: normal; }
   .info:hover .infotip, .info:focus .infotip { display: block; }
+  .gdel { color: rgb(230,45,45); }
+  .gdel:hover { color: rgb(230,45,45); background: rgba(230,45,45,.08); }
+  .info { margin-right: -6px; }
+  .infotip { left: 0; transform: none; }

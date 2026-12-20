@@ -333,7 +333,7 @@ function start(D) {
       .filter(x => x.res.groups.length);
     const restRes = build(i => !inGroup.has(tid(i)), 'none', 'sem outra tag', true);
     if (restRes.groups.length || !groups.length) sections.push({ title: groups.length ? 'outras tags' : 'todas as tags', res: restRes, prefix: 'o:' });
-    $('split').innerHTML = sections.map((x, n) => `<div class="subsec"><span>${esc(x.title)}</span>${n === 0 ? `<button class="editgroups" id="editGroups" aria-label="organizar tags em grupos" title="organizar tags em grupos">${PENCIL}</button>` : ''}</div>${rowsFor(x.res, x.prefix)}`).join('');
+    $('split').innerHTML = sections.map((x, n) => `<div class="subsec"><span>${esc(x.title)}</span>${n === 0 ? `<button class="editgroups" id="editGroups" aria-label="gerir visualização por tags" title="gerir visualização por tags">${PENCIL}</button>` : ''}</div>${rowsFor(x.res, x.prefix)}`).join('');
     const multi = sections.reduce((a, x) => a + x.res.multi, 0);
     const notes = multi ? [multi > 1 ? `${multi} vezes uma movimentação tem mais de uma tag na mesma seção e aparece em cada uma, então a soma das linhas passa do total.` : 'uma movimentação tem mais de uma tag na mesma seção e aparece em cada uma, então a soma das linhas passa do total.'] : [];
     $('splitHint').textContent = notes.join(' ');
