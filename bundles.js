@@ -49,8 +49,10 @@
     t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}&]+/gu, '').toLowerCase();
 
   const getPicker = () => document.querySelector('[role="dialog"][aria-label="Selecionar tags"]');
-  const getRows = (p) => [...p.querySelectorAll('button[aria-label^="Selecionar tag"]')];
-  const rowName = (r) => r.getAttribute('aria-label').replace(/^Selecionar tag\s*/, '');
+  // A row reads "Selecionar tag X" until it is ticked, then "Remover tag X".
+  const ROW = 'button[aria-label^="Selecionar tag"], button[aria-label^="Remover tag"]';
+  const getRows = (p) => [...p.querySelectorAll(ROW)];
+  const rowName = (r) => r.getAttribute('aria-label').replace(/^(Selecionar|Remover) tag\s*/, '');
   const getSearch = (p) => p.querySelector('input:not([data-adb])');
   const getSave = (p) => [...p.querySelectorAll('button')].find((b) => b.textContent.trim() === 'salvar');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -371,7 +373,7 @@
     const want = new Set(bundle.map(resolve));
     const rows = getRows(picker);
     for (const r of rows) {
-      const on = r.getAttribute('aria-pressed') === 'true';
+      const on = r.getAttribute('aria-pressed') === 'true' || r.getAttribute('aria-label').startsWith('Remover tag');
       if (on !== want.has(norm(rowName(r)))) r.click();
     }
     const save = getSave(picker);

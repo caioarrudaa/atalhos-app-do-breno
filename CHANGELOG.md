@@ -8,6 +8,7 @@
 - Busca no painel, abaixo do filtro de tipo: procura por título, tag ou valor, mantém o texto ao trocar de dia ou mês e limpa ao fechar. O cursor já abre na busca.
 - Busca sem resultado mostra um "+" que abre o adicionar na categoria do painel, com o texto buscado como título.
 - Esc fecha o painel.
+- Corrigido: na busca de tags, marcar a única tag encontrada fazia aparecer "nenhuma tag encontrada". A tag marcada passa a contar como encontrada, e as combinações também a reconhecem.
 - Configurações ganham "moeda": real (R$), dólar ($), euro (€) ou libra (£). Só troca o símbolo na tela da versão web, sem conversão, e pede confirmação.
 - Novos `side-panel.js` e `currency.js`.
 
