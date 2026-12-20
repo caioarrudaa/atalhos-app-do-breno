@@ -5,14 +5,19 @@
 // this page's localStorage.
 
 const APP = 'https://web.appdobreno.com.br';
+// theme and currency come in the iframe's address, so the loader is right from the first frame
+const Q = new URLSearchParams(location.search);
+if (Q.get('theme')) document.documentElement.dataset.theme = Q.get('theme');
+let SYM = Q.get('cur') || 'R$';
 const TIPO = { Entrada: 'E', Saida: 'S', Diario: 'D', Economia: 'X', Cartao: 'C' };
 let started = false;
 
 window.addEventListener('message', (e) => {
   if (e.origin !== APP || !e.data) return;
   if (e.data.type === 'adb-ta-theme') document.documentElement.dataset.theme = e.data.theme;
-  if (e.data.type === 'adb-ta-error') { document.getElementById('loading').textContent = e.data.message; return; }
+  if (e.data.type === 'adb-ta-error') { document.getElementById('loadingText').textContent = e.data.message; document.querySelector('.spinner').hidden = true; return; }
   if (e.data.type !== 'adb-ta-data') return;
+  if (e.data.cur) SYM = e.data.cur;
   if (started) { location.reload(); return; } // a refresh: start clean, the parent sends again
   started = true;
   const tags = e.data.tags; // the app's own order
@@ -43,7 +48,7 @@ function start(D) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
-  const brl = v => 'R$ ' + nf.format(Math.round(v * 100) / 100);
+  const brl = v => SYM + ' ' + nf.format(Math.round(v * 100) / 100);
   const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7);
   const dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
   const mlab = ym => MESES[+ym.slice(5, 7) - 1] + '/' + ym.slice(2, 4);
@@ -162,7 +167,10 @@ function start(D) {
   // ---------- chart ----------
   function renderChart(costItems, w, P) {
     const svg = $('chart'), box = $('chartbox');
-    $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,89,23,.7)"></span>período</span>' : '');
+    const showAvg = store.get('avg', true), showVar = store.get('var', true);
+    const CK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
+    $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,89,23,.7)"></span>período</span>' : '')
+      + `<span class="toggles"><button class="tog" data-tog="avg"><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span>média do período<span id="avgVal" style="color:#FF5917"></span></button><button class="tog" data-tog="var"><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span>variação mês a mês</button></span>`;
     if (!costItems.length && !P) { svg.innerHTML = ''; svg.setAttribute('height', 40); $('chartAside').textContent = ''; return; }
     const ds = costItems.map(m => m.d).sort();
     const a0 = P ? P.start : absM(ds[0]), a1 = P ? P.end : absM(ds[ds.length - 1]);
@@ -171,7 +179,8 @@ function start(D) {
     const data = months.map(ym => { const o = { ym, S: 0, D: 0, C: 0 }; costItems.forEach(m => { if (m.d.startsWith(ym)) o[m.t] += m.v; }); o.tot = o.S + o.D + o.C; return o; });
     const max = Math.max(...data.map(o => o.tot)) || 1;
     const W0 = Math.max(320, box.clientWidth - 24), rot = (W0 - 16) / months.length < 96;
-    const W = W0, H = rot ? 320 : 260, padT = rot ? 96 : 34, padB = 26, padL = 8, padR = 8;
+    const varH = showVar && months.length > 1 ? 18 : 0;
+    const W = W0, H = (rot ? 330 : 260) + varH, padT = rot ? 100 : 34, padB = 26 + varH, padL = 8, padR = 8;
     const ih = H - padT - padB, bw = (W - padL - padR) / months.length;
     const barW = Math.min(46, bw * 0.62);
     const curYM = today.slice(0, 7);
@@ -183,6 +192,15 @@ function start(D) {
     });
     out += `<line x1="${padL}" x2="${W - padR}" y1="${padT + ih}" y2="${padT + ih}" style="stroke:var(--line)"/>`;
     const labelEvery = Math.ceil(months.length / 14);
+    // month-on-month change: for a cost, up is bad (red) and down is good (green)
+    const vary = i => {
+      const p = data[i - 1].tot, c = data[i].tot;
+      if (p < 0.005 && c < 0.005) return null;
+      if (p < 0.005) return { txt: 'novo', color: 'var(--muted)', pct: null };
+      const pct = (c - p) / p;
+      if (Math.abs(pct) < 0.0005) return { txt: '0%', color: 'var(--muted)', pct };
+      return { txt: (pct > 0 ? '+' : '−') + nf0.format(Math.abs(pct * 100)) + '%', color: pct > 0 ? '#E62D2D' : '#529952', pct };
+    };
     data.forEach((o, i) => {
       const cx = padL + i * bw + bw / 2, x = cx - barW / 2;
       const fut = o.ym > curYM;
@@ -198,11 +216,21 @@ function start(D) {
         yb = y0 - 2;
       });
       if (o.tot > 0) out += rot
-        ? `<text x="${cx + 3}" y="${yb - 6}" transform="rotate(-60 ${cx + 3} ${yb - 6})" text-anchor="start" font-size="11" font-weight="700" style="fill:var(--text)">${brl(o.tot)}</text>`
+        ? `<text x="${cx + 4}" y="${yb - 6}" transform="rotate(-90 ${cx + 4} ${yb - 6})" text-anchor="start" font-size="11" font-weight="700" style="fill:var(--text)">${brl(o.tot)}</text>`
         : `<text x="${cx}" y="${yb - 4}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--text)">${brl(o.tot)}</text>`;
-      if (i % labelEvery === 0) out += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="${o.ym === curYM ? 700 : 500}" style="fill:${o.ym === curYM ? '#FF5917' : 'var(--muted)'}">${mlab(o.ym)}</text>`;
+      if (varH && i > 0) {
+        const d = vary(i);
+        if (d) out += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" font-weight="700" style="fill:${d.color}">${d.txt}</text>`;
+      }
+      if (i % labelEvery === 0) out += `<text x="${cx}" y="${H - 8 - varH}" text-anchor="middle" font-size="11" font-weight="${o.ym === curYM ? 700 : 500}" style="fill:${o.ym === curYM ? '#FF5917' : 'var(--muted)'}">${mlab(o.ym)}</text>`;
       out += `<rect class="hit" data-i="${i}" x="${padL + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>`;
     });
+    if (showAvg && data.length) {
+      const avg = data.reduce((a, o) => a + o.tot, 0) / data.length;
+      const y = padT + ih - avg / max * ih;
+      out += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+      const v = $('avgVal'); if (v) v.textContent = ' · ' + brl(avg);
+    }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
     svg.innerHTML = out;
     $('chartAside').textContent = 'meses futuros mais claros';
@@ -210,7 +238,7 @@ function start(D) {
     svg.querySelectorAll('.hit').forEach(r => {
       r.addEventListener('mousemove', e => {
         const o = data[+r.dataset.i];
-        tip.innerHTML = `<b>${mlab(o.ym)}${o.ym > curYM ? ' · futuro' : ''}</b>` + COST.map(t => `<div class="r"><span>${icon(t)}${TYPES[t].label}</span><span>${brl(o[t])}</span></div>`).join('') + `<div class="r" style="border-top:1px solid var(--line);padding-top:4px;margin-top:6px"><span>total</span><b style="margin:0">${brl(o.tot)}</b></div>`;
+        tip.innerHTML = `<b>${mlab(o.ym)}${o.ym > curYM ? ' · futuro' : ''}</b>` + COST.map(t => `<div class="r"><span>${icon(t)}${TYPES[t].label}</span><span>${brl(o[t])}</span></div>`).join('') + `<div class="r" style="border-top:1px solid var(--line);padding-top:4px;margin-top:6px"><span>total</span><b style="margin:0">${brl(o.tot)}</b></div>` + (+r.dataset.i > 0 && vary(+r.dataset.i) ? `<div class="r"><span>vs mês anterior</span><b style="margin:0;color:${vary(+r.dataset.i).color}">${vary(+r.dataset.i).txt}</b></div>` : '');
         const bx = box.getBoundingClientRect();
         let lx = e.clientX - bx.left + 14; if (lx + 200 > bx.width) lx = e.clientX - bx.left - 214;
         tip.style.left = lx + 'px'; tip.style.top = (e.clientY - bx.top - 20) + 'px'; tip.style.opacity = 1;
@@ -339,6 +367,7 @@ function start(D) {
     const h2 = $('fwrap').closest('h2'), top = h2.getBoundingClientRect().top + scrollY - document.querySelector('header.top').offsetHeight - 12;
     window.scrollTo({ top, behavior: 'smooth' });
   });
+  $('legend').addEventListener('click', e => { const b = e.target.closest('[data-tog]'); if (!b) return; const k = b.dataset.tog; store.set(k, !store.get(k, true)); render(); });
   $('split').addEventListener('click', e => {
     const b = e.target.closest('[data-g]'); if (!b) return;
     const k = b.dataset.g; openGroups.has(k) ? openGroups.delete(k) : openGroups.add(k); render();
