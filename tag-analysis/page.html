@@ -29,13 +29,15 @@
   <h2 class="sec"><span>cálculos da tag</span></h2>
   <div class="cards" id="cards"></div>
 
-  <h2 class="sec"><span>datas da viagem</span><span class="aside">opcional: separa o que foi gasto durante a viagem do que veio depois</span></h2>
+  <h2 class="sec"><button class="hltoggle" id="hlToggle" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>destacar período</button><span class="aside">opcional: destaca o que foi gasto durante e depois de um período, como as datas de uma viagem.</span></h2>
+  <div id="hlBody" hidden>
   <div class="period">
-    <label>de <input type="date" id="ida"></label>
-    <label>até <input type="date" id="volta"></label>
+    <label>de <span class="dt"><input type="text" class="dtxt" data-for="ida" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"><button type="button" class="dcal" data-for="ida" aria-label="abrir calendário"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg></button><input type="date" id="ida" tabindex="-1" aria-hidden="true"></span></label>
+    <label>até <span class="dt"><input type="text" class="dtxt" data-for="volta" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"><button type="button" class="dcal" data-for="volta" aria-label="abrir calendário"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg></button><input type="date" id="volta" tabindex="-1" aria-hidden="true"></span></label>
     <button class="clear" id="clearWin">limpar</button>
   </div>
   <div class="cards trip" id="tripCards"></div>
+  </div>
 
   <h2 class="sec"><span class="ttl">mês a mês · <span class="formula" style="margin:0;display:inline-flex">ICOS</span> custo da tag</span><span class="aside" id="chartAside"></span></h2>
   <div class="chartbox" id="chartbox">

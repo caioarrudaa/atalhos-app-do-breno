@@ -79,6 +79,10 @@ function start(D) {
 
   // period filter: granularity + offset from the current period
   const GRAN = { m: { n: 1, label: 'mês atual' }, q: { n: 3, label: 'trimestre atual' }, s: { n: 6, label: 'semestre atual' }, y: { n: 12, label: 'ano atual' }, all: { n: 0, label: 'todo o período' } };
+  let optOpen = false, hlTag = null;
+  document.addEventListener('click', e => { if (optOpen && !e.target.closest('.opts')) { optOpen = false; render(); } });
+  // "destacar período": open by default when this tag already has dates
+  const setHl = (open) => { $('hlBody').hidden = !open; $('hlToggle').setAttribute('aria-expanded', open); };
   let gran = store.get('gran', 'all'); if (!GRAN[gran]) gran = 'all';
   let pOff = 0;
   const absM = d => +d.slice(0, 4) * 12 + (+d.slice(5, 7) - 1);
@@ -111,6 +115,8 @@ function start(D) {
     $('selIco').style.background = tagColor(sel);
     $('stamp').textContent = 'atualizado às ' + D.pulledAt;
     $('ida').value = w[0] || ''; $('volta').value = w[1] || '';
+    document.querySelectorAll('.dtxt').forEach(t => { const v = $(t.dataset.for).value; if (document.activeElement !== t) t.value = v ? v.split('-').reverse().join('/') : ''; });
+    if (hlTag !== sel) { hlTag = sel; setHl(!!(w[0] || w[1])); }
     document.title = tagName(sel) + ' · tags';
 
     const tot = { E: 0, S: 0, D: 0, X: 0, C: 0 }, cnt = { E: 0, S: 0, D: 0, X: 0, C: 0 };
@@ -144,10 +150,10 @@ function start(D) {
       const c1 = P ? (() => { const e = P.to.slice(0, 8) + String(new Date(+P.to.slice(0, 4), +P.to.slice(5, 7), 0).getDate()).padStart(2, '0'); return e < w[1] ? e : w[1]; })() : w[1];
       const days = P && c1 < c0 ? 0 : Math.round((new Date(c1) - new Date(c0)) / 864e5) + 1;
       trip = `
-      <div class="card ${during ? '' : 'zero'}"><div class="head"><h3>durante a viagem</h3></div>
+      <div class="card ${during ? '' : 'zero'}"><div class="head"><h3>durante o período</h3></div>
         <div class="big">${brl(during)}</div>
-        <div class="sub">${days > 0 ? days + ' dias de viagem<br>' + brl(during / days) + ' por dia' : P ? 'a viagem não cai neste período' : 'a data final vem antes da inicial'}</div></div>
-      <div class="card ${after.length ? 'warn' : 'zero'}"><div class="head"><h3>depois da viagem</h3><div style="color:var(--muted);font-size:13px;font-weight:500;margin-top:6px">tudo depois de ${dm(w[1])}</div></div>
+        <div class="sub">${days > 0 ? days + ' dias no período<br>' + brl(during / days) + ' por dia' : P ? 'o período destacado fica fora deste filtro' : 'a data final vem antes da inicial'}</div></div>
+      <div class="card ${after.length ? 'warn' : 'zero'}"><div class="head"><h3>depois do período</h3><div style="color:var(--muted);font-size:13px;font-weight:500;margin-top:6px">tudo depois de ${dm(w[1])}</div></div>
         <div class="big">${brl(afterSum)}</div>
         <div class="split2"><span class="${nAP ? '' : 'zero'}">pago: <b>${brl(afterPaid)}</b> · ${nAP} mov.</span><span class="${after.length - nAP ? '' : 'zero'}">esperado: <b>${brl(afterExp)}</b> · ${after.length - nAP} mov.</span></div></div>`;
     }
@@ -170,7 +176,7 @@ function start(D) {
     const showAvg = store.get('avg', true), showVar = store.get('var', true);
     const CK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
     $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,89,23,.7)"></span>período</span>' : '')
-      + `<span class="toggles"><button class="tog" data-tog="avg"><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span>média do período<span id="avgVal" style="color:#FF5917"></span></button><button class="tog" data-tog="var"><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span>variação mês a mês</button></span>`;
+      + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><span class="optmenu ${optOpen ? 'show' : ''}"><span class="opthead">mostrar no gráfico</span><button class="tog" data-tog="avg"><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span>média do período</button><button class="tog" data-tog="var"><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span>variação mês a mês</button></span></span>`;
     if (!costItems.length && !P) { svg.innerHTML = ''; svg.setAttribute('height', 40); $('chartAside').textContent = ''; return; }
     const ds = costItems.map(m => m.d).sort();
     const a0 = P ? P.start : absM(ds[0]), a1 = P ? P.end : absM(ds[ds.length - 1]);
@@ -192,6 +198,7 @@ function start(D) {
     });
     out += `<line x1="${padL}" x2="${W - padR}" y1="${padT + ih}" y2="${padT + ih}" style="stroke:var(--line)"/>`;
     const labelEvery = Math.ceil(months.length / 14);
+    const avg = data.reduce((a, o) => a + o.tot, 0) / (data.length || 1);
     // month-on-month change: for a cost, up is bad (red) and down is good (green)
     const vary = i => {
       const p = data[i - 1].tot, c = data[i].tot;
@@ -226,10 +233,11 @@ function start(D) {
       out += `<rect class="hit" data-i="${i}" x="${padL + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>`;
     });
     if (showAvg && data.length) {
-      const avg = data.reduce((a, o) => a + o.tot, 0) / data.length;
       const y = padT + ih - avg / max * ih;
-      out += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`;
-      const v = $('avgVal'); if (v) v.textContent = ' · ' + brl(avg);
+      const lab = 'média ' + brl(avg), lw = lab.length * 6.3 + 14;
+      out += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`
+        + `<rect x="${padL}" y="${y - 9}" width="${lw}" height="18" rx="9" fill="#FF5917"/>`
+        + `<text x="${padL + lw / 2}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${lab}</text>`;
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
     svg.innerHTML = out;
@@ -238,7 +246,7 @@ function start(D) {
     svg.querySelectorAll('.hit').forEach(r => {
       r.addEventListener('mousemove', e => {
         const o = data[+r.dataset.i];
-        tip.innerHTML = `<b>${mlab(o.ym)}${o.ym > curYM ? ' · futuro' : ''}</b>` + COST.map(t => `<div class="r"><span>${icon(t)}${TYPES[t].label}</span><span>${brl(o[t])}</span></div>`).join('') + `<div class="r" style="border-top:1px solid var(--line);padding-top:4px;margin-top:6px"><span>total</span><b style="margin:0">${brl(o.tot)}</b></div>` + (+r.dataset.i > 0 && vary(+r.dataset.i) ? `<div class="r"><span>vs mês anterior</span><b style="margin:0;color:${vary(+r.dataset.i).color}">${vary(+r.dataset.i).txt}</b></div>` : '');
+        tip.innerHTML = `<b>${mlab(o.ym)}${o.ym > curYM ? ' · futuro' : ''}</b>` + COST.map(t => `<div class="r"><span>${icon(t)}${TYPES[t].label}</span><span>${brl(o[t])}</span></div>`).join('') + `<div class="r" style="border-top:1px solid var(--line);padding-top:4px;margin-top:6px"><span>total</span><b style="margin:0">${brl(o.tot)}</b></div>` + `<div class="r"><span>média do período</span><span>${brl(avg)}</span></div>` + (+r.dataset.i > 0 && vary(+r.dataset.i) ? `<div class="r"><span>vs mês anterior</span><b style="margin:0;color:${vary(+r.dataset.i).color}">${vary(+r.dataset.i).txt}</b></div>` : '');
         const bx = box.getBoundingClientRect();
         let lx = e.clientX - bx.left + 14; if (lx + 200 > bx.width) lx = e.clientX - bx.left - 214;
         tip.style.left = lx + 'px'; tip.style.top = (e.clientY - bx.top - 20) + 'px'; tip.style.opacity = 1;
@@ -367,7 +375,9 @@ function start(D) {
     const h2 = $('fwrap').closest('h2'), top = h2.getBoundingClientRect().top + scrollY - document.querySelector('header.top').offsetHeight - 12;
     window.scrollTo({ top, behavior: 'smooth' });
   });
-  $('legend').addEventListener('click', e => { const b = e.target.closest('[data-tog]'); if (!b) return; const k = b.dataset.tog; store.set(k, !store.get(k, true)); render(); });
+  $('legend').addEventListener('click', e => {
+    if (e.target.closest('#optBtn')) { optOpen = !optOpen; render(); return; }
+    const b = e.target.closest('[data-tog]'); if (!b) return; const k = b.dataset.tog; store.set(k, !store.get(k, true)); render(); });
   $('split').addEventListener('click', e => {
     const b = e.target.closest('[data-g]'); if (!b) return;
     const k = b.dataset.g; openGroups.has(k) ? openGroups.delete(k) : openGroups.add(k); render();
@@ -375,6 +385,19 @@ function start(D) {
   const saveWin = () => { wins[D.tags[sel][2]] = [$('ida').value, $('volta').value]; store.set('win', wins); render(); };
   $('ida').addEventListener('change', saveWin);
   $('volta').addEventListener('change', saveWin);
+  // dates typed as dd/mm/aaaa (the browser's own date field follows its language, not the app's)
+  document.querySelectorAll('.dtxt').forEach(t => {
+    t.addEventListener('input', () => {
+      const d = t.value.replace(/\D/g, '').slice(0, 8);
+      t.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/');
+      if (d.length === 8 || d.length === 0) {
+        const iso = d.length ? `${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}` : '';
+        if (!iso || !isNaN(new Date(iso + 'T00:00'))) { $(t.dataset.for).value = iso; saveWin(); }
+      }
+    });
+  });
+  document.querySelectorAll('.dcal').forEach(b => b.addEventListener('click', () => { try { $(b.dataset.for).showPicker(); } catch {} }));
+  $('hlToggle').addEventListener('click', () => setHl($('hlBody').hidden));
   $('clearWin').addEventListener('click', () => { wins[D.tags[sel][2]] = ['', '']; store.set('win', wins); render(); });
   document.documentElement.dataset.theme = D.theme;
   $('refresh').addEventListener('click', () => { $('refresh').textContent = 'atualizando…'; parent.postMessage({ type: 'adb-ta-refresh' }, APP); });
