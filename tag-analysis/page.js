@@ -422,7 +422,7 @@ function start(D) {
   function renderGroupsEditor() {
     const groups = getGroups();
     $('gList').innerHTML = groups.length ? groups.map(g => `<div class="grow-row"><input class="gname" data-gid="${g.id}" value="${esc(g.name)}" aria-label="nome do grupo"><span class="cnt">${g.tags.length} tags</span><button class="gdel" data-gdel="${g.id}" aria-label="apagar grupo ${esc(g.name)}">${TRASH}</button></div>`).join('')
-      : '<div class="empty">nenhum grupo ainda: todas as tags aparecem juntas em "todas as tags".</div>';
+      : '<div class="empty">nenhum grupo ainda</div>';
     const q = $('gq').value.trim().toLowerCase();
     const where = new Map(); groups.forEach(g => g.tags.forEach(t => where.set(t, g.id)));
     const opts = id => `<option value="">sem grupo</option>` + groups.map(g => `<option value="${g.id}" ${where.get(id) === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
@@ -433,7 +433,8 @@ function start(D) {
   const closeGroupsEditor = () => { $('gov').classList.remove('show'); const b = $('editGroups'); if (b) b.focus(); };
   $('closeGov').addEventListener('click', closeGroupsEditor);
   $('gov').addEventListener('click', e => { if (e.target === $('gov')) closeGroupsEditor(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('gov').classList.contains('show')) { e.stopImmediatePropagation(); closeGroupsEditor(); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('gconf').classList.contains('show')) { e.stopImmediatePropagation(); closeConf(); return; }
+    if (e.key === 'Escape' && $('gov').classList.contains('show')) { e.stopImmediatePropagation(); closeGroupsEditor(); } }, true);
   $('gq').addEventListener('input', renderGroupsEditor);
   $('gAdd').addEventListener('click', () => {
     const g = getGroups(); const id = Date.now().toString(36);
@@ -446,8 +447,14 @@ function start(D) {
   });
   $('gList').addEventListener('click', e => {
     const b = e.target.closest('[data-gdel]'); if (!b) return;
-    setGroups(getGroups().filter(y => y.id !== b.dataset.gdel));
+    const g = getGroups().find(y => y.id === b.dataset.gdel); if (!g) return;
+    $('gconfName').textContent = g.name; $('gconf').dataset.gid = g.id; $('gconf').classList.add('show'); $('gconfNo').focus();
   });
+  const closeConf = () => { $('gconf').classList.remove('show'); const b = document.querySelector(`[data-gdel="${$('gconf').dataset.gid}"]`); (b || $('gAdd')).focus(); };
+  $('gconfNo').addEventListener('click', closeConf);
+  $('gconfX').addEventListener('click', closeConf);
+  $('gconf').addEventListener('click', e => { if (e.target === $('gconf')) closeConf(); });
+  $('gconfYes').addEventListener('click', () => { const id = $('gconf').dataset.gid; $('gconf').classList.remove('show'); setGroups(getGroups().filter(y => y.id !== id)); $('gAdd').focus(); });
   $('gTags').addEventListener('change', e => {
     const sel2 = e.target.closest('select'); if (!sel2) return;
     const id = sel2.dataset.tid, g = getGroups();

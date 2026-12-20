@@ -53,7 +53,7 @@
   <div class="list" id="types"></div>
 
 
-  <h2 class="sec"><span style="display:flex;align-items:center;gap:14px"><span id="splitTitle">por tags</span><div class="fwrap" id="fwrap">
+  <h2 class="sec"><span style="display:flex;align-items:center;gap:14px"><span id="splitTitle">por tags</span><span class="info" tabindex="0" role="note" aria-label="sobre por tags"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg><span class="infotip">quebra o custo desta tag pelas outras tags das mesmas movimentações. ex.: numa viagem, quanto foi mercado, restaurante ou em cada cartão. movimentações sem nenhuma outra tag ficam em "sem outra tag".</span></span><div class="fwrap" id="fwrap">
     <button class="fpill" id="fPill"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--muted);flex:none"><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"/></svg><span class="lbl" id="fLabel"></span><svg class="chev" viewBox="0 0 24 24"><path d="M8.12 9.29 12 13.17l3.88-3.88c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-4.59 4.59c-.39.39-1.02.39-1.41 0L6.7 10.7a.996.996 0 0 1 0-1.41c.39-.38 1.03-.39 1.42 0"/></svg></button>
     <div class="fpanel" id="fPanel"></div>
   </div></span><span class="aside" id="splitAside"></span></h2>
@@ -61,14 +61,22 @@
   <p class="hint" id="splitHint"></p>
 </main>
 
+<div class="ov" id="gconf">
+  <div class="sheet confirm" role="alertdialog" aria-labelledby="gconfT">
+    <div class="chd"><b id="gconfT">apagar grupo</b><button id="gconfX" aria-label="fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="cname" id="gconfName"></div>
+    <div class="ctext">as tags do grupo voltam para "outras tags". essa ação não poderá ser desfeita.</div>
+    <button class="cyes" id="gconfYes">apagar</button>
+    <button class="cno" id="gconfNo">cancelar</button>
+  </div>
+</div>
 <div class="ov" id="gov">
   <div class="sheet" role="dialog" aria-label="Organizar tags em grupos">
     <div class="hd"><b>organizar tags</b><button id="closeGov" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <div class="scroll">
-      <p class="gintro">crie grupos e escolha em qual fica cada tag. em "por tags", cada grupo vira uma seção; as tags sem grupo ficam em "outras tags". fica guardado neste navegador.</p>
-      <div class="gsec">grupos</div>
+      <p class="gintro">agrupe suas tags para ler "por tags" do seu jeito. ex.: um grupo "contas e cartões" mostra separado onde a viagem foi paga, e o resto fica em "outras tags".</p>
+      <div class="gsec gsec-row"><span>grupos</span><button class="gadd" id="gAdd">+ novo grupo</button></div>
       <div class="list" id="gList"></div>
-      <button class="gadd" id="gAdd">+ novo grupo</button>
       <div class="gsec">tags</div>
       <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#91949A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20L16 16" stroke-linecap="round"/></svg><input id="gq" placeholder="filtrar tags" autocomplete="off"></div>
       <div class="list" id="gTags"></div>

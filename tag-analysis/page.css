@@ -245,3 +245,19 @@
   #gov .search { margin-bottom: 10px; }
   #gov .empty { padding: 14px; font-size: 13px; color: var(--muted); font-weight: 500; }
   #gov .search { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+  .gsec-row { display: flex; align-items: center; justify-content: space-between; }
+  .gsec-row .gadd { margin: 0; padding: 0; }
+  #gov .empty { text-align: left; }
+  #gconf { z-index: 60; }
+  .sheet.confirm { top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100% - 32px)); padding: 24px; display: block; border-radius: 16px; }
+  .confirm .chd { display: flex; align-items: center; justify-content: space-between; }
+  .confirm .chd b { font-size: 22px; }
+  .confirm .cname { margin: 16px 0 4px; font-weight: 700; font-size: 16px; }
+  .confirm .ctext { color: var(--muted); font-size: 15px; margin: 8px 0 20px; }
+  .confirm .cyes { width: 100%; padding: 12px; border-radius: 999px; border: 2px solid #eda79c; color: rgb(230,45,45); font-size: 16px; font-weight: 700; }
+  .confirm .cyes:hover, .confirm .cyes:focus-visible { border-color: rgb(230,45,45); }
+  .confirm .cno { width: 100%; margin-top: 8px; padding: 10px; font-size: 16px; font-weight: 700; color: var(--text); }
+  .info { position: relative; display: inline-flex; color: var(--muted); cursor: help; border-radius: 50%; }
+  .info:hover, .info:focus-visible { color: var(--text); }
+  .infotip { display: none; position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); width: 300px; z-index: 30; background: var(--tip); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 10px 12px; font-size: 13px; font-weight: 500; line-height: 18px; text-transform: none; white-space: normal; }
+  .info:hover .infotip, .info:focus .infotip { display: block; }
