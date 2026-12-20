@@ -372,14 +372,22 @@
     else closePanel();
   }
 
-  // Esc anywhere, unless a form or picker is open on top. defaultPrevented:
-  // the same Esc already closed a form (save-and-add.js), so stop there.
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented || !getPanel()) return;
-    if (document.querySelector('form[role="dialog"], [role="dialog"][aria-label="Selecionar tags"]')) return;
-    e.preventDefault();
-    escapePanel();
-  });
+  // Esc anywhere, unless a form or picker is open on top. Capture phase: the
+  // app's own "mostrar" list also closes on Esc, and if it ran first the same
+  // key would then find it closed and shut the panel too. Deciding first and
+  // stopping the key keeps it to one layer per press. defaultPrevented: the
+  // same Esc already closed a form (save-and-add.js).
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !getPanel()) return;
+      if (document.querySelector('form[role="dialog"], [role="dialog"][aria-label="Selecionar tags"]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      escapePanel();
+    },
+    true
+  );
 
   // Once the add form opens, put the search text in its title field.
   async function prefillTitle(text) {
