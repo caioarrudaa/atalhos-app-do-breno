@@ -162,24 +162,31 @@
   });
   inject();
 
-  // Esc closes the top layer only, without saving: first the tags picker
-  // (its own "Fechar seletor" discards the ticks), then the form itself.
-  // Bubble phase, so our own dialogs (bundle editor, confirmations) that stop
-  // the key keep it, and an open dropdown or menu of the app is left alone.
-  document.addEventListener('keydown', (e) => {
+  // Esc closes the top layer only, without saving, one layer per press:
+  // 1. "nova tag", a second form on top: its own "Fechar"
+  // 2. "gerir combinações": back to the tags list
+  // 3. a picker (tags, "mudar para", "repetir"): its "Fechar seletor",
+  //    which discards what was ticked in it
+  // 4. the form itself: its "Fechar"
+  // The date picker counts as a picker too. Capture phase, so the app never
+  // also handles the same Esc and closes two layers at once. Our own
+  // confirmations handle Esc themselves, so they are left alone.
+  window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
-    const form = getForm();
-    if (!form) return;
-    if (document.querySelector('#adb-bundle-editor, [data-adb-currency-ui][role="dialog"]')) return;
-    const menuOpen = [...document.querySelectorAll('[role="menu"], [role="listbox"]')].some((m) => m.offsetParent);
-    if (menuOpen) return;
-    const pickerClose = document.querySelector('button[aria-label="Fechar seletor"]');
-    const target = pickerClose || form.querySelector('button[aria-label="Fechar"]');
+    const forms = [...document.querySelectorAll('form[role="dialog"]')];
+    if (!forms.length) return;
+    if (document.querySelector('[data-adb-currency-ui][role="dialog"], [data-adb-confirm]')) return;
+    const top = forms[forms.length - 1];
+    const target =
+      (forms.length > 1 && top.querySelector('button[aria-label="Fechar"]')) ||
+      document.querySelector('#adb-bundle-editor button[aria-label="voltar"]') ||
+      document.querySelector('button[aria-label="Fechar seletor"]') ||
+      top.querySelector('button[aria-label="Fechar"]');
     if (!target) return;
     e.preventDefault();
     e.stopPropagation();
     target.click();
-  });
+  }, true);
 
   // Tooltip on the form's X saying Esc closes it.
   new MutationObserver(() => {

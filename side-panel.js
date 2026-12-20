@@ -277,7 +277,7 @@
       e.stopPropagation(); // keep the app's own shortcuts out of the field
       if (e.key === 'Escape') {
         e.preventDefault();
-        closePanel();
+        escapePanel();
       }
     });
     clear.addEventListener('click', (e) => {
@@ -363,12 +363,22 @@
     if (x) x.click();
   }
 
-  // Esc anywhere closes the panel, unless a form or picker is open on top.
+  // Esc closes one layer: the "mostrar" filter if it is open (toggling its
+  // button closes it without applying), else the panel.
+  function escapePanel() {
+    const a = getPanel();
+    const filter = a && a.querySelector('button[aria-label="Filtrar movimentações por tipo"][aria-expanded="true"]');
+    if (filter) filter.click();
+    else closePanel();
+  }
+
+  // Esc anywhere, unless a form or picker is open on top. defaultPrevented:
+  // the same Esc already closed a form (save-and-add.js), so stop there.
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !getPanel()) return;
+    if (e.key !== 'Escape' || e.defaultPrevented || !getPanel()) return;
     if (document.querySelector('form[role="dialog"], [role="dialog"][aria-label="Selecionar tags"]')) return;
     e.preventDefault();
-    closePanel();
+    escapePanel();
   });
 
   // Once the add form opens, put the search text in its title field.
