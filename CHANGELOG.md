@@ -8,6 +8,7 @@
 - Busca no painel, abaixo do filtro de tipo: procura por título, tag ou valor, mantém o texto ao trocar de dia ou mês e limpa ao fechar. O cursor já abre na busca.
 - Busca sem resultado mostra um "+" que abre o adicionar na categoria do painel, com o texto buscado como título.
 - Esc fecha o painel.
+- Esc fecha o formulário de adicionar sem salvar. Com as tags abertas por cima, o primeiro Esc fecha só as tags (descartando o que foi marcado) e o segundo fecha o formulário. O X do formulário mostra "fechar (Esc)".
 - As tags no formulário de adicionar e editar ganham o mesmo ajuste do painel: alinhadas à esquerda, ocupando o espaço da linha e terminando em "…" só quando não cabem.
 - Corrigido: na busca de tags, marcar a única tag encontrada fazia aparecer "nenhuma tag encontrada". A tag marcada passa a contar como encontrada, e as combinações também a reconhecem.
 - Configurações ganham "moeda": real (R$), dólar ($), euro (€) ou libra (£). Só troca o símbolo na tela da versão web, sem conversão, e pede confirmação.

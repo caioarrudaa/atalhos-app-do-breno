@@ -162,6 +162,31 @@
   });
   inject();
 
+  // Esc closes the top layer only, without saving: first the tags picker
+  // (its own "Fechar seletor" discards the ticks), then the form itself.
+  // Bubble phase, so our own dialogs (bundle editor, confirmations) that stop
+  // the key keep it, and an open dropdown or menu of the app is left alone.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+    const form = getForm();
+    if (!form) return;
+    if (document.querySelector('#adb-bundle-editor, [data-adb-currency-ui][role="dialog"]')) return;
+    const menuOpen = [...document.querySelectorAll('[role="menu"], [role="listbox"]')].some((m) => m.offsetParent);
+    if (menuOpen) return;
+    const pickerClose = document.querySelector('button[aria-label="Fechar seletor"]');
+    const target = pickerClose || form.querySelector('button[aria-label="Fechar"]');
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    target.click();
+  });
+
+  // Tooltip on the form's X saying Esc closes it.
+  new MutationObserver(() => {
+    const x = getForm() && getForm().querySelector('button[aria-label="Fechar"]:not([title])');
+    if (x) x.title = 'fechar (Esc)';
+  }).observe(document.body, { childList: true, subtree: true });
+
   document.addEventListener(
     'keydown',
     (e) => {
