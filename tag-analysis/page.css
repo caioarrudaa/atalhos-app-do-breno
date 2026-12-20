@@ -215,3 +215,8 @@
   .dcal input[type=date]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
   .legend .optbtn svg { width: 20px; height: 20px; }
   .hlbox { margin-top: 16px; }
+  header.top { padding: 8px 20px; row-gap: 0; }
+  header.top .center .pnav { padding-top: 0; }
+  header.top .center { display: flex; align-items: center; gap: 12px; }
+  :focus-visible { outline: 2px solid #FF5917; outline-offset: 2px; border-radius: 8px; }
+  .dt:focus-within { border-color: #FF5917; }

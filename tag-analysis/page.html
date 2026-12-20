@@ -11,6 +11,7 @@
 
 <header class="top">
   <div class="titlebox"><h1>análise de tag</h1><div class="topright"><button class="refresh" id="refresh">atualizar</button><span class="stamp" id="stamp"></span></div></div>
+  <div class="center">
   <button class="picker-btn" id="pickerBtn" aria-label="Escolher tag">
     <span class="tagico" id="selIco"></span><span id="selName"></span>
     <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6.5 9.5L12 15L17.5 9.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -20,6 +21,7 @@
     <button class="ppill" id="pPill" aria-haspopup="true"><strong id="pLabel"></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
     <button class="arr" id="pNext" aria-label="Próximo período"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pmenu" id="pMenu"></div>
+  </div>
   </div>
 </header>
 
@@ -32,8 +34,8 @@
   <button class="hltoggle" id="hlToggle" aria-expanded="false"><span class="hlt"><b>destacar período</b><span>destaca o que foi gasto durante e depois de um período, como as datas de uma viagem.</span></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
   <div id="hlBody" hidden>
   <div class="period">
-    <label>de <span class="dt"><input type="text" class="dtxt" data-for="ida" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"><span class="dcal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg><input type="date" id="ida" aria-label="abrir calendário"></span></span></label>
-    <label>até <span class="dt"><input type="text" class="dtxt" data-for="volta" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"><span class="dcal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg><input type="date" id="volta" aria-label="abrir calendário"></span></span></label>
+    <label>de <span class="dt"><input type="text" class="dtxt" data-for="ida" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"><span class="dcal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg><input type="date" id="ida" tabindex="-1" aria-label="abrir calendário"></span></span></label>
+    <label>até <span class="dt"><input type="text" class="dtxt" data-for="volta" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"><span class="dcal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg><input type="date" id="volta" tabindex="-1" aria-label="abrir calendário"></span></span></label>
     <button class="clear" id="clearWin">limpar</button>
   </div>
   <div class="cards trip" id="tripCards"></div>

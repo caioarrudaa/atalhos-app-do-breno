@@ -107,7 +107,13 @@ function start(D) {
   }
 
   // ---------- render ----------
+  // render() rebuilds lists, which drops keyboard focus: put it back on the same control
   function render() {
+    const f = document.activeElement, key = f && f !== document.body && [...f.attributes].find(a => a.name.startsWith('data-') || a.name === 'id');
+    renderAll();
+    if (key && !f.isConnected) { const n = document.querySelector(`[${key.name}="${CSS.escape(key.value)}"]`); if (n) n.focus({ preventScroll: true }); }
+  }
+  function renderAll() {
     const P = periodAt(gran, pOff);
     const all = byTag[sel];
     const items = all.filter(m => inP(m, P));
@@ -201,6 +207,7 @@ function start(D) {
     out += `<line x1="${padL}" x2="${W - padR}" y1="${padT + ih}" y2="${padT + ih}" style="stroke:var(--line)"/>`;
     const labelEvery = Math.ceil(months.length / 14);
     const avg = data.reduce((a, o) => a + o.tot, 0) / (data.length || 1);
+    const boxes = []; // each column's bar and value label, so the average chip can avoid them
     // month-on-month change: for a cost, up is bad (red) and down is good (green)
     const vary = i => {
       const p = data[i - 1].tot, c = data[i].tot;
@@ -224,6 +231,7 @@ function start(D) {
           : `<rect x="${x}" y="${y0}" width="${barW}" height="${h}" fill="${TYPES[t].color}" opacity="${fut ? .45 : 1}"/>`;
         yb = y0 - 2;
       });
+      if (o.tot > 0) boxes.push({ x0: cx - barW / 2 - 4, x1: cx + barW / 2 + 4, y0: rot ? yb - 10 - brl(o.tot).length * 6.6 : yb - 18 });
       if (o.tot > 0) out += rot
         ? `<text x="${cx + 4}" y="${yb - 6}" transform="rotate(-90 ${cx + 4} ${yb - 6})" text-anchor="start" font-size="11" font-weight="700" style="fill:var(--text)">${brl(o.tot)}</text>`
         : `<text x="${cx}" y="${yb - 4}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--text)">${brl(o.tot)}</text>`;
@@ -239,8 +247,11 @@ function start(D) {
       const lab = brl(avg), lw = lab.length * 6.6 + 14;
       out += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`;
       // a crowded chart has no room for the label: the average stays in the tooltip
-      if (!rot) out += `<rect x="${padL}" y="${y - 9}" width="${lw}" height="18" rx="9" fill="#FF5917"/>`
-        + `<text x="${padL + lw / 2}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${lab}</text>`;
+      // the chip goes left, else right, only where it covers no bar or value; otherwise the tooltip has it
+      const hits = x0 => boxes.some(b => b.x1 > x0 && b.x0 < x0 + lw && y + 9 > b.y0);
+      const cx0 = !hits(padL) ? padL : !hits(W - padR - lw) ? W - padR - lw : null;
+      if (cx0 !== null) out += `<rect x="${cx0}" y="${y - 9}" width="${lw}" height="18" rx="9" fill="#FF5917"/>`
+        + `<text x="${cx0 + lw / 2}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${lab}</text>`;
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
     svg.innerHTML = out;
@@ -360,6 +371,12 @@ function start(D) {
   }
   const openPicker = () => { $('ov').classList.add('show'); $('q').value = ''; renderPicker(); setTimeout(() => $('q').focus(), 30); };
   const closePicker = () => $('ov').classList.remove('show');
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('ov').classList.contains('show')) { closePicker(); $('pickerBtn').focus(); }
+    else if ($('pMenu').classList.contains('show')) { $('pMenu').classList.remove('show'); $('pPill').focus(); }
+    else if (draft) { closeFilter(); $('fPill').focus(); }
+  });
 
   // ---------- events ----------
   $('pickerBtn').addEventListener('click', openPicker);
