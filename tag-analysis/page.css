@@ -265,21 +265,23 @@
   .gdel:hover { color: rgb(230,45,45); background: rgba(230,45,45,.08); }
   .info { margin-right: -6px; }
   .infotip { left: 0; transform: none; }
+  .exportpdf { justify-self: end; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; }
+  .exportpdf:hover { background: var(--hover); color: var(--text); }
   .printhead { display: none; }
+  .printpage { background: #fff; }
+  .printpage main { max-width: 780px; margin: 0 auto; padding: 24px 20px; }
+  .printpage .printhead { display: block; border-bottom: 2px solid #FF5917; padding-bottom: 10px; margin-bottom: 18px; }
+  .printhead .ph-k { font-size: 12px; font-weight: 700; color: #FF5917; }
+  .printhead .ph-t { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; margin: 2px 0; }
+  .printhead .ph-s { font-size: 12px; color: #6C7179; font-weight: 500; }
+  .printpage .opts, .printpage .editgroups, .printpage .info, .printpage .fpill > svg, .printpage .hltoggle svg, .printpage .clear, .printpage .dcal, .printpage .hlbox:has([hidden]), .printpage .fpanel { display: none !important; }
+  .printpage .fpill { border: 0 !important; padding: 0 !important; }
+  .printpage .dt { border-color: transparent !important; padding-left: 0 !important; }
+  .printpage .row.on { background: transparent; }
   @media print {
-    @page { size: A4; margin: 14mm 12mm; }
-    html, body { background: #fff !important; }
+    @page { size: A4; margin: 12mm; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    header.top, .loading, .ov, #tip, .opts, .editgroups, .info, .fpill > svg, .hltoggle svg, .clear, .dcal, .hint:empty { display: none !important; }
-    main { padding: 0 !important; max-width: none !important; }
-    .printhead { display: block; border-bottom: 2px solid #FF5917; padding-bottom: 10px; margin-bottom: 18px; }
-    .printhead .ph-k { font-size: 12px; font-weight: 700; color: #FF5917; text-transform: lowercase; }
-    .printhead .ph-t { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; margin: 2px 0; }
-    .printhead .ph-s { font-size: 12px; color: #6C7179; font-weight: 500; }
-    .card, .chartbox, .row, .hlbox .period, .subsec { break-inside: avoid; }
+    .printpage main { padding: 0; zoom: .9; }
+    .card, .chartbox, .row, .subsec, .period { break-inside: avoid; }
     h2.sec { break-after: avoid; }
-    .fwrap .fpill, .fpill { border: 0 !important; padding: 0 !important; }
-    .dt { border-color: transparent !important; padding-left: 0 !important; }
-    .hlbox #hlBody[hidden] + *, .hlbox:has(#hlBody[hidden]) { display: none !important; }
-    .row:hover, .row.on { background: transparent; }
   }

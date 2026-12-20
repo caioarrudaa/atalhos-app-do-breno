@@ -487,18 +487,23 @@ function start(D) {
   $('clearWin').addEventListener('click', () => { wins[D.tags[sel][2]] = ['', '']; store.set('win', wins); render(); });
   document.documentElement.dataset.theme = D.theme;
   // ---------- exportar PDF: the browser's print, laid out for paper (see @media print) ----------
+  // Printing from inside the app's iframe prints the whole app page around it, squeezed.
+  // So the visible analysis is copied, in the light theme, into a page of our own
+  // (print.html, same extension origin) that opens in its own tab and prints itself.
   $('exportPdf').addEventListener('click', () => {
     const now = new Date(), dd = n => String(n).padStart(2, '0');
     const when = `${dd(now.getDate())}/${dd(now.getMonth() + 1)}/${now.getFullYear()}`;
     const period = $('pLabel').textContent;
-    $('printHead').innerHTML = `<div class="ph-k">análise de tag</div><div class="ph-t"><span class="tagico" style="background:${tagColor(sel)}"></span>${esc(tagName(sel))}</div><div class="ph-s">${esc(period)} · gerado em ${when} · app do breno</div>`;
-    const theme = document.documentElement.dataset.theme, title = document.title;
+    const theme = document.documentElement.dataset.theme;
     document.documentElement.dataset.theme = 'light';
-    document.title = `análise de tag - ${tagName(sel).replace(/[\\/:*?"<>|]/g, ' ').trim()} - ${period}`;
-    setOpt(false); render();
-    const restore = () => { document.documentElement.dataset.theme = theme; document.title = title; render(); window.removeEventListener('afterprint', restore); };
-    window.addEventListener('afterprint', restore);
-    setTimeout(() => window.print(), 50);
+    setOpt(false); render(); // the chart reads its colours from the theme
+    document.querySelectorAll('#main input').forEach(n => n.setAttribute('value', n.value)); // typed values are not copied otherwise
+    const main = $('main').cloneNode(true);
+    document.documentElement.dataset.theme = theme; render();
+    main.hidden = false;
+    main.querySelector('#printHead').innerHTML = `<div class="ph-k">análise de tag</div><div class="ph-t"><span class="tagico" style="background:${tagColor(sel)}"></span>${esc(tagName(sel))}</div><div class="ph-s">${esc(period)} · gerado em ${when} · app do breno</div>`;
+    localStorage.setItem('adb-ta-print', JSON.stringify({ html: main.outerHTML, title: `análise de tag - ${tagName(sel).replace(/[\\/:*?"<>|]/g, ' ').trim()} - ${period}` }));
+    window.open('print.html', '_blank');
   });
   $('refresh').addEventListener('click', () => { $('refresh').textContent = 'atualizando…'; parent.postMessage({ type: 'adb-ta-refresh' }, APP); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
