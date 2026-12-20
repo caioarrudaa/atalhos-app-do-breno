@@ -7,6 +7,7 @@
 - Gráfico mês a mês com a média do período e a variação de um mês para o outro (aumento em vermelho, redução em verde), cada um ligado ou desligado por checkbox; valores na vertical quando o gráfico está cheio.
 - Usa a moeda escolhida nas configurações da extensão e mostra um carregamento no tema do app.
 - **destacar período**, recolhível: datas digitadas em dd/mm/aaaa (ou pelo calendário), salvas por tag neste navegador até clicar em limpar; mostra o custo durante o período, por dia, e o que veio depois.
+- **por tags** com grupos próprios: o lápis abre "organizar tags", onde você cria grupos (como "contas e cartões") e escolhe o grupo de cada tag. Cada grupo vira uma seção; o resto vai para "outras tags", junto com "sem outra tag". Sem grupos, aparece só "todas as tags". Guardado no navegador.
 - Média e variação ficam no menu **opções** do gráfico; o valor da média aparece na própria linha e no tooltip.
 - **Lê dados do app:** chama a API do próprio app com a sessão aberta no navegador para buscar tags e movimentações. Não grava nada no app e não envia nada para fora. README e PRIVACY ainda dizem o contrário e precisam mudar antes de publicar.
 - Novos `tag-analysis.js` e `tag-analysis/` (página carregada num iframe da extensão).

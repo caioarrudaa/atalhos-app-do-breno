@@ -227,3 +227,21 @@
   /* like the "economizado" bar in totais: 2px track, 2px inset, rounded fill */
   .barwrap .bar { height: 16px; border: 2px solid #FFB494; padding: 2px; border-radius: 64px; background: transparent; box-sizing: border-box; max-width: 240px; }
   .barwrap .bar span { border-radius: 64px; height: 8px; min-width: 8px; background: #FF5917 !important; }
+  .subsec { display: flex; align-items: center; justify-content: space-between; }
+  .editgroups { display: inline-flex; padding: 4px; border-radius: 8px; color: var(--muted); margin: -4px -6px -4px 0; }
+  .editgroups:hover { background: var(--hover); color: var(--text); }
+  .gintro { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .gsec { font-size: 13px; font-weight: 700; color: var(--dim); margin: 16px 0 8px; }
+  .grow-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line2); font-weight: 700; font-size: 14px; }
+  .grow-row:last-child { border-bottom: 0; }
+  .grow-row .name { flex: 1; }
+  .gname { flex: 1; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; font-weight: 700; font-size: 14px; }
+  .gname:hover, .gname:focus { border-color: var(--line); }
+  .gdel { display: inline-flex; padding: 4px; border-radius: 8px; color: var(--muted); }
+  .gdel:hover { background: var(--hover); color: var(--text); }
+  .grow-row select { font: inherit; font-weight: 500; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 46%; }
+  .grow-row select:disabled { opacity: .45; }
+  .gadd { margin-top: 10px; font-weight: 700; font-size: 14px; color: var(--accent); padding: 6px 0; }
+  #gov .search { margin-bottom: 10px; }
+  #gov .empty { padding: 14px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  #gov .search { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }

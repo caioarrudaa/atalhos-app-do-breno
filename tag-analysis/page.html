@@ -61,6 +61,20 @@
   <p class="hint" id="splitHint"></p>
 </main>
 
+<div class="ov" id="gov">
+  <div class="sheet" role="dialog" aria-label="Organizar tags em grupos">
+    <div class="hd"><b>organizar tags</b><button id="closeGov" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="scroll">
+      <p class="gintro">crie grupos e escolha em qual fica cada tag. em "por tags", cada grupo vira uma seção; as tags sem grupo ficam em "outras tags". fica guardado neste navegador.</p>
+      <div class="gsec">grupos</div>
+      <div class="list" id="gList"></div>
+      <button class="gadd" id="gAdd">+ novo grupo</button>
+      <div class="gsec">tags</div>
+      <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#91949A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20L16 16" stroke-linecap="round"/></svg><input id="gq" placeholder="filtrar tags" autocomplete="off"></div>
+      <div class="list" id="gTags"></div>
+    </div>
+  </div>
+</div>
 <div class="ov" id="ov">
   <div class="sheet" role="dialog" aria-label="Escolher tag">
     <div class="hd"><b>escolher tag</b><button id="closeOv" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>

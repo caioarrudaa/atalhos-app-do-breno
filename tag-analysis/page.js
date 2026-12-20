@@ -55,7 +55,7 @@ function start(D) {
   const icon = (t, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true">${TYPES[t].paths.map(([d, eo]) => `<path ${eo ? 'fill-rule="evenodd" clip-rule="evenodd"' : ''} d="${d}" fill="${TYPES[t].color}"/>`).join('')}</svg>`;
   const tagColor = i => `var(--tag-${COR[D.tags[i][1]] ? D.tags[i][1] : 1})`;
   const tagName = i => D.tags[i][0];
-  const isAccount = i => /^(🏦|💳)/.test(tagName(i));
+  const PENCIL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   const chevR = '<svg class="chevr" viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // movements as objects
@@ -293,21 +293,23 @@ function start(D) {
     $('splitAside').textContent = pool.length ? `${pool.length} movimentações · ${brl(poolSum)}` : '';
     if (!pool.length) { $('split').innerHTML = '<div class="empty">sem movimentações deste tipo nesta tag</div>'; $('splitHint').textContent = ''; return; }
 
+    // noneKey: a row for movements with no other tag at all (only in the last section)
     const build = (filterFn, noneKey, noneLabel) => {
       const g = new Map();
       let multi = 0;
       pool.forEach(m => {
         const others = m.tags.filter(i => i !== sel && filterFn(i));
         if (others.length > 1) multi++;
-        (others.length ? others : [noneKey]).forEach(i => {
+        const hasAny = m.tags.some(i => i !== sel);
+        const keys = others.length ? others : (noneKey && !hasAny ? [noneKey] : []);
+        keys.forEach(i => {
           if (!g.has(i)) g.set(i, { i, items: [], sum: 0 });
           const o = g.get(i); o.items.push(m); o.sum += m.v;
         });
       });
       return { groups: [...g.values()].sort((a, b) => b.sum - a.sum), multi, noneLabel };
     };
-    const cat = build(i => !isAccount(i), 'nocat', 'sem outra tag de categoria');
-    const acc = build(i => isAccount(i), 'noacc', 'sem conta');
+    const buildOnly = f => build(f, null, '');
 
     const rowsFor = (res, prefix) => res.groups.map(gr => {
       const key = prefix + gr.i;
@@ -323,9 +325,17 @@ function start(D) {
         + (open ? gr.items.map(m => mvCard(m, w)).join('') : '');
     }).join('');
 
-    $('split').innerHTML = `<div class="subsec">tags de categoria</div>${rowsFor(cat, 'c:')}<div class="subsec">contas e cartões</div>${rowsFor(acc, 'a:')}`;
-    const notes = [];
-    if (cat.multi) notes.push(cat.multi > 1 ? `${cat.multi} movimentações têm mais de uma tag de categoria e aparecem em cada uma, então a soma das linhas passa do total.` : '1 movimentação tem mais de uma tag de categoria e aparece em cada uma, então a soma das linhas passa do total.');
+    // sections: the user's own tag groups (kept in this browser), then everything else
+    const groups = store.get('groups', []);
+    const tid = i => D.tags[i][2];
+    const inGroup = new Map(); groups.forEach(g => g.tags.forEach(t => inGroup.set(t, g.id)));
+    const sections = groups.map(g => ({ title: g.name, res: buildOnly(i => inGroup.get(tid(i)) === g.id), prefix: 'g' + g.id + ':' }))
+      .filter(x => x.res.groups.length);
+    const restRes = build(i => !inGroup.has(tid(i)), 'none', 'sem outra tag', true);
+    if (restRes.groups.length || !groups.length) sections.push({ title: groups.length ? 'outras tags' : 'todas as tags', res: restRes, prefix: 'o:' });
+    $('split').innerHTML = sections.map((x, n) => `<div class="subsec"><span>${esc(x.title)}</span>${n === 0 ? `<button class="editgroups" id="editGroups" aria-label="organizar tags em grupos" title="organizar tags em grupos">${PENCIL}</button>` : ''}</div>${rowsFor(x.res, x.prefix)}`).join('');
+    const multi = sections.reduce((a, x) => a + x.res.multi, 0);
+    const notes = multi ? [multi > 1 ? `${multi} vezes uma movimentação tem mais de uma tag na mesma seção e aparece em cada uma, então a soma das linhas passa do total.` : 'uma movimentação tem mais de uma tag na mesma seção e aparece em cada uma, então a soma das linhas passa do total.'] : [];
     $('splitHint').textContent = notes.join(' ');
   }
 
@@ -405,7 +415,50 @@ function start(D) {
   $('legend').addEventListener('click', e => {
     if (e.target.closest('#optBtn')) { setOpt(!optOpen); return; }
     const b = e.target.closest('[data-tog]'); if (!b) return; const k = b.dataset.tog; store.set(k, !store.get(k, true)); render(); });
+  // ---------- tag groups ("organizar tags") ----------
+  const TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+  const getGroups = () => store.get('groups', []);
+  const setGroups = g => { store.set('groups', g); renderGroupsEditor(); render(); };
+  function renderGroupsEditor() {
+    const groups = getGroups();
+    $('gList').innerHTML = groups.length ? groups.map(g => `<div class="grow-row"><input class="gname" data-gid="${g.id}" value="${esc(g.name)}" aria-label="nome do grupo"><span class="cnt">${g.tags.length} tags</span><button class="gdel" data-gdel="${g.id}" aria-label="apagar grupo ${esc(g.name)}">${TRASH}</button></div>`).join('')
+      : '<div class="empty">nenhum grupo ainda: todas as tags aparecem juntas em "todas as tags".</div>';
+    const q = $('gq').value.trim().toLowerCase();
+    const where = new Map(); groups.forEach(g => g.tags.forEach(t => where.set(t, g.id)));
+    const opts = id => `<option value="">sem grupo</option>` + groups.map(g => `<option value="${g.id}" ${where.get(id) === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
+    $('gTags').innerHTML = D.tags.map((t, i) => ({ t, i })).filter(x => x.i !== undefined && (!q || x.t[0].toLowerCase().includes(q)))
+      .map(({ t, i }) => `<label class="grow-row"><span class="tagico" style="background:${tagColor(i)}"></span><span class="name">${esc(t[0])}</span><select data-tid="${t[2]}" ${groups.length ? '' : 'disabled'} aria-label="grupo de ${esc(t[0])}">${opts(t[2])}</select></label>`).join('');
+  }
+  const openGroupsEditor = () => { renderGroupsEditor(); $('gov').classList.add('show'); setTimeout(() => (getGroups().length ? $('gq') : $('gAdd')).focus(), 0); };
+  const closeGroupsEditor = () => { $('gov').classList.remove('show'); const b = $('editGroups'); if (b) b.focus(); };
+  $('closeGov').addEventListener('click', closeGroupsEditor);
+  $('gov').addEventListener('click', e => { if (e.target === $('gov')) closeGroupsEditor(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('gov').classList.contains('show')) { e.stopImmediatePropagation(); closeGroupsEditor(); } }, true);
+  $('gq').addEventListener('input', renderGroupsEditor);
+  $('gAdd').addEventListener('click', () => {
+    const g = getGroups(); const id = Date.now().toString(36);
+    g.push({ id, name: 'novo grupo', tags: [] }); setGroups(g);
+    const inp = document.querySelector(`.gname[data-gid="${id}"]`); if (inp) { inp.focus(); inp.select(); }
+  });
+  $('gList').addEventListener('change', e => {
+    const inp = e.target.closest('.gname'); if (!inp) return;
+    const g = getGroups(); const x = g.find(y => y.id === inp.dataset.gid); if (x) { x.name = inp.value.trim() || 'sem nome'; store.set('groups', g); document.querySelectorAll(`#gTags option[value="${x.id}"]`).forEach(o => { o.textContent = x.name; }); render(); }
+  });
+  $('gList').addEventListener('click', e => {
+    const b = e.target.closest('[data-gdel]'); if (!b) return;
+    setGroups(getGroups().filter(y => y.id !== b.dataset.gdel));
+  });
+  $('gTags').addEventListener('change', e => {
+    const sel2 = e.target.closest('select'); if (!sel2) return;
+    const id = sel2.dataset.tid, g = getGroups();
+    g.forEach(y => { y.tags = y.tags.filter(t => t !== id); });
+    const to = g.find(y => y.id === sel2.value); if (to) to.tags.push(id);
+    store.set('groups', g); render();
+    const c = document.querySelectorAll('#gList .cnt'); g.forEach((y, n) => { if (c[n]) c[n].textContent = y.tags.length + ' tags'; });
+  });
+
   $('split').addEventListener('click', e => {
+    if (e.target.closest('#editGroups')) return openGroupsEditor();
     const b = e.target.closest('[data-g]'); if (!b) return;
     const k = b.dataset.g; openGroups.has(k) ? openGroups.delete(k) : openGroups.add(k); render();
   });
