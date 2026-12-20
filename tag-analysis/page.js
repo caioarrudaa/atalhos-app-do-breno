@@ -148,7 +148,7 @@ function start(D) {
         <div class="big">${brl(cost)}</div>
         <div class="sub">${costItems.length} movimentações<br>${range}</div></div>
       <div class="card"><div class="head"><h3>já pago até hoje</h3>
-        <div class="barwrap"><div class="bar"><span style="width:${pct * 100}%;background:var(--accent)"></span></div><span class="pct">${Math.round(pct * 100)}%</span></div></div>
+        ${cost ? '' : '<!--'}<div class="barwrap"><div class="bar"><span style="width:${pct * 100}%;background:var(--accent)"></span></div><span class="pct">${Math.round(pct * 100)}%</span></div>${cost ? '' : '-->'}</div>
         <div class="big">${brl(paid)}</div>
         <div class="sub ${nFut ? '' : 'zero'}">esperado: <b style="color:var(--text)">${brl(future)}</b> · ${nFut} mov.</div></div>`;
     let trip = '';
@@ -172,7 +172,7 @@ function start(D) {
 
     // types list (like totais)
     const typeRows = [`<button class="row ${sameSet(typeSet, COST) ? 'on' : ''}" data-type="cost"><span class="formula" style="margin:0">${icon('S')}+${icon('D')}+${icon('C')}</span><span class="name">custo da tag</span><span class="cnt">${costItems.length}</span><span class="val">${brl(cost)}</span></button>`]
-      .concat(ORDER.map(t => `<button class="row ${sameSet(typeSet, [t]) ? 'on' : ''} ${cnt[t] ? '' : 'off'}" data-type="${t}">${icon(t)}<span class="name">${TYPES[t].label}</span><span class="cnt">${cnt[t] || ''}</span><span class="val">${brl(tot[t])}</span></button>`));
+      .concat(ORDER.map(t => `<button class="row ${sameSet(typeSet, [t]) ? 'on' : ''} ${cnt[t] ? '' : 'off'}" data-type="${t}">${icon(t)}<span class="name">${TYPES[t].label}</span><span class="cnt">${cnt[t] || 0}</span><span class="val">${brl(tot[t])}</span></button>`));
     $('types').innerHTML = typeRows.join('');
 
     document.querySelector('.ttl .formula').innerHTML = `${icon('S')}+${icon('D')}+${icon('C')}`;
@@ -185,9 +185,14 @@ function start(D) {
     const svg = $('chart'), box = $('chartbox');
     const showAvg = store.get('avg', true), showVar = store.get('var', true);
     const CK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
-    $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,89,23,.7)"></span>período</span>' : '')
+    $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed var(--muted)"></span>período</span>' : '')
       + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><div class="fpanel optpanel ${optOpen ? 'show' : ''}"><div class="fh">mostrar</div><button class="fr" data-tog="avg"><span class="n">média do período</span><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span></button><button class="fr" data-tog="var"><span class="n">variação mês a mês</span><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span></button></div></span>`;
-    if (!costItems.length && !P) { svg.innerHTML = ''; svg.setAttribute('height', 40); $('chartAside').textContent = ''; return; }
+    if (!costItems.length) {
+      const W = Math.max(320, box.clientWidth - 24);
+      svg.setAttribute('viewBox', `0 0 ${W} 140`); svg.setAttribute('height', 140);
+      svg.innerHTML = `<text x="${W / 2}" y="66" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--text)">sem custos ${P ? 'neste período' : 'nesta tag'}</text><text x="${W / 2}" y="90" text-anchor="middle" font-size="13" font-weight="500" style="fill:var(--muted)">saídas, diários e gastos com cartão com esta tag aparecem aqui, mês a mês</text>`;
+      $('chartAside').textContent = ''; return;
+    }
     const ds = costItems.map(m => m.d).sort();
     const a0 = P ? P.start : absM(ds[0]), a1 = P ? P.end : absM(ds[ds.length - 1]);
     const months = [];
@@ -204,7 +209,7 @@ function start(D) {
     let out = '';
     data.forEach((o, i) => {
       const x = padL + i * bw;
-      if (wy && o.ym >= wy[0] && o.ym <= wy[1]) out += `<rect x="${x + 1}" y="${padT - 26}" width="${bw - 2}" height="${ih + 26}" rx="8" fill="rgba(255,255,255,.035)" stroke="rgba(255,89,23,.55)" stroke-dasharray="4 4"/>`;
+      if (wy && o.ym >= wy[0] && o.ym <= wy[1]) out += `<rect x="${x + 1}" y="${padT - 26}" width="${bw - 2}" height="${ih + 26}" rx="8" fill="rgba(255,255,255,.035)" style="stroke:var(--muted)" stroke-opacity=".7" stroke-dasharray="4 4"/>`;
     });
     out += `<line x1="${padL}" x2="${W - padR}" y1="${padT + ih}" y2="${padT + ih}" style="stroke:var(--line)"/>`;
     const labelEvery = Math.ceil(months.length / 14);
