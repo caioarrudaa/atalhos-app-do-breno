@@ -220,3 +220,7 @@
   header.top .center { display: flex; align-items: center; gap: 12px; }
   :focus-visible { outline: 2px solid #FF5917; outline-offset: 2px; border-radius: 8px; }
   .dt:focus-within { border-color: #FF5917; }
+  header.top .center { flex-direction: column; gap: 2px; }
+  .dtxt:focus-visible { outline: none; }
+  .hltoggle:focus-visible { outline: none; }
+  .hltoggle:focus-visible svg { outline: 2px solid #FF5917; outline-offset: 2px; border-radius: 50%; }

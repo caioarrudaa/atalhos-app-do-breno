@@ -121,7 +121,7 @@ function start(D) {
     renderPnav(P, all);
     $('selName').textContent = tagName(sel);
     $('selIco').style.background = tagColor(sel);
-    $('stamp').textContent = 'atualizado às ' + D.pulledAt;
+    $('stamp').textContent = 'dados atualizados às ' + D.pulledAt;
     $('ida').value = w[0] || ''; $('volta').value = w[1] || '';
     document.querySelectorAll('.dtxt').forEach(t => { const v = $(t.dataset.for).value; if (document.activeElement !== t) t.value = v ? v.split('-').reverse().join('/') : ''; });
     if (hlTag !== sel) { hlTag = sel; setHl(!!(w[0] || w[1])); }
@@ -155,7 +155,9 @@ function start(D) {
     if (w[0] && w[1]) {
       const during = costItems.filter(m => m.d >= w[0] && m.d <= w[1]).reduce((a, m) => a + m.v, 0);
       const c0 = P && P.from > w[0] ? P.from : w[0];
-      const c1 = P ? (() => { const e = P.to.slice(0, 8) + String(new Date(+P.to.slice(0, 4), +P.to.slice(5, 7), 0).getDate()).padStart(2, '0'); return e < w[1] ? e : w[1]; })() : w[1];
+      const pEnd = P ? P.to.slice(0, 8) + String(new Date(+P.to.slice(0, 4), +P.to.slice(5, 7), 0).getDate()).padStart(2, '0') : null;
+      const c1 = P ? (pEnd < w[1] ? pEnd : w[1]) : w[1];
+      const afterOut = P && pEnd <= w[1]; // nothing after the highlighted period falls inside the filter
       const days = P && c1 < c0 ? 0 : Math.round((new Date(c1) - new Date(c0)) / 864e5) + 1;
       trip = `
       <div class="card ${during ? '' : 'zero'}"><div class="head"><h3>durante o período</h3></div>
@@ -163,7 +165,7 @@ function start(D) {
         <div class="sub">${days > 0 ? days + ' dias no período<br>' + brl(during / days) + ' por dia' : P ? 'o período destacado fica fora deste filtro' : 'a data final vem antes da inicial'}</div></div>
       <div class="card ${after.length ? 'warn' : 'zero'}"><div class="head"><h3>depois do período</h3><div style="color:var(--muted);font-size:13px;font-weight:500;margin-top:6px">tudo depois de ${dm(w[1])}</div></div>
         <div class="big">${brl(afterSum)}</div>
-        <div class="split2"><span class="${nAP ? '' : 'zero'}">pago: <b>${brl(afterPaid)}</b> · ${nAP} mov.</span><span class="${after.length - nAP ? '' : 'zero'}">esperado: <b>${brl(afterExp)}</b> · ${after.length - nAP} mov.</span></div></div>`;
+        ${afterOut ? '<div class="sub">o período destacado fica fora deste filtro</div>' : `<div class="split2"><span class="${nAP ? '' : 'zero'}">pago: <b>${brl(afterPaid)}</b> · ${nAP} mov.</span><span class="${after.length - nAP ? '' : 'zero'}">esperado: <b>${brl(afterExp)}</b> · ${after.length - nAP} mov.</span></div>`}</div>`;
     }
     $('cards').innerHTML = cards;
     $('tripCards').innerHTML = trip; $('tripCards').style.display = trip ? '' : 'none';
