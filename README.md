@@ -28,7 +28,7 @@ Na primeira instalação não há nenhuma combinação: você monta as suas com 
 
 ## Instalação
 
-**Pela Chrome Web Store:** em breve.
+**Pela Chrome Web Store:** [instale aqui](https://chromewebstore.google.com/detail/fbjobahiaeheodljjjfkmaanhmppddnj).
 
 **Manual, a partir do código:**
 1. Baixe ou clone este repositório.
