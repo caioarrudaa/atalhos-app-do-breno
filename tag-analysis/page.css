@@ -224,3 +224,6 @@
   .dtxt:focus-visible { outline: none; }
   .hltoggle:focus-visible { outline: none; }
   .hltoggle:focus-visible svg { outline: 2px solid #FF5917; outline-offset: 2px; border-radius: 50%; }
+  /* like the "economizado" bar in totais: 2px track, 2px inset, rounded fill */
+  .barwrap .bar { height: 16px; border: 2px solid #C2410C; padding: 2px; border-radius: 64px; background: transparent; box-sizing: border-box; max-width: 240px; }
+  .barwrap .bar span { border-radius: 64px; height: 8px; min-width: 8px; background: #FF5917 !important; }
