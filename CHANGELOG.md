@@ -13,6 +13,11 @@
 - **Lê dados do app:** chama a API do próprio app com a sessão aberta no navegador para buscar tags e movimentações. Não grava nada no app e não envia nada para fora. README e PRIVACY ainda dizem o contrário e precisam mudar antes de publicar.
 - Novos `tag-analysis.js` e `tag-analysis/` (página carregada num iframe da extensão).
 
+## 1.15.1, não publicada
+
+- Abaixo de "salvar e adicionar outro", a opção "manter descrição e tags ao salvar e adicionar outro". Marcada, o formulário seguinte já abre com a descrição e as tags da movimentação que acabou de ser salva e o cursor no valor. Continua assim até você desmarcar ou fechar o formulário. Marcada no meio de uma série, preenche o formulário aberto na hora. Acompanha a cor do tipo.
+- Menos espaço entre as tags e o botão "adicionar …".
+
 ## 1.15.0, não publicada
 
 - O botão "salvar e adicionar outro" acompanha a cor do tipo quando você troca o tipo com o formulário aberto (diário, entrada, saída).
@@ -25,6 +30,10 @@
 - Corrigido: na busca de tags, marcar a única tag encontrada fazia aparecer "nenhuma tag encontrada". A tag marcada passa a contar como encontrada, e as combinações também a reconhecem.
 - Configurações ganham "moeda": real (R$), dólar ($), euro (€) ou libra (£). Só troca o símbolo na tela da versão web, sem conversão, e pede confirmação.
 - Novos `side-panel.js` e `currency.js`.
+
+## 1.14.1, 2026-12-20
+
+- Corrigido: na busca de tags, marcar a única tag encontrada fazia aparecer "nenhuma tag encontrada". A tag marcada passa a contar como encontrada, e as combinações também a reconhecem.
 
 ## 1.14.0, 2026-12-19
 
