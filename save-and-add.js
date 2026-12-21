@@ -195,7 +195,7 @@
       btn.style.borderColor = accent;
     }
     const box = btn.parentElement && btn.parentElement.querySelector('#' + KEEP_ID + ' input');
-    if (box) box.style.accentColor = accent;
+    if (box) paintBox(box, submit);
     clearTimeout(recheck);
     recheck = setTimeout(() => {
       const f = getForm();
@@ -206,13 +206,42 @@
         b.style.color = c;
         b.style.borderColor = c;
         const k = f.querySelector('#' + KEEP_ID + ' input');
-        if (k) k.style.accentColor = c;
+        if (k) paintBox(k, s);
       }
     }, 400);
   }
 
+  // Chrome's native checkbox picks its own hover shade from accent-color, and
+  // with a light accent (economia) it went light on hover and dark at rest.
+  // Drawn by hand instead: the type's colour, the submit's text colour for the
+  // tick, and no hover shift.
+  const TICK = (c) =>
+    `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='${encodeURIComponent(c)}' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
+  function paintBox(box, submit) {
+    const cs = getComputedStyle(submit);
+    box.style.setProperty('--adb-accent', cs.backgroundColor);
+    box.style.setProperty('--adb-tick', TICK(cs.color));
+  }
+  if (!document.getElementById('adb-keep-style')) {
+    const st = document.createElement('style');
+    st.id = 'adb-keep-style';
+    st.textContent = `
+      .adb-keep-box { appearance: none; -webkit-appearance: none; margin: 0; flex: 0 0 auto;
+        width: 16px; height: 16px; border-radius: 4px; box-sizing: border-box; cursor: pointer;
+        border: 1.5px solid var(--adb-accent); background: transparent center / 100% no-repeat; }
+      .adb-keep-box:checked { background-color: var(--adb-accent); background-image: var(--adb-tick); }
+      .adb-keep-box:focus-visible { outline: 2px solid var(--adb-accent); outline-offset: 2px; }`;
+    document.head.appendChild(st);
+  }
+
+  // The app leaves 32px between the last field and the buttons: 16px under the
+  // fields and 16px over the buttons. Drop the second to save room.
+  function tighten(submit) {
+    const actions = submit.parentElement && submit.parentElement.parentElement;
+    if (actions && actions.style.paddingTop !== '0px') actions.style.paddingTop = '0px';
+  }
+
   function keepBox(submit) {
-    const accent = getComputedStyle(submit).backgroundColor;
     const label = document.createElement('label');
     label.id = KEEP_ID;
     Object.assign(label.style, {
@@ -231,7 +260,8 @@
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.checked = keep;
-    Object.assign(box.style, { margin: '0', accentColor: accent, cursor: 'pointer' });
+    box.className = 'adb-keep-box';
+    paintBox(box, submit);
     box.addEventListener('change', () => {
       keep = box.checked;
       // In a form reached by "salvar e adicionar outro", fill it right away.
@@ -249,6 +279,7 @@
     }
     const submit = getSubmit(form);
     if (!categoryOf(submit)) return;
+    tighten(submit);
     const existing = form.querySelector('#' + BTN_ID);
     if (existing) {
       syncColor(existing, submit);
