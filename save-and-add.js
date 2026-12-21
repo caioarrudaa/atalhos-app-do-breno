@@ -1,10 +1,15 @@
 // app do breno: "salvar e adicionar outro"
 // Saves the open add form, then reopens a blank form of the same category
 // with the cursor in the amount field. Shortcut: Cmd/Ctrl + Enter.
+// A form reached this way also shows "manter descrição e tags": ticked, it
+// fills the description and tags of the movement just saved, and keeps doing
+// so for every next one until unticked or the form is closed.
 
 (() => {
   const BTN_ID = 'adb-save-and-add-another';
   const LABEL = 'salvar e adicionar outro';
+  const KEEP_ID = 'adb-keep-description-tags';
+  const KEEP_LABEL = 'manter descrição e tags';
 
   // Submit button text "adicionar X" -> sidebar menu item aria-label.
   const CATEGORY_TO_MENU = {
@@ -42,6 +47,78 @@
   }
 
   let busy = false;
+  // chain: the open form was reached with "salvar e adicionar outro".
+  // last: description and tags of the movement saved just before it.
+  let chain = false;
+  let keep = false;
+  let last = null;
+
+  const getDesc = (form) => form && form.querySelector('#balance-movement-description');
+  const getTagsBtn = (form) => form && form.querySelector('button[aria-controls="balance-movement-tags-select"]');
+  const getPicker = () => document.querySelector('[role="dialog"][aria-label="Selecionar tags"]');
+  const TAG_ROW = 'button[aria-label^="Selecionar tag"], button[aria-label^="Remover tag"]';
+  const rowName = (r) => r.getAttribute('aria-label').replace(/^(Selecionar|Remover) tag\s*/, '');
+  const norm = (t) =>
+    t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}&]+/gu, '').toLowerCase();
+
+  function setValue(input, value) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  // The form shows the chosen tags as chips inside the tags button.
+  function readTags(form) {
+    const btn = getTagsBtn(form);
+    const label = btn && [...btn.querySelectorAll('span')].find((s) => s.textContent.trim() === 'tags');
+    const chips = label && label.nextElementSibling;
+    return chips ? [...chips.children].map((c) => c.textContent.trim()).filter(Boolean) : [];
+  }
+
+  function snapshot(form) {
+    const d = getDesc(form);
+    return { desc: d ? d.value : '', tags: readTags(form) };
+  }
+
+  async function applyTags(form, names) {
+    const want = new Set(names.map(norm));
+    const current = new Set(readTags(form).map(norm));
+    if (want.size === current.size && [...want].every((n) => current.has(n))) return;
+    const btn = getTagsBtn(form);
+    if (!btn) return;
+    btn.click();
+    const picker = await waitFor(getPicker, 3000);
+    if (!picker) return;
+    const search = picker.querySelector('input:not([data-adb])');
+    if (search && search.value) {
+      setValue(search, '');
+      await sleep(150);
+    }
+    await waitFor(() => picker.querySelector(TAG_ROW), 2000);
+    for (const r of picker.querySelectorAll(TAG_ROW)) {
+      const on = r.getAttribute('aria-pressed') === 'true' || r.getAttribute('aria-label').startsWith('Remover tag');
+      if (on !== want.has(norm(rowName(r)))) r.click();
+    }
+    await sleep(50);
+    const save = [...picker.querySelectorAll('button')].find((b) => b.textContent.trim() === 'salvar');
+    if (save) save.click();
+    await waitFor(() => !getPicker(), 2000);
+  }
+
+  function focusAmount(form) {
+    const amount = form && form.querySelector('#balance-movement-amount');
+    if (amount) {
+      amount.focus();
+      amount.select();
+    }
+  }
+
+  async function prefill(form) {
+    if (!last || !form) return;
+    const d = getDesc(form);
+    if (d && d.value !== last.desc) setValue(d, last.desc);
+    await applyTags(form, last.tags);
+    focusAmount(getForm());
+  }
 
   async function saveAndAddAnother() {
     if (busy) return;
@@ -51,11 +128,14 @@
     if (!cat) return;
     busy = true;
     try {
+      const snap = snapshot(form);
       submit.click();
 
       // Success = the modal closes. If it stays open (validation error), stop.
       const closed = await waitFor(() => !document.contains(form) || !getForm());
       if (!closed) return;
+      last = snap;
+      chain = true;
       await sleep(250);
 
       const opener = document.querySelector('button[aria-controls="sidebar-add-movement-select"]');
@@ -77,8 +157,8 @@
         return el && el.offsetParent ? el : null;
       }, 3000);
       if (amount) {
-        amount.focus();
-        amount.select();
+        if (keep) await prefill(getForm());
+        else focusAmount(getForm());
       }
     } finally {
       busy = false;
@@ -127,13 +207,45 @@
     }, 400);
   }
 
+  function keepBox(submit) {
+    const accent = getComputedStyle(submit).backgroundColor;
+    const label = document.createElement('label');
+    label.id = KEEP_ID;
+    Object.assign(label.style, {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '6px',
+      marginTop: '8px',
+      fontSize: '13px',
+      color: '#6c7179',
+      cursor: 'pointer',
+      userSelect: 'none',
+    });
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = keep;
+    Object.assign(box.style, { margin: '0', accentColor: accent, cursor: 'pointer' });
+    box.addEventListener('change', () => {
+      keep = box.checked;
+      if (keep) prefill(getForm());
+    });
+    label.append(box, document.createTextNode(KEEP_LABEL));
+    return label;
+  }
+
   function inject() {
     const form = getForm();
+    if (!form && !busy) {
+      chain = false;
+      keep = false;
+    }
     const submit = getSubmit(form);
     if (!categoryOf(submit)) return;
     const existing = form.querySelector('#' + BTN_ID);
     if (existing) {
       syncColor(existing, submit);
+      if (chain && !form.querySelector('#' + KEEP_ID)) existing.insertAdjacentElement('afterend', keepBox(submit));
       return;
     }
 
@@ -149,6 +261,7 @@
       saveAndAddAnother();
     });
     submit.insertAdjacentElement('afterend', btn);
+    if (chain) btn.insertAdjacentElement('afterend', keepBox(submit));
   }
 
   // characterData and class changes catch the submit relabelling and recolouring

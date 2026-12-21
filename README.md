@@ -10,6 +10,7 @@ Extensão para Chrome que acelera o lançamento de movimentações no [app do br
 - Um botão contornado logo abaixo do "adicionar …" no formulário de nova movimentação: diário, saída, entrada, economia e cartão.
 - Salva o lançamento e já abre um formulário em branco do mesmo tipo, com o cursor no valor.
 - Atalho: Cmd+Enter no Mac, Ctrl+Enter no Windows e no Linux.
+- No formulário seguinte, "manter descrição e tags" repete a descrição e as tags do lançamento anterior, para uma série de lançamentos iguais com valores diferentes.
 - Formulários de edição ficam como estão.
 
 **2. combinações de tags** (`bundles.js`)
