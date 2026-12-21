@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- Chrome Web Store images. One page, one slide per hash: #1 to #5 are the
+     1280x800 screenshots, #tile the 440x280 small promo tile. Render with
+     render.sh. Screenshots in src/ are cropped to the app's modal only. -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=block" rel="stylesheet">
+<style>
+:root { --ink:#1D1F23; --muted:#5B6068; --orange:#FF5917; --bg:#F5F3EF; --off:#CFD2D7; }
+* { box-sizing:border-box; }
+html,body { margin:0; }
+body { font-family:'DM Sans','Helvetica Neue',Arial,sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+.slide { display:none; position:relative; width:1280px; height:800px; overflow:hidden; background:var(--bg); }
+.slide.on { display:block; }
+
+.copy { position:absolute; left:88px; top:0; bottom:0; width:540px; display:flex; flex-direction:column; justify-content:center; }
+.kicker { align-self:flex-start; font-size:17px; font-weight:700; color:var(--orange); background:#FFE7DC; padding:7px 14px; border-radius:999px; margin-bottom:26px; }
+h1 { font-size:56px; line-height:1.06; letter-spacing:-0.025em; font-weight:700; margin:0 0 22px; }
+p { font-size:22px; line-height:1.45; color:var(--muted); margin:0 0 34px; }
+kbd { font-family:inherit; font-size:19px; font-weight:700; color:var(--ink); background:#fff; border:1px solid #DADCE0; border-bottom-width:3px; border-radius:8px; padding:1px 9px; }
+
+.clicks { display:grid; grid-template-columns:auto 1fr; gap:12px 18px; align-items:center; font-size:17px; font-weight:500; color:var(--muted); }
+.dots { display:flex; gap:9px; }
+.dots i { width:22px; height:22px; border-radius:50%; background:var(--off); }
+.dots.now i { background:var(--orange); }
+.gain { grid-column:1 / -1; margin-top:8px; font-size:24px; font-weight:700; color:var(--ink); }
+.gain b { color:var(--orange); }
+
+.stats { display:flex; flex-direction:column; gap:16px; }
+.stat { display:flex; align-items:baseline; gap:14px; font-size:22px; font-weight:500; color:var(--muted); }
+.stat b { font-size:52px; line-height:1; font-weight:700; color:var(--orange); min-width:48px; }
+
+.shot { position:absolute; border-radius:28px; overflow:hidden; box-shadow:0 30px 70px rgba(29,31,35,.20), 0 4px 14px rgba(29,31,35,.08); background:#fff; }
+.shot img { display:block; width:100%; height:auto; }
+.shot img[src*="busca-"] { margin-top:-4px; }
+.ring { position:absolute; border:4px solid var(--orange); border-radius:999px; box-shadow:0 0 0 7px rgba(255,89,23,.18); }
+
+.foot { position:absolute; left:88px; bottom:36px; display:flex; align-items:center; gap:10px; font-size:15px; font-weight:500; color:#8A8F97; }
+.foot img { width:26px; height:26px; }
+
+.list { display:flex; flex-direction:column; gap:14px; margin:0; padding:0; list-style:none; }
+.list li { display:flex; align-items:center; gap:14px; font-size:21px; font-weight:500; color:var(--ink); }
+.list li::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--orange); flex:none; }
+.more { position:absolute; left:88px; bottom:84px; width:540px; font-size:17px; line-height:1.45; color:var(--muted); background:#fff; border-radius:16px; padding:14px 18px; }
+.more b { color:var(--ink); }
+.crop { position:absolute; inset:0; overflow:hidden; }
+/* small promo tile */
+#tile { width:440px; height:280px; background:var(--ink); color:#fff; padding:34px 36px; }
+#tile img { width:64px; height:64px; display:block; margin:-8px 0 0 -8px; }
+#tile h2 { font-size:34px; line-height:1.08; letter-spacing:-0.02em; margin:22px 0 10px; }
+#tile div { font-size:16px; font-weight:500; color:#FF8A5C; }
+/* marquee promo tile, 1400x560 */
+#marquee { width:1400px; height:560px; background:var(--ink); color:#fff; }
+#marquee .copy { left:96px; width:600px; }
+#marquee .brand { display:flex; align-items:center; gap:12px; font-size:19px; font-weight:500; color:#FF8A5C; margin-bottom:26px; }
+#marquee .brand img { width:44px; height:44px; margin:-6px; }
+#marquee h1 { font-size:64px; color:#fff; margin-bottom:20px; }
+#marquee p { color:#B9BDC4; margin:0; font-size:23px; }
+#marquee .shot { box-shadow:0 30px 70px rgba(0,0,0,.45); }
+</style></head><body>
+
+<!-- 1: the promise -->
+<section class="slide" id="s1">
+  <div class="copy">
+    <span class="kicker">extensão para o app do breno</span>
+    <h1>Seu controle financeiro, mais rápido de usar.</h1>
+    <p>Ache qualquer gasto em segundos, leia tudo sem esforço e lance vários seguidos.</p>
+    <ul class="list">
+      <li>Busca por título, tag ou valor</li>
+      <li>Painel até 2x mais largo</li>
+      <li>Real (R$), dólar ($), euro (€) ou libra (£)</li>
+      <li>2 cliques a menos por lançamento</li>
+    </ul>
+  </div>
+  <div class="shot" style="left:690px; top:70px; width:360px; height:660px; transform:rotate(-3deg)"><img src="src/busca-resultados.png"></div>
+  <div class="shot" style="left:880px; top:150px; width:340px"><img src="src/form-diario.png"></div>
+</section>
+
+<!-- 2: busca -->
+<section class="slide" id="s2">
+  <div class="copy">
+    <span class="kicker">busca no painel</span>
+    <h1>Ache qualquer gasto em segundos.</h1>
+    <p>Digite parte do título, uma tag ou o valor. A busca continua ao trocar de dia ou de mês, sem rolar a lista inteira.</p>
+    <div class="clicks">
+      <div class="gain">Não achou? Um <b>+</b> e o lançamento já começa com o nome.</div>
+    </div>
+  </div>
+  <div class="shot" style="left:700px; top:56px; width:340px; height:690px">
+    <img src="src/busca-resultados.png">
+    <span class="ring" style="left:5.2%; top:15.6%; width:89.6%; height:5.8%"></span>
+  </div>
+  <div class="shot" style="left:960px; top:250px; width:260px; transform:rotate(3deg)">
+    <img src="src/busca-sem-resultado.png">
+    <span class="ring" style="left:40.2%; top:49.5%; width:19.4%; height:13.1%; border-radius:50%"></span>
+  </div>
+</section>
+
+<!-- 3: painel largo -->
+<section class="slide" id="s3">
+  <div class="copy" style="width:470px">
+    <span class="kicker">painel mais largo</span>
+    <h1>Mais espaço para ler cada gasto.</h1>
+    <p>Arraste a borda e deixe o painel até duas vezes mais largo. Títulos e tags aparecem inteiros, e a largura fica salva.</p>
+    <div class="stats">
+      <div class="stat"><b>2x</b> mais largo, se você quiser</div>
+    </div>
+  </div>
+  <div class="shot" style="left:610px; top:110px; width:620px; border-radius:20px">
+    <img src="src/painel-largo.webp">
+    <span class="ring" style="left:42.8%; top:50%; width:1.6%; height:6%; border-radius:8px"></span>
+  </div>
+</section>
+
+<!-- 4: moeda -->
+<section class="slide" id="s4">
+  <div class="copy" style="width:470px">
+    <span class="kicker">moeda</span>
+    <h1>Seus valores com o símbolo da sua moeda.</h1>
+    <p>Mora fora do Brasil? Escolha real (R$), dólar ($), euro (€) ou libra (£) nas configurações. Só o símbolo muda: nenhum valor é convertido.</p>
+  </div>
+  <div class="shot" style="left:610px; top:90px; width:630px; border-radius:20px"><img src="src/moeda-tabela.webp"></div>
+  <div class="shot" style="left:610px; top:400px; width:380px; border-radius:20px">
+    <img src="src/moeda-config.png">
+    <span class="ring" style="left:71.3%; top:38.5%; width:22.5%; height:25%"></span>
+  </div>
+  <div class="shot" style="left:985px; top:500px; width:255px; transform:rotate(2deg)"><img src="src/moeda-confirmar.png"></div>
+</section>
+
+<!-- 5: lançar rápido + melhorias -->
+<section class="slide" id="s5">
+  <div class="copy" style="justify-content:flex-start; padding-top:120px">
+    <span class="kicker">lançamentos rápidos</span>
+    <h1>Lance vários gastos seguidos, com as tags em um clique.</h1>
+    <p>Salve e já abra o próximo. Marque todas as tags de uma combinação com um clique.</p>
+    <div class="clicks">
+      <span>antes</span><span class="dots"><i></i><i></i><i></i></span>
+      <span>agora</span><span class="dots now"><i></i></span>
+    </div>
+  </div>
+  <div class="more"><b>E várias melhorias de leitura e navegação:</b> tags legíveis no painel e no formulário, Esc fechando uma tela por vez, botão na cor do tipo de lançamento.</div>
+  <div class="shot" style="left:690px; top:92px; width:420px; transform:rotate(-3deg)"><img src="src/form-saida.png"></div>
+  <div class="shot" style="left:820px; top:170px; width:400px"><img src="src/combos.png"></div>
+</section>
+
+<!-- small promo tile -->
+<section class="slide" id="tile">
+  <img src="../icons/icon128.png" alt="">
+  <h2>Ache e lance seus gastos mais rápido.</h2>
+  <div>Atalhos para o app do breno</div>
+</section>
+
+<!-- marquee promo tile -->
+<section class="slide" id="marquee">
+  <div class="copy">
+    <div class="brand"><img src="../icons/icon128.png" alt="">Atalhos para o app do breno</div>
+    <h1>Ache e lance seus gastos mais rápido.</h1>
+    <p>Busca no painel, painel mais largo, sua moeda e lançamentos em sequência.</p>
+  </div>
+  <div class="shot" style="left:780px; top:40px; width:300px; height:480px; transform:rotate(-3deg)"><img src="src/busca-resultados.png"></div>
+  <div class="shot" style="left:1040px; top:60px; width:300px"><img src="src/form-diario.png"></div>
+</section>
+
+<script>
+const id = location.hash.slice(1) || '1';
+const solo = id === 'tile' || id === 'marquee';
+const s = document.getElementById(solo ? id : 's' + id);
+s.classList.add('on');
+if (!solo) {
+  const f = document.createElement('div');
+  f.className = 'foot';
+  f.innerHTML = '<img src="../icons/icon128.png" alt="">Atalhos para o app do breno · extensão não oficial';
+  s.appendChild(f);
+}
+</script>
+</body></html>
