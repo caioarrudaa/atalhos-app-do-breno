@@ -2,7 +2,7 @@
 
 ## 1.15.1, não publicada
 
-- Depois de "salvar e adicionar outro", o formulário novo mostra "manter descrição e tags". Marcado, ele preenche a descrição e as tags da movimentação que acabou de ser salva e deixa o cursor no valor. Continua assim a cada "salvar e adicionar outro" até você desmarcar ou fechar o formulário. Num formulário aberto pelo menu ele não aparece.
+- Abaixo de "salvar e adicionar outro", a opção "manter descrição e tags ao salvar e adicionar outro". Marcada, o formulário seguinte já abre com a descrição e as tags da movimentação que acabou de ser salva e o cursor no valor. Continua assim até você desmarcar ou fechar o formulário. Marcada no meio de uma série, preenche o formulário aberto na hora. Acompanha a cor do tipo.
 
 ## 1.15.0, não publicada
 

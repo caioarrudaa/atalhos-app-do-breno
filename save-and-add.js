@@ -1,15 +1,15 @@
 // app do breno: "salvar e adicionar outro"
 // Saves the open add form, then reopens a blank form of the same category
 // with the cursor in the amount field. Shortcut: Cmd/Ctrl + Enter.
-// A form reached this way also shows "manter descrição e tags": ticked, it
-// fills the description and tags of the movement just saved, and keeps doing
-// so for every next one until unticked or the form is closed.
+// Below it, "manter descrição e tags ao salvar e adicionar outro": ticked, the
+// next form opens with the description and tags of the movement just saved,
+// and so on until unticked or the form is closed.
 
 (() => {
   const BTN_ID = 'adb-save-and-add-another';
   const LABEL = 'salvar e adicionar outro';
   const KEEP_ID = 'adb-keep-description-tags';
-  const KEEP_LABEL = 'manter descrição e tags';
+  const KEEP_LABEL = 'manter descrição e tags ao salvar e adicionar outro';
 
   // Submit button text "adicionar X" -> sidebar menu item aria-label.
   const CATEGORY_TO_MENU = {
@@ -194,6 +194,8 @@
       btn.style.color = accent;
       btn.style.borderColor = accent;
     }
+    const box = btn.parentElement && btn.parentElement.querySelector('#' + KEEP_ID + ' input');
+    if (box) box.style.accentColor = accent;
     clearTimeout(recheck);
     recheck = setTimeout(() => {
       const f = getForm();
@@ -203,6 +205,8 @@
         const c = getComputedStyle(s).backgroundColor;
         b.style.color = c;
         b.style.borderColor = c;
+        const k = f.querySelector('#' + KEEP_ID + ' input');
+        if (k) k.style.accentColor = c;
       }
     }, 400);
   }
@@ -219,8 +223,7 @@
       marginTop: '8px',
       fontSize: '13px',
       color: '#6c7179',
-      cursor: 'pointer',
-      userSelect: 'none',
+      textAlign: 'center',
     });
     const box = document.createElement('input');
     box.type = 'checkbox';
@@ -228,7 +231,8 @@
     Object.assign(box.style, { margin: '0', accentColor: accent, cursor: 'pointer' });
     box.addEventListener('change', () => {
       keep = box.checked;
-      if (keep) prefill(getForm());
+      // In a form reached by "salvar e adicionar outro", fill it right away.
+      if (keep && chain) prefill(getForm());
     });
     label.append(box, document.createTextNode(KEEP_LABEL));
     return label;
@@ -245,7 +249,7 @@
     const existing = form.querySelector('#' + BTN_ID);
     if (existing) {
       syncColor(existing, submit);
-      if (chain && !form.querySelector('#' + KEEP_ID)) existing.insertAdjacentElement('afterend', keepBox(submit));
+      if (!form.querySelector('#' + KEEP_ID)) existing.insertAdjacentElement('afterend', keepBox(submit));
       return;
     }
 
@@ -261,7 +265,7 @@
       saveAndAddAnother();
     });
     submit.insertAdjacentElement('afterend', btn);
-    if (chain) btn.insertAdjacentElement('afterend', keepBox(submit));
+    btn.insertAdjacentElement('afterend', keepBox(submit));
   }
 
   // characterData and class changes catch the submit relabelling and recolouring
