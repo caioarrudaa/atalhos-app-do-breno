@@ -659,6 +659,7 @@
     );
     card.append(head, which, text, yes, no);
     shade.appendChild(card);
+    shade.dataset.adbConfirm = ''; // save-and-add.js leaves Esc to this dialog
     const opener = document.activeElement;
     const close = () => {
       shade.remove();

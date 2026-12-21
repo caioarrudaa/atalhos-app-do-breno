@@ -10,6 +10,7 @@ Extensão para Chrome que acelera o lançamento de movimentações no [app do br
 - Um botão contornado logo abaixo do "adicionar …" no formulário de nova movimentação: diário, saída, entrada, economia e cartão.
 - Salva o lançamento e já abre um formulário em branco do mesmo tipo, com o cursor no valor.
 - Atalho: Cmd+Enter no Mac, Ctrl+Enter no Windows e no Linux.
+- "manter descrição e tags ao salvar e adicionar outro" repete a descrição e as tags do lançamento anterior, para uma série de lançamentos iguais com valores diferentes.
 - Formulários de edição ficam como estão.
 
 **2. combinações de tags** (`bundles.js`)
@@ -61,7 +62,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 | `save-and-add.js` | salvar e adicionar outro |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
 | `icons/` | Ícone da extensão em 16, 48 e 128 px |
-| `store-assets/` | Imagens da Chrome Web Store: `screens.html` e `icon.html` são as fontes, `render.sh` gera os PNG em `store-assets/out/` e `icons/` |
+| `store-assets/` | Imagens da Chrome Web Store: `screens.html` e `icon.html` são as fontes, `render.sh` gera os PNG em `store-assets/out/` e `icons/`. `listing.md` tem o texto da loja; `archive/1.14/` guarda as imagens da versão anterior |
 | `scripts/package.sh` | Gera o zip para a Chrome Web Store em `dist/` |
 
 Sem build e sem dependências: JavaScript puro, carregado direto pelo Chrome.

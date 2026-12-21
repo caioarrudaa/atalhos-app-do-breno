@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.15.1, não publicada
+
+- Abaixo de "salvar e adicionar outro", a opção "manter descrição e tags ao salvar e adicionar outro". Marcada, o formulário seguinte já abre com a descrição e as tags da movimentação que acabou de ser salva e o cursor no valor. Continua assim até você desmarcar ou fechar o formulário. Marcada no meio de uma série, preenche o formulário aberto na hora. Acompanha a cor do tipo.
+- Menos espaço entre as tags e o botão "adicionar …".
+
+## 1.15.0, não publicada
+
+- O botão "salvar e adicionar outro" acompanha a cor do tipo quando você troca o tipo com o formulário aberto (diário, entrada, saída).
+- Painel de movimentações mais largo: arraste a alça na borda esquerda até o dobro da largura. Duplo clique volta ao normal. A largura fica salva.
+- Tags no painel terminam em "…" sem cortar dos dois lados, usam o espaço livre da linha e mostram o nome completo ao passar o mouse. O título ganha o espaço que sobra ao lado do valor.
+- Busca no painel, abaixo do filtro de tipo: procura por título, tag ou valor, mantém o texto ao trocar de dia ou mês e limpa ao fechar. O cursor já abre na busca.
+- Busca sem resultado mostra um "+" que abre o adicionar na categoria do painel, com o texto buscado como título.
+- Esc fecha uma camada por vez, sem salvar: "nova tag", "gerir combinações" (volta para as tags), as listas de tags, "mudar para", "repetir" e data, e por fim o formulário. No painel, fecha primeiro o "mostrar" e depois o painel. O X do formulário mostra "fechar (Esc)".
+- As tags no formulário de adicionar e editar ganham o mesmo ajuste do painel: alinhadas à esquerda, ocupando o espaço da linha e terminando em "…" só quando não cabem.
+- Corrigido: na busca de tags, marcar a única tag encontrada fazia aparecer "nenhuma tag encontrada". A tag marcada passa a contar como encontrada, e as combinações também a reconhecem.
+- Configurações ganham "moeda": real (R$), dólar ($), euro (€) ou libra (£). Só troca o símbolo na tela da versão web, sem conversão, e pede confirmação.
+- Novos `side-panel.js` e `currency.js`.
+
 ## 1.14.1, 2026-12-20
 
 - Corrigido: na busca de tags, marcar a única tag encontrada fazia aparecer "nenhuma tag encontrada". A tag marcada passa a contar como encontrada, e as combinações também a reconhecem.
