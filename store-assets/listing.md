@@ -1,4 +1,4 @@
-# Texto da Chrome Web Store, 1.15.0
+# Texto da Chrome Web Store, 1.15.1
 
 ## Descrição curta (até 132 caracteres)
 
@@ -14,12 +14,12 @@ Leia tudo sem esforço. Arraste a borda e deixe o painel até duas vezes mais la
 
 Use a sua moeda. Mora fora do Brasil? Escolha real (R$), dólar ($), euro (€) ou libra (£). Só o símbolo muda na tela, nenhum valor é convertido.
 
-Lance vários gastos seguidos. "Salvar e adicionar outro" já abre o próximo lançamento, e as combinações marcam todas as tags com um clique.
+Lance vários gastos seguidos. "Salvar e adicionar outro" já abre o próximo lançamento e, se você quiser, com a mesma descrição e as mesmas tags, só esperando o valor. As combinações marcam todas as tags com um clique.
 
 E várias melhorias de leitura e navegação: tags legíveis no painel e no formulário, Esc fechando uma tela por vez e o botão na cor do tipo de lançamento.
 
 Extensão não oficial, sem relação com o app do breno. Não coleta dados: tudo fica no seu Chrome.
 
-## O que há de novo na 1.15.0
+## O que há de novo na 1.15.1
 
-Busca no painel de movimentações, painel mais largo, escolha de moeda e várias melhorias de leitura e navegação.
+"Manter descrição e tags ao salvar e adicionar outro": lance vários gastos iguais trocando só o valor. Na 1.15.0: busca no painel de movimentações, painel mais largo, escolha de moeda e várias melhorias de leitura e navegação.
