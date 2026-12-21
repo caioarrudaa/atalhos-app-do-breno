@@ -332,10 +332,14 @@ function start(D) {
     const sections = groups.map(g => ({ title: g.name, res: buildOnly(i => inGroup.get(tid(i)) === g.id), prefix: 'g' + g.id + ':' }))
       .filter(x => x.res.groups.length);
     const restRes = build(i => !inGroup.has(tid(i)), 'none', 'sem outra tag', true);
-    if (restRes.groups.length || !groups.length) sections.push({ title: groups.length ? 'outras tags' : 'todas as tags', res: restRes, prefix: 'o:' });
-    $('split').innerHTML = sections.map((x, n) => `<div class="subsec"><span>${esc(x.title)}</span>${n === 0 ? `<button class="editgroups" id="editGroups" aria-label="gerir visualização por tags" title="gerir visualização por tags">${PENCIL}</button>` : ''}</div>${rowsFor(x.res, x.prefix)}`).join('');
-    const multi = sections.reduce((a, x) => a + x.res.multi, 0);
-    const notes = multi ? [multi > 1 ? `${multi} vezes uma movimentação tem mais de uma tag na mesma seção e aparece em cada uma, então a soma das linhas passa do total.` : 'uma movimentação tem mais de uma tag na mesma seção e aparece em cada uma, então a soma das linhas passa do total.'] : [];
+    if (restRes.groups.length || !groups.length) sections.push({ title: 'tags sem grupo', res: restRes, prefix: 'o:' });
+    $('split').innerHTML = `<div class="subsec grouphead"><span>grupos</span><button class="editgroups" id="editGroups" aria-label="gerir grupos" title="gerir grupos">${PENCIL}</button></div>`
+      + sections.map(x => `<div class="subsec"><span>${esc(x.title)}</span></div>${rowsFor(x.res, x.prefix)}`).join('');
+    // every movement that shows up in more than one row, across all sections
+    const seen = new Map();
+    sections.forEach(x => x.res.groups.forEach(gr => gr.items.forEach(m => seen.set(m, (seen.get(m) || 0) + 1))));
+    const multi = [...seen.values()].filter(n => n > 1).length;
+    const notes = multi ? [`${multi > 1 ? multi + ' movimentações aparecem' : '1 movimentação aparece'} em mais de uma linha, por ter mais de uma tag, então a soma das linhas passa de 100% do total.`] : [];
     $('splitHint').textContent = notes.join(' ');
   }
 
