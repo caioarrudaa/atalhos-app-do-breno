@@ -214,7 +214,7 @@
   // Chrome's native checkbox picks its own hover shade from accent-color, and
   // with a light accent (economia) it went light on hover and dark at rest.
   // Drawn by hand instead: the type's colour, the submit's text colour for the
-  // tick, and no hover shift.
+  // tick, and a slightly darker box on hover while ticked.
   const TICK = (c) =>
     `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='${encodeURIComponent(c)}' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
   function paintBox(box, submit) {
@@ -230,6 +230,7 @@
         width: 16px; height: 16px; border-radius: 4px; box-sizing: border-box; cursor: pointer;
         border: 1.5px solid var(--adb-accent); background: transparent center / 100% no-repeat; }
       .adb-keep-box:checked { background-color: var(--adb-accent); background-image: var(--adb-tick); }
+      .adb-keep-box:checked:hover { filter: brightness(0.88); }
       .adb-keep-box:focus-visible { outline: 2px solid var(--adb-accent); outline-offset: 2px; }`;
     document.head.appendChild(st);
   }
