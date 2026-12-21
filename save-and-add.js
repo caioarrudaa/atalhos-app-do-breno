@@ -224,6 +224,9 @@
       fontSize: '13px',
       color: '#6c7179',
       textAlign: 'center',
+      // Pointer like a button, text still selectable by dragging.
+      cursor: 'pointer',
+      userSelect: 'text',
     });
     const box = document.createElement('input');
     box.type = 'checkbox';
