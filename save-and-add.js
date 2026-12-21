@@ -3,7 +3,8 @@
 // with the cursor in the amount field. Shortcut: Cmd/Ctrl + Enter.
 // Below it, "manter descrição e tags ao salvar e adicionar outro": ticked, the
 // next form opens with the description and tags of the movement just saved,
-// and so on until unticked or the form is closed.
+// and so on until unticked or the form is closed. Ticking changes nothing in
+// the open form itself.
 
 (() => {
   const BTN_ID = 'adb-save-and-add-another';
@@ -265,8 +266,8 @@
     paintBox(box, submit);
     box.addEventListener('change', () => {
       keep = box.checked;
-      // In a form reached by "salvar e adicionar outro", fill it right away.
-      if (keep && chain) prefill(getForm());
+      // Ticking never touches the open form: it only means "carry what is in
+      // this form into the next one".
     });
     label.append(box, document.createTextNode(KEEP_LABEL));
     return label;
