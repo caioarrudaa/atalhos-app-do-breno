@@ -74,43 +74,61 @@ const MARK = {
   const el = document.createElement('div');
   el.className = 'dpick'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'escolher data');
   document.body.appendChild(el);
-  let dt = null, cur = '', months = false; // the field, the day in focus, the view
+  // the field, the day in focus, the first month on screen, and the side (0 or 1) whose month is being chosen
+  let dt = null, cur = '', left = '', months = false, side = 0;
+  const shown = () => matchMedia('(min-width: 720px)').matches ? 2 : 1; // two months side by side where they fit
+  const first = d => d.slice(0, 8) + '01';
+  const reveal = () => { const c = first(cur), n = shown() - 1; if (c < left) left = c; else if (c > addM(left, n)) left = addM(c, -n); };
   const val = () => dt.querySelector('.dval'), txt = () => dt.querySelector('input[type=text]');
   const pair = () => [...dt.closest('.rf, .period').querySelectorAll('.dt')];
   function draw(focus) {
-    const today = localToday(), sel = val().value, [a, b] = pair().map(x => x.querySelector('.dval').value), y = cur.slice(0, 4), m = +cur.slice(5, 7) - 1;
-    const head = (label, title, prev, next) => `<div class="dph"><button type="button" class="dpt" data-view aria-expanded="${months}" title="${title}">${label}${V('M7 10l5 5 5-5')}</button><button type="button" class="dpn" data-go="-1" aria-label="${prev}">${V('M14.5 6.5L9 12l5.500 5.500')}</button><button type="button" class="dpn" data-go="1" aria-label="${next}">${V('M9.500 6.500L15 12l-5.500 5.500')}</button></div>`;
-    if (months) el.innerHTML = head(y, 'voltar aos dias', 'ano anterior', 'próximo ano') + `<div class="dpm">${MES.map((n, i) => `<button type="button" data-m="${i}" class="${sel.slice(0, 7) === y + '-' + pad2(i + 1) ? 'on' : ''}${today.slice(0, 7) === y + '-' + pad2(i + 1) ? ' today' : ''}" aria-label="${n} de ${y}">${n.slice(0, 3)}</button>`).join('')}</div>`;
-    else {
-      const first = cur.slice(0, 8) + '01', from = addD(first, -utc(first).getUTCDay());
-      el.innerHTML = head(`${MES[m]} ${y}`, 'escolher mês e ano', 'mês anterior', 'próximo mês') + `<div class="dpg">${DIA.map(d => `<abbr title="${d}">${d.slice(0, 3)}</abbr>`).join('')}${Array.from({ length: 42 }, (_, i) => { const d = addD(from, i), on = d === a || d === b, range = a && b && a < b;
-        return `<button type="button" data-d="${d}" tabindex="${d === cur ? 0 : -1}" class="${d.slice(0, 7) !== cur.slice(0, 7) ? 'out ' : ''}${on ? 'on ' : ''}${range && d >= a && d <= b ? 'in ' : ''}${range && d === a ? 'first ' : ''}${range && d === b ? 'last ' : ''}${d === today ? 'today' : ''}" aria-label="${DIA[i % 7]}, ${+d.slice(8)} de ${MES[+d.slice(5, 7) - 1]} de ${d.slice(0, 4)}"${d === sel ? ' aria-current="date"' : ''}><span>${+d.slice(8)}</span></button>`; }).join('')}</div>`;
-    }
-    el.insertAdjacentHTML('beforeend', '<div class="dpf"><button type="button" data-today>hoje</button></div>');
-    if (focus) (el.querySelector(typeof focus === 'string' ? focus : months ? `[data-m="${m}"]` : `[data-d="${cur}"]`) || el).focus({ preventScroll: true });
+    const today = localToday(), sel = val().value, [a, b] = pair().map(x => x.querySelector('.dval').value), n = shown(), range = a && b && a < b;
+    const title = (label, tip, i) => `<button type="button" class="dpt" data-view="${i}" aria-expanded="${months}" title="${tip}">${label}${V('M7 10l5 5 5-5')}</button>`;
+    const prev = l => `<button type="button" class="dpn" data-go="-1" aria-label="${l}">${V('M14.500 6.500L9 12l5.500 5.500')}</button>`, next = l => `<button type="button" class="dpn" data-go="1" aria-label="${l}">${V('M9.500 6.500L15 12l-5.500 5.500')}</button>`;
+    const month = i => {
+      const m1 = addM(left, i), mz = addD(addM(m1, 1), -1), lead = utc(m1).getUTCDay(), len = +mz.slice(8), t = title(`${MES[+m1.slice(5, 7) - 1]} ${m1.slice(0, 4)}`, 'escolher mês e ano', i), P = prev('mês anterior'), N = next('próximo mês');
+      const day = d => { const on = d === a || d === b, c = [on && 'on', range && d >= a && d <= b && 'in', range && (d === a || d === m1) && 'first', range && (d === b || d === mz) && 'last', d === today && 'today'];
+        return `<button type="button" data-d="${d}" tabindex="${d === cur ? 0 : -1}" class="${c.filter(Boolean).join(' ')}" aria-label="${DIA[utc(d).getUTCDay()]}, ${+d.slice(8)} de ${MES[+d.slice(5, 7) - 1]} de ${d.slice(0, 4)}"${d === sel ? ' aria-current="date"' : ''}><span>${+d.slice(8)}</span></button>`; };
+      return `<div class="dpc"><div class="dph">${n === 1 ? t + P + N : i ? '<i></i>' + t + N : P + t + '<i></i>'}</div><div class="dpg">${DIA.map(d => `<abbr title="${d}">${d.slice(0, 3)}</abbr>`).join('')}${Array.from({ length: 42 }, (_, k) => k < lead || k >= lead + len ? '<i></i>' : day(addD(m1, k - lead))).join('')}</div></div>`;
+    };
+    el.classList.toggle('two', n === 2);
+    if (months) { const y = cur.slice(0, 4);
+      el.innerHTML = `<div class="dph">${title(y, 'voltar aos dias', side)}${prev('ano anterior')}${next('próximo ano')}</div><div class="dpm">${MES.map((name, i) => { const ym = y + '-' + pad2(i + 1); return `<button type="button" data-m="${i}" class="${[a, b].some(d => d && d.slice(0, 7) === ym) ? 'on' : ''}${today.slice(0, 7) === ym ? ' today' : ''}" aria-label="${name} de ${y}">${name.slice(0, 3)}</button>`; }).join('')}</div>`;
+    } else el.innerHTML = `<div class="dpcs">${month(0)}${n === 2 ? month(1) : ''}</div>`;
+    el.insertAdjacentHTML('beforeend', `<div class="dpf"><span>${pair().indexOf(dt) ? 'escolha a data final' : 'escolha a data inicial'}</span><button type="button" data-today>hoje</button></div>`);
+    if (focus) (el.querySelector(typeof focus === 'string' ? focus : months ? `[data-m="${+cur.slice(5, 7) - 1}"]` : `[data-d="${cur}"]`) || el).focus({ preventScroll: true });
   }
   function place() {
-    if (!dt) return; const r = dt.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    if (!dt) return; const r = (shown() === 2 ? pair()[0] : dt).getBoundingClientRect(), // two months stay put from one date to the other
+      w = el.offsetWidth, h = el.offsetHeight;
     if (!r.width || r.bottom < 0 || r.top > innerHeight) return close(); // the field is gone from the screen
     const under = r.bottom + 6, over = r.top - 6 - h;
     el.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + 'px';
     el.style.top = (under + h <= innerHeight - 8 ? under : over >= 8 ? over : Math.max(8, innerHeight - h - 8)) + 'px';
   }
-  function open(field, focus) { dt = field; cur = val().value || pair().map(x => x.querySelector('.dval').value).find(Boolean) || localToday(); months = false; el.hidden = false; draw(focus); place(); }
+  function open(field, focus, stay) {
+    const going = !!dt; dt = field; months = false;
+    const [a, b] = pair().map(x => x.querySelector('.dval').value), n = shown() - 1; cur = val().value || a || localToday();
+    // the end of the range goes on the right, so the past shows before the future; the start is always in view
+    if (!going) { left = addM(first(b || a || localToday()), -n); if (a && first(a) < left) left = first(a); }
+    // after the first date is picked the months stay where they are, even when the second date is far away
+    if (stay && a && (first(cur) < left || first(cur) > addM(left, n))) cur = a;
+    reveal(); el.hidden = false; draw(focus); place();
+  }
   function close(back) { if (!dt) return; const d = dt; dt = null; el.hidden = true; if (back) d.querySelector('.dcal').focus({ preventScroll: true }); }
   function pick(d) {
     const all = pair(), next = all[all.indexOf(dt) + 1], v = val();
     v.value = d; txt().value = d.split('-').reverse().join('/'); v.dispatchEvent(new Event('change', { bubbles: true }));
-    if (next) open(next, true); else close(true);
+    if (next) open(next, true, true); else close(true);
   }
   el.addEventListener('click', e => {
     e.stopPropagation(); // a click here is not a click outside the menu below
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
     if (s.d) return pick(s.d);
     if ('today' in s) return pick(localToday());
-    if ('view' in s) { months = !months; draw('[data-view]'); }
-    else if (s.go) { cur = addM(cur, s.go * (months ? 12 : 1)); draw(`[data-go="${s.go}"]`); }
-    else if (s.m) { cur = addM(cur, s.m - (+cur.slice(5, 7) - 1)); months = false; draw(true); }
+    if ('view' in s) { months = !months; if (months) { side = +s.view; cur = addM(left, side); } draw(months ? '[data-view]' : `[data-view="${side}"]`); }
+    else if (s.go) { cur = addM(cur, s.go * (months ? 12 : 1)); if (months) left = addM(left, s.go * 12); else { left = addM(left, +s.go); reveal(); } draw(`[data-go="${s.go}"]`); }
+    else if (s.m) { cur = addM(cur, s.m - (+cur.slice(5, 7) - 1)); left = addM(first(cur), -side); months = false; draw(true); }
     place();
   });
   document.addEventListener('click', e => {
@@ -121,16 +139,16 @@ const MARK = {
   document.addEventListener('pointerdown', e => { if (dt && !el.contains(e.target) && !dt.contains(e.target)) close(); }, true);
   document.addEventListener('focusin', e => { if (dt && !el.contains(e.target) && !dt.contains(e.target)) close(); });
   // a date typed while the calendar is open shows on it
-  document.addEventListener('input', e => { if (!dt || e.target !== txt()) return; const m = e.target.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/), d = m && new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); if (d && +m[3] >= 1900 && d.getUTCDate() === +m[1] && d.getUTCMonth() === m[2] - 1) { cur = iso(d); val().value = cur; months = false; draw(); } });
+  document.addEventListener('input', e => { if (!dt || e.target !== txt()) return; const m = e.target.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/), d = m && new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); if (d && +m[3] >= 1900 && d.getUTCDate() === +m[1] && d.getUTCMonth() === m[2] - 1) { cur = iso(d); val().value = cur; months = false; reveal(); draw(); } });
   document.addEventListener('keydown', e => {
     if (!dt) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return close(true); }
     if (e.target === txt()) { if (e.key === 'ArrowDown') { e.preventDefault(); draw(true); } else if (e.key === 'Enter') close(); return; }
     if (!e.target.dataset.d) return;
     const k = { ArrowLeft: () => addD(cur, -1), ArrowRight: () => addD(cur, 1), ArrowUp: () => addD(cur, -7), ArrowDown: () => addD(cur, 7), PageUp: () => addM(cur, -1), PageDown: () => addM(cur, 1), Home: () => addD(cur, -utc(cur).getUTCDay()), End: () => addD(cur, 6 - utc(cur).getUTCDay()) }[e.key];
-    if (k) { e.preventDefault(); cur = k(); draw(true); }
+    if (k) { e.preventDefault(); cur = k(); reveal(); draw(true); }
   }, true);
-  window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+  window.addEventListener('resize', () => { if (!dt) return; reveal(); draw(); place(); }); window.addEventListener('scroll', place, true);
 })();
 
 // custom period: one date range, kept in this browser and used by both pages

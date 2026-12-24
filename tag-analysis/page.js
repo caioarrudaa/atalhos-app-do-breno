@@ -9,13 +9,18 @@ const APP = 'https://web.appdobreno.com.br';
 // theme and currency come in the iframe's address, so the loader is right from the first frame
 const Q = new URLSearchParams(location.search);
 if (Q.get('theme')) document.documentElement.dataset.theme = Q.get('theme');
-let SYM = Q.get('cur') || 'R$';
+// the currency chosen in configurações (currency.js). Read here, not in the app's tab: after the
+// extension updates, the part running in an open tab loses access to the storage
+const SYMBOLS = { BRL: 'R$', USD: '$', EUR: '€', GBP: '£' };
+let SYM = 'R$';
+const readCurrency = async () => { SYM = SYMBOLS[(await chrome.storage.sync.get('adbCurrency')).adbCurrency] || 'R$'; };
 const TIPO = { Entrada: 'E', Saida: 'S', Diario: 'D', Economia: 'X', Cartao: 'C' };
 let started = false;
 const loader = createLoader(icon);
 // a refresh reloads this page: come back to the tag and the period that were open
 const VIEW = 'adb-ta-view';
 let viewNow = () => null;
+const reopen = () => { sessionStorage.setItem(VIEW, JSON.stringify(viewNow())); location.reload(); };
 function refresh() { loader.start(); parent.postMessage({ type: 'adb-ta-refresh' }, APP); }
 
 window.addEventListener('message', (e) => {
@@ -26,9 +31,8 @@ window.addEventListener('message', (e) => {
   if (e.data.type !== 'adb-ta-data') return;
   // Chrome updated the extension with the app open: the part inside the app is still the old one
   if (e.data.previsaoDia === undefined) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
-  if (e.data.cur) SYM = e.data.cur;
   if (started) { // a refresh: start clean, the parent sends again
-    loader.finish().then(() => { sessionStorage.setItem(VIEW, JSON.stringify(viewNow())); location.reload(); });
+    loader.finish().then(reopen);
     return;
   }
   started = true;
@@ -43,7 +47,8 @@ window.addEventListener('message', (e) => {
   loader.finish().then(loader.done);
 });
 loader.start();
-parent.postMessage({ type: 'adb-ta-ready' }, APP);
+chrome.storage.onChanged.addListener((ch, area) => { if (area === 'sync' && ch.adbCurrency && started) reopen(); });
+readCurrency().finally(() => parent.postMessage({ type: 'adb-ta-ready' }, APP));
 
 function start(D) {
   const COR = {1:'#5A5A5A',2:'#3E5E88',3:'#6E5A17',4:'#3E7C68',5:'#993B3B',6:'#5B4B82',7:'#8C4A5E',8:'#6E5035'};

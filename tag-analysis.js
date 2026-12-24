@@ -69,13 +69,6 @@
     return (0.299 * r + 0.587 * g + 0.114 * b) > 128 ? 'light' : 'dark';
   }
 
-  // ---------- currency ----------
-  // The symbol chosen in configurações (currency.js keeps it in chrome.storage.sync).
-  const SYMBOLS = { BRL: 'R$', USD: '$', EUR: '€', GBP: '£' };
-  async function currency() {
-    try { return SYMBOLS[(await chrome.storage.sync.get('adbCurrency')).adbCurrency] || 'R$'; } catch { return 'R$'; }
-  }
-
   // ---------- overlay ----------
   const SIDEBAR = 'aside:not([role="dialog"])'; // the movements panel is also an aside, with role=dialog
   const sidebar = () => document.querySelector(SIDEBAR);
@@ -95,13 +88,13 @@
   async function feed() {
     try {
       const d = await data();
-      send({ type: 'adb-ta-data', ...d, theme: theme(), cur: await currency() });
+      send({ type: 'adb-ta-data', ...d, theme: theme() });
     } catch (err) {
       send({ type: 'adb-ta-error', message: 'não deu para carregar as movimentações (' + err.message + ').' });
     }
   }
 
-  async function openPage() {
+  function openPage() {
     if (document.getElementById(OV_ID)) return;
     // the movements panel sits above everything and catches clicks: close it first
     const panelClose = document.querySelector('aside[role="dialog"] button[aria-label="Fechar movimentações"]');
@@ -110,7 +103,7 @@
     ov.id = OV_ID;
     ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;z-index:1000;background:' + getComputedStyle(document.body).backgroundColor + ';';
     const f = document.createElement('iframe');
-    f.src = PAGE + '?theme=' + theme() + '&cur=' + encodeURIComponent(await currency());
+    f.src = PAGE + '?theme=' + theme();
     f.title = LABEL;
     f.style.cssText = 'border:0;width:100%;height:100%;display:block;';
     ov.appendChild(f);
