@@ -157,16 +157,12 @@ function start(D) {
       <div class="card"><div class="head"><h3><span class="withinfo">custo da tag${info('como o custo da tag é calculado', 'como é calculado', 'é tudo o que você gastou com esta tag no período, inclusive o que já está lançado para datas futuras:',
         [MARK.type('S'), 'saídas com a tag.'],
         [MARK.type('D'), 'diários com a tag.'],
-        [MARK.type('C'), 'gastos com cartão com a tag.'],
-        '<strong>o que fica de fora</strong>',
-        [MARK.type('E'), 'entradas com a tag. elas aparecem em "movimentações da tag".'],
-        [MARK.type('X'), 'economias com a tag. também aparecem lá.'],
-        [MARK.prev, 'previsão de diário, porque ela não tem tag.'])}</span></h3>${formula}</div>
+        [MARK.type('C'), 'gastos com cartão com a tag.'])}</span></h3>${formula}</div>
         <div class="big">${brl(cost)}</div>
         <div class="sub">${costItems.length} movimentações<br>${range}</div></div>
-      <div class="card"><div class="head"><h3><span class="withinfo">já pago até hoje${info('como ler já pago até hoje', 'como ler', 'divide o custo da tag em dois, pela data de cada movimentação.',
-        [MARK.bar('#FF5917'), 'já pago: o que tem data até hoje. a barra mostra quanto isso é do custo da tag.'],
-        [MARK.ghost, 'esperado: o que já está lançado com data depois de hoje.'])}</span></h3>
+      <div class="card"><div class="head"><h3><span class="withinfo">já pago até hoje${info('o que é já pago até hoje', 'o que é', 'mostra quanto do custo da tag já aconteceu.',
+        [MARK.paid(true), 'já pago: movimentações com data até hoje. é a parte cheia da barra, e o % diz quanto ela é do custo da tag.'],
+        [MARK.paid(false), 'esperado: movimentações já lançadas com data depois de hoje. é a parte vazia da barra.'])}</span></h3>
         ${cost ? '' : '<!--'}<div class="barwrap"><div class="bar"><span style="width:${pct * 100}%;background:var(--accent)"></span></div><span class="pct">${Math.round(pct * 100)}%</span></div>${cost ? '' : '-->'}</div>
         <div class="big">${brl(paid)}</div>
         <div class="sub ${nFut ? '' : 'zero'}">esperado: <b style="color:var(--text)">${brl(future)}</b> · ${nFut} mov.</div></div>`;

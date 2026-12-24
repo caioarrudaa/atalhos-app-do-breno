@@ -114,19 +114,19 @@ function startOverview(D, tagPage, view) {
       [MARK.type('C'), 'gastos com cartão.'],
       PREV && [MARK.prev, `previsão de diário: ${$m(PREV)} para cada dia que ainda não chegou.`],
       PREV && `<strong>${left ? 'a previsão neste período' : 'exemplo da previsão'}</strong>`,
-      PREV && [MARK.eq, `${left ? `${n === 1 ? 'falta' : 'faltam'} ${days}` : `se faltam ${days}`}: ${n} × ${$m(PREV)} = <strong>${$m(n * PREV)}</strong> a mais no custo de vida.`],
-      '<strong>o que fica de fora</strong>',
-      [MARK.type('X'), 'economias: guardar dinheiro não é gastar.'],
-      ign.size > 0 && [NOTAGICO, 'movimentações com a tag "Ignorar".']);
+      PREV && [MARK.eq, `${left ? `${n === 1 ? 'falta' : 'faltam'} ${days}` : `se faltam ${days}`}: ${n} × ${$m(PREV)} = <strong>${$m(n * PREV)}</strong> a mais no custo de vida.`]);
   }
-  const balInfo = () => info('como o balanço é calculado', 'como é calculado', 'é o que sobra do que entrou depois de pagar o custo de vida.',
-    [MARK.type('E'), 'começa com as entradas do período.'],
-    [MARK.stack, `desconta o custo de vida: saídas, diários${PREV ? ', gastos com cartão e a previsão de diário dos dias que faltam' : ' e gastos com cartão'}.`],
-    '<strong>lendo o resultado</strong>',
-    [MARK.pale(COL.E), 'positivo: sobrou dinheiro.'],
-    [MARK.pale(COL.S, true), 'negativo: você gastou mais do que entrou.'],
-    '<strong>e as economias?</strong>',
-    [MARK.type('X'), 'não são descontadas. guardar é uma decisão sobre o que sobrou.']);
+  // a card's explanation uses only what is on the card; the charts' marks stay in the charts' "como ler"
+  const balInfo = () => info('como o balanço é calculado', 'como é calculado', 'é o que sobra das entradas depois de pagar o custo de vida.',
+    [MARK.type('E'), 'entradas do período, menos:'],
+    [MARK.type('S'), 'saídas.'],
+    [MARK.type('D'), 'diários.'],
+    [MARK.type('C'), 'gastos com cartão.'],
+    PREV && [MARK.prev, 'previsão de diário dos dias que ainda não chegaram.'],
+    '<strong>o que o resultado diz</strong>',
+    'positivo: sobrou dinheiro.',
+    '<span class="neg">negativo</span>: você gastou mais do que entrou.',
+    'as economias não são descontadas: guardar é uma decisão sobre o que sobrou.');
   const DOWN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
 
   // "opções": the same pill and panel as the tag page's chart
