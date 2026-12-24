@@ -1,7 +1,7 @@
-// app do breno: análise de tag
-// Adds "análise de tag" to the side menu, under "tags". It opens a page over
-// the app's content (an iframe of tag-analysis/page.html) with everything one
-// tag cost: totals, paid vs still to come, month by month, and the other tags.
+// app do breno: análise
+// Adds "análise" to the side menu, under "tags". It opens a page over the app's
+// content (an iframe of tag-analysis/page.html): first the general analysis of a
+// period, then, one click in, everything one tag cost.
 //
 // Unlike the rest of the extension, this reads the user's data: it calls the
 // app's own API (the same requests the app makes) with the session the app
@@ -14,11 +14,12 @@
   const OV_ID = 'adb-ta-overlay';
   const PAGE = chrome.runtime.getURL('tag-analysis/page.html');
   const PAGE_ORIGIN = new URL(PAGE).origin;
-  const LABEL = 'análise de tag'; // the page's name
+  const LABEL = 'análise';        // the page's name
   const NAV_LABEL = 'análise';    // the menu item: the sidebar has no room for more
 
-  let cache = null;       // { tags, movs, pulledAt }
+  let cache = null;       // { tags, movs, previsaoDia, pulledAt }
   let loading = null;     // the pending load, shared
+  let read = [];          // types of the movements read so far, for the loading screen
   let savedClasses = null; // nav button classes before we took over the active look
 
   // ---------- data ----------
@@ -37,11 +38,18 @@
   // far as the range asked for, so the range is what bounds them.
   async function loadAll() {
     const end = (new Date().getFullYear() + 1) + '-12-31';
-    const tags = (await get('/tags')).itens.map(t => ({ id: t.id, nome: t.nome, cor: t.cor }));
+    read = [];
+    // conta holds the previsão de diário per day, already divided, the figure the app's saldos use
+    const [tagList, conta] = await Promise.all([get('/tags'), get('/conta')]);
+    const tags = tagList.itens.map(t => ({ id: t.id, nome: t.nome, cor: t.cor }));
     const movs = [];
     for (let off = 0; off < 100000; off += 500) {
       const pages = await Promise.all([0, 1, 2, 3, 4].map(i =>
-        get(`/movimentacoes?dataInicio=2015-01-01&dataFim=${end}&limit=100&offset=${off + i * 100}`)));
+        get(`/movimentacoes?dataInicio=2015-01-01&dataFim=${end}&limit=100&offset=${off + i * 100}`).then(p => {
+          const tipos = p.itens.map(m => m.tipo);
+          if (tipos.length) { read.push(...tipos); send({ type: 'adb-ta-progress', tipos }); }
+          return p;
+        })));
       let done = false;
       for (const p of pages) {
         for (const m of p.itens) movs.push({ data: m.data, tipo: m.tipo, descricao: m.descricao, valor: m.valor, tags: (m.tags || []).map(t => t.id) });
@@ -50,7 +58,7 @@
       if (done) break;
     }
     const now = new Date();
-    return { tags, movs, pulledAt: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') };
+    return { tags, movs, previsaoDia: Number(conta.previsaoDiario) || 0, pulledAt: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') };
   }
   const data = () => cache ? Promise.resolve(cache) : (loading ||= loadAll().then(d => (cache = d)).finally(() => { loading = null; }));
 
@@ -121,7 +129,10 @@
   window.addEventListener('message', (e) => {
     const f = frame();
     if (!f || e.source !== f.contentWindow || e.origin !== PAGE_ORIGIN || !e.data) return;
-    if (e.data.type === 'adb-ta-ready') feed();
+    if (e.data.type === 'adb-ta-ready') {
+      if (loading && read.length) send({ type: 'adb-ta-progress', tipos: read }); // opened again in the middle of a load
+      feed();
+    }
     if (e.data.type === 'adb-ta-refresh') { cache = null; feed(); }
   });
 

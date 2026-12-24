@@ -1,4 +1,4 @@
-// Prints the snapshot page.js left in localStorage (same extension origin), then closes.
+// Prints the snapshot exportPdf (shared.js) left in localStorage (same extension origin), then closes.
 (() => {
   let snap = null;
   try { snap = JSON.parse(localStorage.getItem('adb-ta-print')); } catch {}
@@ -11,7 +11,7 @@
   const st = document.createElement('style');
   st.textContent = `@page {
     @top-left { content: ${q(snap.tag || '')}; font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
-    @top-right { content: ${q('análise de tag · ' + (snap.period || ''))}; font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
+    @top-right { content: ${q((snap.kind || 'análise') + ' · ' + (snap.period || ''))}; font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
     @bottom-right { content: counter(page) " de " counter(pages); font: 500 9px 'DM Sans', sans-serif; color: #91949A; }
   }`;
   document.head.appendChild(st);

@@ -1,0 +1,22 @@
+// app do breno: análise, the loading screen. The app's API does not say how many movements there are, so there is no percentage:
+// it shows what is true at each moment, the number read so far and how they split by type.
+function createLoader(icon) {
+  const $ = id => document.getElementById(id), T = [['E', '#529952'], ['S', '#E62D2D'], ['D', '#EC4899'], ['X', '#84CC16'], ['C', '#7C3AED']];
+  const PRIV = 'direto do app do breno para esta tela. nada sai do seu navegador.', nf = new Intl.NumberFormat('pt-BR');
+  $('ldBars').innerHTML = T.map(([t, c], i) => `<div class="ldb" style="--c:${c};--i:${i}"><i data-t="${t}"></i>${icon(t)}</div>`).join('');
+  let n = {}, total = 0, shown = 0, raf = 0, slow = 0;
+  const say = (m, sub = PRIV) => { if ($('ldMsg').textContent !== m) $('ldMsg').textContent = m; $('ldSub').textContent = sub; };
+  const count = () => { shown += Math.max(1, (total - shown) * .12); if (shown >= total) shown = total; $('ldN').textContent = nf.format(Math.floor(shown)); raf = shown < total ? requestAnimationFrame(count) : 0; };
+  // saturates, so it keeps growing for 300 movements or 30.000 without knowing the end
+  const bars = () => document.querySelectorAll('.ldb i').forEach(b => { const v = n[b.dataset.t] || 0; b.style.transform = `scaleY(${.05 + .95 * v / (v + 150)})`; });
+  const stop = () => { clearTimeout(slow); cancelAnimationFrame(raf); raf = 0; };
+  return {
+    start() { stop(); n = {}; total = shown = 0; $('ldN').textContent = '0'; $('ld').className = 'ld wait'; $('ld').hidden = false; $('ldRetry').hidden = true; bars(); say('buscando suas tags');
+      slow = setTimeout(() => say($('ldMsg').textContent, 'você tem bastante história aqui. pode levar mais alguns segundos.'), 8000); },
+    add(types) { if ($('ld').classList.contains('err')) return; // a page that was still on its way when the load failed
+      $('ld').classList.remove('wait'); types.forEach(t => { n[t] = (n[t] || 0) + 1; }); total += types.length; bars(); if ($('ldMsg').textContent !== 'lendo suas movimentações') say('lendo suas movimentações'); if (!raf) raf = requestAnimationFrame(count); },
+    building() { say('montando sua análise'); },
+    done() { stop(); $('ld').hidden = true; },
+    error(m, retry) { stop(); $('ld').className = 'ld err'; $('ld').hidden = false; say('não deu para carregar', m); $('ldRetry').hidden = false; $('ldRetry').onclick = retry; $('ldRetry').focus(); },
+  };
+}

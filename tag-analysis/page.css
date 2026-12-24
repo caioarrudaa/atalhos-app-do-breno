@@ -165,10 +165,6 @@
   .pmenu .ck { width: 18px; height: 18px; stroke: var(--text); flex: none; }
   .pmenu button span { white-space: nowrap; color: var(--muted); font-weight: 500; font-size: 13px; }
   .pmenu button:hover { background: var(--hover); }
-  .loading { color: var(--muted); padding: 120px 20px; text-align: center; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-  .loading[hidden] { display: none; }
-  .spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
   .legend .opts { margin-left: auto; position: relative; }
   .optbtn { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 6px 0 12px; border: 2px solid var(--line2); border-radius: 64px; font: 700 14px/20px inherit; font-family: inherit; color: var(--text); }
   .optbtn svg, .hltoggle svg { width: 20px; height: 20px; color: var(--muted); transition: transform .15s; }

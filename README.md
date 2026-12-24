@@ -1,6 +1,6 @@
 # Atalhos para o app do breno
 
-Extensão para Chrome que acelera o lançamento de movimentações no [app do breno](https://web.appdobreno.com.br). Quase tudo nela só muda o comportamento das telas no seu navegador. A exceção é a **análise de tag**, que lê suas tags e movimentações do próprio app, com a sua sessão, para montar a análise. Nada é gravado no app sem um clique seu e nada é enviado para fora.
+Extensão para Chrome que acelera o lançamento de movimentações no [app do breno](https://web.appdobreno.com.br). Quase tudo nela só muda o comportamento das telas no seu navegador. A exceção é a **análise**, que lê suas tags, suas movimentações e a previsão de diário do próprio app, com a sua sessão, para montar a análise. Nada é gravado no app sem um clique seu e nada é enviado para fora.
 
 > Extensão **não oficial**, sem vínculo com o app do breno ou com a Escola do Breno.
 
@@ -27,16 +27,29 @@ Extensão para Chrome que acelera o lançamento de movimentações no [app do br
 
 Na primeira instalação não há nenhuma combinação: você monta as suas com as suas tags.
 
-**4. análise de tag** (`tag-analysis.js` e `tag-analysis/`)
-- Um item **análise** no menu lateral, abaixo de "tags", que abre uma página com tudo o que uma tag custou: saídas + diários + gastos com cartão.
-- **Período:** mês, trimestre, semestre, ano ou todo o período, com setas para andar entre eles.
+**4. análise** (`tag-analysis.js` e `tag-analysis/`)
+
+Um item **análise** no menu lateral, abaixo de "tags". Abre na análise geral; um clique em uma tag abre a análise dela, no mesmo período.
+
+Nas duas páginas:
+- **Período:** mês, trimestre, semestre, ano, todo o período ou datas à sua escolha, com setas para andar entre os períodos fixos.
+- **Grupos:** o lápis abre "gerir grupos", onde você cria grupos (por exemplo "contas e cartões") e escolhe o grupo de cada tag. "ordenar" muda a ordem dos grupos e das tags.
+- **Exportar PDF:** gera um PDF com o que está visível, em tema claro e A4.
+- Usa a moeda escolhida nas configurações da extensão e o tema (claro ou escuro) do app.
+
+Análise geral:
+- **Cálculos do período:** balanço, economizado, custo de vida (saídas + diários + gastos com cartão + previsão de diário dos dias que faltam) e diário médio. O "i" explica cada conta. Movimentações com a tag "Ignorar" ficam fora.
+- **Diário médio:** escolha quais tags entram na média.
+- **Gráficos mês a mês:** entradas e custo de vida, diário médio, e economizado e balanço.
+- **Movimentações por tag:** o total de cada tag por tipo, com filtro de tipos.
+
+Análise de tag:
+- **Custo da tag:** saídas + diários + gastos com cartão.
 - **Cálculos da tag:** custo total e quanto já foi pago até hoje, com o que ainda vem.
 - **Destacar período** (opcional): marque datas, como as de uma viagem, e veja o custo durante, por dia, e o que veio depois. As datas ficam salvas por tag.
 - **Mês a mês:** gráfico empilhado por tipo, com a média do período e a variação de um mês para o outro (aumento em vermelho, redução em verde), cada uma ligada ou desligada em "opções".
 - **Movimentações da tag:** a contagem e o total de cada tipo; um clique filtra "por tags".
-- **Por tags:** quebra o custo pelas outras tags das mesmas movimentações. O lápis abre **gerir visualização por tags**, onde você cria grupos (por exemplo "contas e cartões"); cada grupo vira uma seção e o resto fica em "outras tags".
-- **Exportar PDF:** gera um PDF com o que está visível, em tema claro e A4.
-- Usa a moeda escolhida nas configurações da extensão e o tema (claro ou escuro) do app.
+- **Por tags:** quebra o custo pelas outras tags das mesmas movimentações. Cada grupo vira uma seção.
 
 ## Instalação
 
@@ -54,8 +67,8 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 
 ## Seus dados
 
-- A análise de tag busca suas tags e movimentações em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da página enquanto ela está aberta. Nada é gravado no app.
-- Grupos de "por tags", datas destacadas e preferências da análise ficam no armazenamento local da extensão, neste navegador. Não sincronizam entre dispositivos.
+- A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da página enquanto ela está aberta. Nada é gravado no app.
+- Grupos, datas destacadas e preferências da análise ficam no armazenamento local da extensão, neste navegador. Não sincronizam entre dispositivos.
 - As combinações ficam no armazenamento do Chrome (`chrome.storage.sync`, chave `adbBundles`), com o nome e o identificador de cada tag. Acompanham o seu perfil do Chrome, não a sua conta no app.
 - Seus dados não são enviados para lugar nenhum além do próprio app. Detalhes em [PRIVACY.md](PRIVACY.md).
 - Trocar de instalação manual para a da Chrome Web Store (ou mover a pasta da instalação manual) começa com a lista de combinações vazia: o Chrome guarda os dados por instalação.
@@ -75,8 +88,8 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 | `tag-ids.js` | Roda no contexto da própria página e copia o identificador de cada tag para a linha, onde o `bundles.js` o lê |
 | `save-and-add.js` | salvar e adicionar outro |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
-| `tag-analysis.js` | item "análise" no menu lateral; busca tags e movimentações na API do app e as entrega à página da análise |
-| `tag-analysis/` | a página da análise (`page.html`, `page.css`, `page.js`), carregada num iframe da extensão, e a página de impressão do PDF (`print.html`, `print.js`) |
+| `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
+| `tag-analysis/` | a página da análise, carregada num iframe da extensão: `page.html`, `page.js` (início e análise de tag), `overview.js` (análise geral), `shared.js` (peças das duas), `loading.js` (carregamento), os `.css` e a página de impressão do PDF (`print.html`, `print.js`) |
 | `icons/` | Ícone da extensão em 16, 48 e 128 px |
 | `store-assets/` | Imagens da Chrome Web Store: `screens.html` e `icon.html` são as fontes, `render.sh` gera os PNG em `store-assets/out/` e `icons/`. `listing.md` tem o texto da loja; `archive/1.14/` guarda as imagens da versão anterior |
 | `scripts/package.sh` | Gera o zip para a Chrome Web Store em `dist/` |

@@ -1,8 +1,9 @@
-// app do breno: análise de tag (page inside the extension's iframe)
-// Receives the user's tags and movements from tag-analysis.js by postMessage,
-// computes everything in this page and draws it. It makes no network request
-// of its own and stores only UI choices (selected tag, period, trip dates) in
-// this page's localStorage.
+// app do breno: análise (page inside the extension's iframe)
+// Receives the user's tags, movements and previsão de diário from tag-analysis.js by
+// postMessage, computes everything in this page and draws it. It makes no network request
+// of its own and stores only UI choices (selected tag, period, groups, dates) in this
+// page's localStorage. This file holds the start-up and the page of one tag;
+// overview.js is the general page, shared.js what both use, loading.js the loading screen.
 
 const APP = 'https://web.appdobreno.com.br';
 // theme and currency come in the iframe's address, so the loader is right from the first frame
@@ -11,48 +12,53 @@ if (Q.get('theme')) document.documentElement.dataset.theme = Q.get('theme');
 let SYM = Q.get('cur') || 'R$';
 const TIPO = { Entrada: 'E', Saida: 'S', Diario: 'D', Economia: 'X', Cartao: 'C' };
 let started = false;
+const loader = createLoader(icon);
+// a refresh reloads this page: come back to the tag and the period that were open
+const VIEW = 'adb-ta-view';
+let viewNow = () => null;
+function refresh() { loader.start(); parent.postMessage({ type: 'adb-ta-refresh' }, APP); }
 
 window.addEventListener('message', (e) => {
   if (e.origin !== APP || !e.data) return;
   if (e.data.type === 'adb-ta-theme') document.documentElement.dataset.theme = e.data.theme;
-  if (e.data.type === 'adb-ta-error') { document.getElementById('loadingText').textContent = e.data.message; document.querySelector('.spinner').hidden = true; return; }
+  if (e.data.type === 'adb-ta-progress') loader.add(e.data.tipos.map(t => TIPO[t]).filter(Boolean));
+  if (e.data.type === 'adb-ta-error') { loader.error(e.data.message, refresh); return; }
   if (e.data.type !== 'adb-ta-data') return;
   if (e.data.cur) SYM = e.data.cur;
-  if (started) { location.reload(); return; } // a refresh: start clean, the parent sends again
+  if (started) { // a refresh: start clean, the parent sends again
+    sessionStorage.setItem(VIEW, JSON.stringify(viewNow()));
+    location.reload(); return;
+  }
   started = true;
   const tags = e.data.tags; // the app's own order
   const idx = new Map(tags.map((t, i) => [t.id, i]));
   const m = e.data.movs.filter(x => TIPO[x.tipo]).map(x => [x.data, TIPO[x.tipo], x.descricao, x.valor, x.tags.map(id => idx.get(id)).filter(i => i !== undefined)]);
-  document.getElementById('loading').hidden = true;
-  document.getElementById('main').hidden = false;
-  start({ tags: tags.map(t => [t.nome, t.cor, t.id]), m, pulledAt: e.data.pulledAt, theme: e.data.theme });
+  const D = { tags: tags.map(t => [t.nome, t.cor, t.id]), m, pulledAt: e.data.pulledAt, theme: e.data.theme, previsaoDia: e.data.previsaoDia || 0, today: localToday() };
+  let view = null;
+  try { view = JSON.parse(sessionStorage.getItem(VIEW)); } catch {}
+  sessionStorage.removeItem(VIEW);
+  viewNow = startOverview(D, start(D), view);
+  loader.done();
 });
+loader.start();
 parent.postMessage({ type: 'adb-ta-ready' }, APP);
 
 function start(D) {
   const COR = {1:'#5A5A5A',2:'#3E5E88',3:'#6E5A17',4:'#3E7C68',5:'#993B3B',6:'#5B4B82',7:'#8C4A5E',8:'#6E5035'};
-  const TYPES = {
-    E: { label: 'entradas', color: '#529952', paths: [['M8 0C12.4183 3.69692e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C3.69692e-07 3.58172 3.58172 3.86258e-07 8 0ZM6 8.55469V5H4V12H11V10H7.45703L12.2676 5.17285L10.8398 3.75293L6 8.55469Z']] },
-    S: { label: 'saídas', color: '#E62D2D', paths: [['M8 0C12.4183 -3.86258e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C-3.86258e-07 3.58172 3.58172 3.86258e-07 8 0ZM5 4V6H8.54297L3.73242 10.8271L5.16016 12.2471L10 7.44531V11H12V4H5Z']] },
-    D: { label: 'diários', color: '#EC4899', paths: [['M8 6L8.2041 6.01074C9.21278 6.113 10 6.96435 10 8C10 9.10457 9.10457 10 8 10H7V6H8Z'], ['M8 0C12.4183 -3.86258e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C6.44552e-07 3.58172 3.58172 3.86258e-07 8 0ZM5 4V12H8L8.20605 11.9951C10.3194 11.8879 12 10.14 12 8C12 5.79086 10.2091 4 8 4H5Z', 1]] },
-    X: { label: 'economias', color: '#84CC16', paths: [['M8 0C12.4183 0 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0ZM5 4V12H11V10H7V9H10V7H7V6H11V4H5Z', 1]] },
-    C: { label: 'gastos com cartão', color: '#7C3AED', paths: [['M8 0C12.4183 7.39383e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 7.72516e-07 12.4183 0 8C7.39384e-07 3.58172 3.58172 7.72516e-07 8 0ZM8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12H10V10H8C6.89543 10 6 9.10457 6 8C6 6.89543 6.89543 6 8 6H10V4H8Z', 1]] },
-  };
   const ORDER = ['E', 'S', 'D', 'X', 'C'];
   const DOTS = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" style="fill:#6C7179"><path d="M5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/><path d="M16 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/><path d="M10.5 2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/><path d="M10.5 13.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/></svg>';
   const COST = ['S', 'D', 'C'];
   const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = D.today;
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
-  const brl = v => SYM + ' ' + nf.format(Math.round(v * 100) / 100);
+  const brl = v => SYM + ' ' + nf.format(Math.round(v * 100) / 100 || 0);
   const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7);
   const dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
   const mlab = ym => MESES[+ym.slice(5, 7) - 1] + '/' + ym.slice(2, 4);
-  const icon = (t, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true">${TYPES[t].paths.map(([d, eo]) => `<path ${eo ? 'fill-rule="evenodd" clip-rule="evenodd"' : ''} d="${d}" fill="${TYPES[t].color}"/>`).join('')}</svg>`;
   const tagColor = i => `var(--tag-${COR[D.tags[i][1]] ? D.tags[i][1] : 1})`;
   const tagName = i => D.tags[i][0];
   const PENCIL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -78,19 +84,20 @@ function start(D) {
   const wins = store.get('win', {});
 
   // period filter: granularity + offset from the current period
-  const GRAN = { m: { n: 1, label: 'mês atual' }, q: { n: 3, label: 'trimestre atual' }, s: { n: 6, label: 'semestre atual' }, y: { n: 12, label: 'ano atual' }, all: { n: 0, label: 'todo o período' } };
+  const GRAN = { m: { n: 1, label: 'mês atual' }, q: { n: 3, label: 'trimestre atual' }, s: { n: 6, label: 'semestre atual' }, y: { n: 12, label: 'ano atual' }, all: { n: 0, label: 'todo o período' }, c: { n: 0, label: 'período personalizado' } };
   let optOpen = false, hlTag = null;
   const setOpt = (open) => { optOpen = open; const p = document.querySelector('.optpanel'), b = $('optBtn'); if (p) p.classList.toggle('show', open); if (b) b.setAttribute('aria-expanded', open); };
   document.addEventListener('click', e => { if (optOpen && e.target.isConnected && !e.target.closest('.opts')) setOpt(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && optOpen) setOpt(false); });
   // "destacar período": open by default when this tag already has dates
   const setHl = (open) => { $('hlBody').hidden = !open; $('hlToggle').setAttribute('aria-expanded', open); };
-  let gran = store.get('gran', 'all'); if (!GRAN[gran]) gran = 'all';
+  let gran = store.get('gran', 'all'); if (!GRAN[gran] || (gran === 'c' && !customPeriod.get())) gran = 'all';
   let pOff = 0;
   const absM = d => +d.slice(0, 4) * 12 + (+d.slice(5, 7) - 1);
   const ymOf = a => `${Math.floor(a / 12)}-${String(a % 12 + 1).padStart(2, '0')}`;
   const plab = a => MESES[a % 12] + '/' + Math.floor(a / 12);
   function periodAt(g, off) {
+    if (g === 'c') { const [from, to] = customPeriod.get(); return { start: absM(from), end: absM(to), from, to, label: customPeriod.label() }; }
     const n = GRAN[g].n; if (!n) return null;
     const start = Math.floor(absM(today) / n) * n + off * n, end = start + n - 1;
     return { start, end, from: ymOf(start) + '-01', to: ymOf(end) + '-31', label: n === 1 ? plab(start) : `${plab(start)} - ${plab(end)}` };
@@ -114,6 +121,7 @@ function start(D) {
     if (key && !f.isConnected) { const n = document.querySelector(`[${key.name}="${CSS.escape(key.value)}"]`); if (n) n.focus({ preventScroll: true }); }
   }
   function renderAll() {
+    if (!D.tags.length) return; // an account with no tags has only the general page
     const P = periodAt(gran, pOff);
     const all = byTag[sel];
     const items = all.filter(m => inP(m, P));
@@ -121,7 +129,7 @@ function start(D) {
     renderPnav(P, all);
     $('selName').textContent = tagName(sel);
     $('selIco').style.background = tagColor(sel);
-    $('stamp').textContent = 'dados atualizados às ' + D.pulledAt;
+    $('stamp').textContent = 'atualizado às ' + D.pulledAt;
     $('ida').value = w[0] || ''; $('volta').value = w[1] || '';
     document.querySelectorAll('.dtxt').forEach(t => { const v = $(t.dataset.for).value; if (document.activeElement !== t) t.value = v ? v.split('-').reverse().join('/') : ''; });
     if (hlTag !== sel) { hlTag = sel; setHl(!!(w[0] || w[1])); }
@@ -144,10 +152,10 @@ function start(D) {
     const range = !dates.length ? 'sem gastos' : m0 === m1 ? mlab(m0) : `${mlab(m0)} a ${mlab(m1)}`;
     const pct = cost ? paid / cost : 0;
     let cards = `
-      <div class="card"><div class="head"><h3>custo da tag</h3>${formula}</div>
+      <div class="card"><div class="head"><h3><span class="withinfo">custo da tag${info('como o custo da tag é calculado', 'como é calculado', 'saídas + diários + gastos com cartão que têm esta tag.', 'entradas e economias com a tag não entram no custo. elas aparecem em movimentações da tag.', 'conta também o que já está lançado para datas futuras. a previsão de diário fica de fora, porque ela não tem tag.')}</span></h3>${formula}</div>
         <div class="big">${brl(cost)}</div>
         <div class="sub">${costItems.length} movimentações<br>${range}</div></div>
-      <div class="card"><div class="head"><h3>já pago até hoje</h3>
+      <div class="card"><div class="head"><h3><span class="withinfo">já pago até hoje${info('o que é já pago até hoje', 'já pago e esperado', 'já pago: a parte do custo da tag com data até hoje.', 'esperado: o que já está lançado com data depois de hoje.')}</span></h3>
         ${cost ? '' : '<!--'}<div class="barwrap"><div class="bar"><span style="width:${pct * 100}%;background:var(--accent)"></span></div><span class="pct">${Math.round(pct * 100)}%</span></div>${cost ? '' : '-->'}</div>
         <div class="big">${brl(paid)}</div>
         <div class="sub ${nFut ? '' : 'zero'}">esperado: <b style="color:var(--text)">${brl(future)}</b> · ${nFut} mov.</div></div>`;
@@ -155,7 +163,7 @@ function start(D) {
     if (w[0] && w[1]) {
       const during = costItems.filter(m => m.d >= w[0] && m.d <= w[1]).reduce((a, m) => a + m.v, 0);
       const c0 = P && P.from > w[0] ? P.from : w[0];
-      const pEnd = P ? P.to.slice(0, 8) + String(new Date(+P.to.slice(0, 4), +P.to.slice(5, 7), 0).getDate()).padStart(2, '0') : null;
+      const pEnd = gran === 'c' ? P.to : P ? P.to.slice(0, 8) + String(new Date(+P.to.slice(0, 4), +P.to.slice(5, 7), 0).getDate()).padStart(2, '0') : null;
       const c1 = P ? (pEnd < w[1] ? pEnd : w[1]) : w[1];
       const afterOut = P && pEnd <= w[1]; // nothing after the highlighted period falls inside the filter
       const days = P && c1 < c0 ? 0 : Math.round((new Date(c1) - new Date(c0)) / 864e5) + 1;
@@ -175,7 +183,7 @@ function start(D) {
       .concat(ORDER.map(t => `<button class="row ${sameSet(typeSet, [t]) ? 'on' : ''} ${cnt[t] ? '' : 'off'}" data-type="${t}">${icon(t)}<span class="name">${TYPES[t].label}</span><span class="cnt">${cnt[t] || 0}</span><span class="val">${brl(tot[t])}</span></button>`));
     $('types').innerHTML = typeRows.join('');
 
-    document.querySelector('.ttl .formula').innerHTML = `${icon('S')}+${icon('D')}+${icon('C')}`;
+    $('mInfo').innerHTML = info('como ler o custo da tag por mês', 'como ler', [MARK.bars, 'cada barra é o custo da tag no mês. as cores são os tipos: saídas, diários e gastos com cartão. meses futuros ficam mais claros.'], [MARK.line, 'a linha é a média do período: o custo total dividido pelo número de meses, inclusive os sem gasto.'], [MARK.pct, 'compara com o mês anterior. vermelho: gastou mais. verde: gastou menos.'], gran === 'c' && customPeriod.cuts() && 'o primeiro e o último mês contam só os dias dentro do período escolhido.');
     renderChart(costItems, w, P);
     renderSplit(items, w);
   }
@@ -186,7 +194,7 @@ function start(D) {
     const showAvg = store.get('avg', true), showVar = store.get('var', true);
     const CK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
     $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed var(--muted)"></span>período</span>' : '')
-      + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><div class="fpanel optpanel ${optOpen ? 'show' : ''}"><div class="fh">mostrar</div><button class="fr" data-tog="avg"><span class="n">média do período</span><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span></button><button class="fr" data-tog="var"><span class="n">variação mês a mês</span><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span></button></div></span>`;
+      + (showAvg && costItems.length ? `<span>${DASHED}média do período</span>` : '') + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><div class="fpanel optpanel ${optOpen ? 'show' : ''}"><div class="fh">mostrar</div><button class="fr" data-tog="avg"><span class="n">média do período</span><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span></button><button class="fr" data-tog="var"><span class="n">variação mês a mês</span><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span></button></div></span>`;
     if (!costItems.length) {
       const W = Math.max(320, box.clientWidth - 24);
       svg.setAttribute('viewBox', `0 0 ${W} 140`); svg.setAttribute('height', 140);
@@ -214,7 +222,6 @@ function start(D) {
     out += `<line x1="${padL}" x2="${W - padR}" y1="${padT + ih}" y2="${padT + ih}" style="stroke:var(--line)"/>`;
     const labelEvery = Math.ceil(months.length / 14);
     const avg = data.reduce((a, o) => a + o.tot, 0) / (data.length || 1);
-    const boxes = []; // each column's bar and value label, so the average chip can avoid them
     // month-on-month change: for a cost, up is bad (red) and down is good (green)
     const vary = i => {
       const p = data[i - 1].tot, c = data[i].tot;
@@ -238,7 +245,6 @@ function start(D) {
           : `<rect x="${x}" y="${y0}" width="${barW}" height="${h}" fill="${TYPES[t].color}" opacity="${fut ? .45 : 1}"/>`;
         yb = y0 - 2;
       });
-      if (o.tot > 0) boxes.push({ x0: cx - barW / 2 - 4, x1: cx + barW / 2 + 4, y0: rot ? yb - 10 - brl(o.tot).length * 6.6 : yb - 18 });
       if (o.tot > 0) out += rot
         ? `<text x="${cx + 4}" y="${yb - 6}" transform="rotate(-90 ${cx + 4} ${yb - 6})" text-anchor="start" font-size="11" font-weight="700" style="fill:var(--text)">${brl(o.tot)}</text>`
         : `<text x="${cx}" y="${yb - 4}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--text)">${brl(o.tot)}</text>`;
@@ -251,26 +257,20 @@ function start(D) {
     });
     if (showAvg && data.length) {
       const y = padT + ih - avg / max * ih;
-      const lab = brl(avg), lw = lab.length * 6.6 + 14;
       out += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`;
-      // a crowded chart has no room for the label: the average stays in the tooltip
-      // the chip goes left, else right, only where it covers no bar or value; otherwise the tooltip has it
-      const hits = x0 => boxes.some(b => b.x1 > x0 && b.x0 < x0 + lw && y + 9 > b.y0);
-      const cx0 = !hits(padL) ? padL : !hits(W - padR - lw) ? W - padR - lw : null;
-      if (cx0 !== null) out += `<rect x="${cx0}" y="${y - 9}" width="${lw}" height="18" rx="9" fill="#FF5917"/>`
-        + `<text x="${cx0 + lw / 2}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${lab}</text>`;
+      // its value is beside the chart's title and in the tooltip
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
     svg.innerHTML = out;
-    $('chartAside').textContent = data.some(o => o.ym > curYM) ? 'meses futuros mais claros' : '';
+    $('chartAside').textContent = 'média do período: ' + brl(avg);
     const tip = $('tip');
     svg.querySelectorAll('.hit').forEach(r => {
       r.addEventListener('mousemove', e => {
         const o = data[+r.dataset.i];
-        tip.innerHTML = `<b>${mlab(o.ym)}${o.ym > curYM ? ' · futuro' : ''}</b>` + COST.map(t => `<div class="r"><span>${icon(t)}${TYPES[t].label}</span><span>${brl(o[t])}</span></div>`).join('') + `<div class="r" style="border-top:1px solid var(--line);padding-top:4px;margin-top:6px"><span>total</span><b style="margin:0">${brl(o.tot)}</b></div>` + `<div class="r"><span>média do período</span><span>${brl(avg)}</span></div>` + (+r.dataset.i > 0 && vary(+r.dataset.i) ? `<div class="r"><span>vs mês anterior</span><b style="margin:0;color:${vary(+r.dataset.i).color}">${vary(+r.dataset.i).txt}</b></div>` : '');
+        const vr = +r.dataset.i > 0 && vary(+r.dataset.i); tip.innerHTML = `<b>${mlab(o.ym)}${o.ym > curYM ? ' · futuro' : ''}</b><div class="r tot"><span>total</span><span>${brl(o.tot)}</span></div>` + COST.map(t => `<div class="r kid"><span>${icon(t)}${TYPES[t].label}</span><span>${brl(o[t])}</span></div>`).join('') + `<div class="grp"><div class="r"><span>média do período</span><span>${brl(avg)}</span></div></div>` + (vr ? `<div class="grp"><div class="r"><span>vs mês anterior</span><span style="color:${vr.color};font-weight:700">${vr.txt}</span></div></div>` : '');
         const bx = box.getBoundingClientRect();
-        let lx = e.clientX - bx.left + 14; if (lx + 200 > bx.width) lx = e.clientX - bx.left - 214;
-        tip.style.left = lx + 'px'; tip.style.top = (e.clientY - bx.top - 20) + 'px'; tip.style.opacity = 1;
+        let lx = e.clientX - bx.left + 14; if (lx + tip.offsetWidth > bx.width) lx = Math.max(4, e.clientX - bx.left - tip.offsetWidth - 14);
+        tip.style.left = lx + 'px'; tip.style.top = Math.min(e.clientY - 20, Math.max(8, innerHeight - tip.offsetHeight - 8)) - bx.top + 'px'; tip.style.opacity = 1;
       });
       r.addEventListener('mouseleave', () => tip.style.opacity = 0);
     });
@@ -307,7 +307,7 @@ function start(D) {
           const o = g.get(i); o.items.push(m); o.sum += m.v;
         });
       });
-      return { groups: [...g.values()].sort((a, b) => b.sum - a.sum), multi, noneLabel };
+      return { groups: [...g.values()].sort((a, b) => (typeof a.i === 'string') - (typeof b.i === 'string') || tagSort.by('sortt', x => tagName(x.i), x => x.sum)(a, b)), multi, noneLabel };
     };
     const buildOnly = f => build(f, null, '');
 
@@ -316,7 +316,7 @@ function start(D) {
       const isNone = typeof gr.i === 'string';
       const open = openGroups.has(key);
       const color = isNone ? 'transparent' : tagColor(gr.i);
-      const ico = isNone ? '<span class="tagico" style="background:transparent;outline:1px dashed #6C7179;outline-offset:-1px"></span>' : `<span class="tagico" style="background:${color}"></span>`;
+      const ico = isNone ? NOTAGICO : `<span class="tagico" style="background:${color}"></span>`;
       const share = poolSum ? gr.sum / poolSum : 0;
       return `<button class="row ${open ? 'open' : ''}" data-g="${key}">${chevR}${ico}
           <span class="grow"><span class="name" style="display:block">${esc(isNone ? res.noneLabel : tagName(gr.i))}</span>
@@ -333,8 +333,11 @@ function start(D) {
       .filter(x => x.res.groups.length);
     const restRes = build(i => !inGroup.has(tid(i)), 'none', 'sem outra tag', true);
     if (restRes.groups.length || !groups.length) sections.push({ title: 'tags sem grupo', res: restRes, prefix: 'o:' });
-    $('split').innerHTML = `<div class="subsec grouphead"><span>grupos</span><button class="editgroups" id="editGroups" aria-label="gerir grupos" title="gerir grupos">${PENCIL}</button></div>`
-      + sections.map(x => `<div class="subsec"><span>${esc(x.title)}</span></div>${rowsFor(x.res, x.prefix)}`).join('');
+    // a movement in two tags of the same group counts once in the group's total
+    sections.forEach(x => { x.v = [...new Set(x.res.groups.flatMap(gr => gr.items))].reduce((z, m) => z + m.v, 0); });
+    sections.sort((p, q) => (p.prefix === 'o:') - (q.prefix === 'o:') || tagSort.by('sortg', x => x.title, x => x.v)(p, q));
+    $('split').innerHTML = `<div class="subsec grouphead"><span>grupos</span>${tagSort.html()}<button class="editgroups" id="editGroups" aria-label="gerir grupos" title="gerir grupos">${PENCIL}</button></div>`
+      + sections.map(x => `<div class="subsec"><span>${esc(x.title)}</span><span class="gsum">${brl(x.v)}</span></div>${rowsFor(x.res, x.prefix)}`).join('');
     // every movement that shows up in more than one row, across all sections
     const seen = new Map();
     sections.forEach(x => x.res.groups.forEach(gr => gr.items.forEach(m => seen.set(m, (seen.get(m) || 0) + 1))));
@@ -343,15 +346,17 @@ function start(D) {
     $('splitHint').textContent = notes.join(' ');
   }
 
+  tagSort.onChange(render);
   // ---------- period navigator ----------
   function renderPnav(P, all) {
     const on = !!P;
     $('pLabel').innerHTML = on ? esc(P.label) : 'todo o período';
     const ds = all.filter(m => COST.includes(m.t)).map(m => m.d).sort();
-    $('pPrev').disabled = !on; $('pNext').disabled = !on;
-    $('pMenu').innerHTML = '<div class="mh">mostrar</div>' + Object.entries(GRAN).map(([k, g]) => { const p = periodAt(k, 0); return `<button data-gran="${k}"><span class="n">${g.label}</span><span>${p ? p.label : ''}</span>${k === gran ? '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>' : '<span style="width:20px"></span>'}</button>`; }).join('');
+    arrowsOff(['pPrev', 'pNext'], whyNoArrows(gran));
+    $('pMenu').innerHTML = '<div class="mh">mostrar</div>' + Object.entries(GRAN).filter(([k]) => k !== 'c').map(([k, g]) => { const p = periodAt(k, 0); return `<button data-gran="${k}"><span class="n">${g.label}</span><span>${p ? p.label : ''}</span>${k === gran ? '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>' : '<span style="width:20px"></span>'}</button>`; }).join('') + customPeriod.html(gran === 'c', today);
   }
   const movePeriod = off => { pOff = off; openGroups = new Set(); render(); };
+  customPeriod.bind($('pMenu'), () => { gran = 'c'; store.set('gran', gran); movePeriod(0); });
   $('pPrev').addEventListener('click', () => movePeriod(pOff - 1));
   $('pNext').addEventListener('click', () => movePeriod(pOff + 1));
   $('pPill').addEventListener('click', e => { e.stopPropagation(); $('pMenu').classList.toggle('show'); });
@@ -430,7 +435,7 @@ function start(D) {
     const q = $('gq').value.trim().toLowerCase();
     const where = new Map(); groups.forEach(g => g.tags.forEach(t => where.set(t, g.id)));
     const opts = id => `<option value="">sem grupo</option>` + groups.map(g => `<option value="${g.id}" ${where.get(id) === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
-    $('gTags').innerHTML = D.tags.map((t, i) => ({ t, i })).filter(x => x.i !== undefined && (!q || x.t[0].toLowerCase().includes(q)))
+    $('gTags').innerHTML = D.tags.map((t, i) => ({ t, i })).filter(x => x.i !== undefined && (!q || x.t[0].toLowerCase().includes(q))).sort((a, b) => tagSort.az(a.t[0], b.t[0]))
       .map(({ t, i }) => `<label class="grow-row"><span class="tagico" style="background:${tagColor(i)}"></span><span class="name">${esc(t[0])}</span><select data-tid="${t[2]}" ${groups.length ? '' : 'disabled'} aria-label="grupo de ${esc(t[0])}">${opts(t[2])}</select></label>`).join('');
   }
   const openGroupsEditor = () => { renderGroupsEditor(); $('gov').classList.add('show'); setTimeout(() => (getGroups().length ? $('gq') : $('gAdd')).focus(), 0); };
@@ -490,27 +495,10 @@ function start(D) {
   $('hlToggle').addEventListener('click', () => setHl($('hlBody').hidden));
   $('clearWin').addEventListener('click', () => { wins[D.tags[sel][2]] = ['', '']; store.set('win', wins); render(); });
   document.documentElement.dataset.theme = D.theme;
-  // ---------- exportar PDF: the browser's print, laid out for paper (see @media print) ----------
-  // Printing from inside the app's iframe prints the whole app page around it, squeezed.
-  // So the visible analysis is copied, in the light theme, into a page of our own
-  // (print.html, same extension origin) that opens in its own tab and prints itself.
-  $('exportPdf').addEventListener('click', () => {
-    const now = new Date(), dd = n => String(n).padStart(2, '0');
-    const when = `${dd(now.getDate())}/${dd(now.getMonth() + 1)}/${now.getFullYear()}`;
-    const period = $('pLabel').textContent;
-    const theme = document.documentElement.dataset.theme;
-    document.documentElement.dataset.theme = 'light';
-    setOpt(false); render(); // the chart reads its colours from the theme
-    document.querySelectorAll('#main input').forEach(n => n.setAttribute('value', n.value)); // typed values are not copied otherwise
-    const main = $('main').cloneNode(true);
-    document.documentElement.dataset.theme = theme; render();
-    main.hidden = false;
-    main.querySelector('#printHead').innerHTML = `<div class="ph-k">análise de tag</div><div class="ph-t"><span class="tagico" style="background:${tagColor(sel)}"></span>${esc(tagName(sel))}</div><div class="ph-s">${esc(period)} · gerado em ${when} · app do breno</div>`;
-    localStorage.setItem('adb-ta-print', JSON.stringify({ html: main.outerHTML, period, tag: tagName(sel), title: `análise de tag - ${tagName(sel).replace(/[\\/:*?"<>|]/g, ' ').trim()} - ${period}` }));
-    window.open('print.html', '_blank');
-  });
-  $('refresh').addEventListener('click', () => { $('refresh').textContent = 'atualizando…'; parent.postMessage({ type: 'adb-ta-refresh' }, APP); });
+  $('exportPdf').addEventListener('click', () => { setOpt(false); exportPdf({ el: $('main'), draw: render, kind: 'análise de tag', name: tagName(sel), mark: `<span class="tagico" style="background:${tagColor(sel)}"></span>`, period: $('pLabel').textContent }); });
+  $('refresh').addEventListener('click', refresh);
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
 
   render();
+  return { sel: () => sel, open: (i, g, o) => { sel = i; gran = g; pOff = o; typeSet = new Set(COST); openGroups = new Set(); render(); }, period: () => [gran, pOff], groups: openGroupsEditor, DOTS };
 }
