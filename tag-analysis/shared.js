@@ -44,6 +44,8 @@ const tagSort = (() => {
   return { az, by, html, onChange: f => redraw.push(f) };
 })();
 
+// the app's dashed "D": previsão de diário
+const PREVICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="#EC4899"><path d="M8 0a8 8 0 0 1 0 16v-1.500a6.500 6.500 0 0 0 0-13V0Z"/><circle cx="5.500" cy="14.750" r="1"/><circle cx="2" cy="11.750" r="1"/><circle cx="1" cy="8" r="1"/><circle cx="2" cy="4.250" r="1"/><circle cx="5.500" cy="1.250" r="1"/><path fill-rule="evenodd" d="M8 4a4 4 0 0 1 0 8H5V4h3ZM7 10h1a2 2 0 0 0 0-4H7v4Z"/></svg>';
 // little pictures of what is on the charts, for "como ler"
 const MARK = {
   line: '<svg viewBox="0 0 18 18"><path d="M1 9H17" stroke="#FF5917" stroke-width="2" stroke-dasharray="4 3"/></svg>',
@@ -53,7 +55,7 @@ const MARK = {
   stack: '<svg viewBox="0 0 18 18"><path d="M1 17V13L17 12V17Z" fill="#E62D2D" fill-opacity=".45"/><path d="M1 13V9L17 7V12Z" fill="#EC4899" fill-opacity=".45"/><path d="M1 9V5L17 2V7Z" fill="#7C3AED" fill-opacity=".45"/></svg>',
   bars: '<svg viewBox="0 0 18 18"><path d="M4 12H14V17H4Z" fill="#E62D2D"/><path d="M4 7H14V11H4Z" fill="#EC4899"/><path d="M4 6V4Q4 2 6 2H12Q14 2 14 4V6Z" fill="#7C3AED"/></svg>',
   up: '<svg viewBox="0 0 18 18"><path d="M1 13L7 7L11 10L17 3" fill="none" stroke="#529952" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
-  pct: '<b class="kp">%</b>', num: '<b class="kp">+/−</b>', ghost: '<svg viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="15" rx="2" fill="none" stroke="currentColor" stroke-dasharray="3 2"/></svg>',
+  pct: '<b class="kp">%</b>', eq: '<b class="kp">=</b>', type: t => icon(t, ''), prev: PREVICO.replace('class="ico" ', ''), num: '<b class="kp">+/−</b>', ghost: '<svg viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="15" rx="2" fill="none" stroke="currentColor" stroke-dasharray="3 2"/></svg>',
 };
 
 // calendar for every date field (.dt: a typed date, a button and a hidden .dval with the ISO date).

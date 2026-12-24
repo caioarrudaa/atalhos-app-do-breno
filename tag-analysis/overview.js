@@ -77,7 +77,6 @@ function startOverview(D, tagPage, view) {
 
   // ---------- pieces shared with the tag page ----------
   const { DOTS } = tagPage;
-  const PREVICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="#EC4899"><path d="M8 0a8 8 0 0 1 0 16v-1.500a6.500 6.500 0 0 0 0-13V0Z"/><circle cx="5.500" cy="14.750" r="1"/><circle cx="2" cy="11.750" r="1"/><circle cx="1" cy="8" r="1"/><circle cx="2" cy="4.250" r="1"/><circle cx="5.500" cy="1.250" r="1"/><path fill-rule="evenodd" d="M8 4a4 4 0 0 1 0 8H5V4h3ZM7 10h1a2 2 0 0 0 0-4H7v4Z"/></svg>';
   const swatch = (c, dash) => `<i class="sw" style="${dash ? `border-top:2px dashed ${c}` : `background:${c}`}"></i>`;
   const formula = (parts, op) => `<div class="formula">${parts.join(`<span>${op}</span>`)}</div>`;
   const tr = (ico, k, v, c = '') => `<div class="r"><span>${ico || '<i class="noico"></i>'}${k}</span><span class="${c}">${v}</span></div>`;
@@ -109,13 +108,25 @@ function startOverview(D, tagPage, view) {
   // how the custo de vida is made, with the numbers of the chosen period when it still has days to come
   function costInfo(prev) {
     const left = PREV ? Math.round(prev / PREV) : 0, n = left || 10, days = n === 1 ? '1 dia' : n + ' dias', $m = v => money(v).replace(/ /g, '\u00a0');
-    return info('como o custo de vida é calculado', 'como é calculado', 'saídas + diários + gastos com cartão.',
-      PREV && `para os dias que ainda não chegaram, entra também a previsão de diário: ${$m(PREV)} por dia.`,
-      PREV && `${left ? `${n === 1 ? 'falta' : 'faltam'} ${days} neste período` : `ex.: se faltam ${days}`}: ${n} × ${$m(PREV)} = <strong>${$m(n * PREV)}</strong> a mais.`);
+    return info('como o custo de vida é calculado', 'como é calculado', 'é quanto custa viver neste período. soma tudo isto, inclusive o que já está lançado para datas futuras:',
+      [MARK.type('S'), 'saídas.'],
+      [MARK.type('D'), 'diários.'],
+      [MARK.type('C'), 'gastos com cartão.'],
+      PREV && [MARK.prev, `previsão de diário: ${$m(PREV)} para cada dia que ainda não chegou.`],
+      PREV && `<strong>${left ? 'a previsão neste período' : 'exemplo da previsão'}</strong>`,
+      PREV && [MARK.eq, `${left ? `${n === 1 ? 'falta' : 'faltam'} ${days}` : `se faltam ${days}`}: ${n} × ${$m(PREV)} = <strong>${$m(n * PREV)}</strong> a mais no custo de vida.`],
+      '<strong>o que fica de fora</strong>',
+      [MARK.type('X'), 'economias: guardar dinheiro não é gastar.'],
+      ign.size > 0 && [NOTAGICO, 'movimentações com a tag "Ignorar".']);
   }
-  const balInfo = () => info('o que é o balanço', 'o que é o balanço', 'entradas − custo de vida.',
-    'é o que sobra do que entrou depois de pagar a vida. positivo: sobrou. negativo: você gastou mais do que entrou.',
-    'as economias não são descontadas, porque guardar é uma decisão sobre o que sobrou.');
+  const balInfo = () => info('como o balanço é calculado', 'como é calculado', 'é o que sobra do que entrou depois de pagar o custo de vida.',
+    [MARK.type('E'), 'começa com as entradas do período.'],
+    [MARK.stack, `desconta o custo de vida: saídas, diários${PREV ? ', gastos com cartão e a previsão de diário dos dias que faltam' : ' e gastos com cartão'}.`],
+    '<strong>lendo o resultado</strong>',
+    [MARK.pale(COL.E), 'positivo: sobrou dinheiro.'],
+    [MARK.pale(COL.S, true), 'negativo: você gastou mais do que entrou.'],
+    '<strong>e as economias?</strong>',
+    [MARK.type('X'), 'não são descontadas. guardar é uma decisão sobre o que sobrou.']);
   const DOWN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
 
   // "opções": the same pill and panel as the tag page's chart

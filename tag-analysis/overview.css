@@ -133,3 +133,4 @@ header.top h1, .crumb .up, .crumb .picker-btn { font-size: 20px; line-height: 28
 .dpm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 0; } .dpm button { height: 56px; border: 1.5px solid transparent; border-radius: 12px; font-size: 14px; font-weight: 500; } .dpm button:hover { background: var(--hover); }
 .dpf { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line2); } .dpf button { height: 32px; padding: 0 12px; border-radius: 64px; font-size: 14px; font-weight: 700; color: var(--accent); }
 .dt .dcal { width: auto; flex: none; padding: 4px; border: 0; } /* it also sits in the period menu, whose buttons are full rows */
+.infotip .ip > strong:only-child { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); } .infotip { padding: 14px 16px; width: 320px; } .km .notag { width: 17px; height: 12px; margin-top: 3px; }

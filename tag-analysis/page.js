@@ -154,10 +154,19 @@ function start(D) {
     const range = !dates.length ? 'sem gastos' : m0 === m1 ? mlab(m0) : `${mlab(m0)} a ${mlab(m1)}`;
     const pct = cost ? paid / cost : 0;
     let cards = `
-      <div class="card"><div class="head"><h3><span class="withinfo">custo da tag${info('como o custo da tag é calculado', 'como é calculado', 'saídas + diários + gastos com cartão que têm esta tag.', 'entradas e economias com a tag não entram no custo. elas aparecem em movimentações da tag.', 'conta também o que já está lançado para datas futuras. a previsão de diário fica de fora, porque ela não tem tag.')}</span></h3>${formula}</div>
+      <div class="card"><div class="head"><h3><span class="withinfo">custo da tag${info('como o custo da tag é calculado', 'como é calculado', 'é tudo o que você gastou com esta tag no período, inclusive o que já está lançado para datas futuras:',
+        [MARK.type('S'), 'saídas com a tag.'],
+        [MARK.type('D'), 'diários com a tag.'],
+        [MARK.type('C'), 'gastos com cartão com a tag.'],
+        '<strong>o que fica de fora</strong>',
+        [MARK.type('E'), 'entradas com a tag. elas aparecem em "movimentações da tag".'],
+        [MARK.type('X'), 'economias com a tag. também aparecem lá.'],
+        [MARK.prev, 'previsão de diário, porque ela não tem tag.'])}</span></h3>${formula}</div>
         <div class="big">${brl(cost)}</div>
         <div class="sub">${costItems.length} movimentações<br>${range}</div></div>
-      <div class="card"><div class="head"><h3><span class="withinfo">já pago até hoje${info('o que é já pago até hoje', 'já pago e esperado', 'já pago: a parte do custo da tag com data até hoje.', 'esperado: o que já está lançado com data depois de hoje.')}</span></h3>
+      <div class="card"><div class="head"><h3><span class="withinfo">já pago até hoje${info('como ler já pago até hoje', 'como ler', 'divide o custo da tag em dois, pela data de cada movimentação.',
+        [MARK.bar('#FF5917'), 'já pago: o que tem data até hoje. a barra mostra quanto isso é do custo da tag.'],
+        [MARK.ghost, 'esperado: o que já está lançado com data depois de hoje.'])}</span></h3>
         ${cost ? '' : '<!--'}<div class="barwrap"><div class="bar"><span style="width:${pct * 100}%;background:var(--accent)"></span></div><span class="pct">${Math.round(pct * 100)}%</span></div>${cost ? '' : '-->'}</div>
         <div class="big">${brl(paid)}</div>
         <div class="sub ${nFut ? '' : 'zero'}">esperado: <b style="color:var(--text)">${brl(future)}</b> · ${nFut} mov.</div></div>`;

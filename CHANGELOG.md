@@ -7,7 +7,7 @@
 - **diário médio** com as tags que você quiser: desmarque as que não fazem parte do seu dia a dia, em cartão e gráfico. A escolha fica salva.
 - **período personalizado**, com data de início e de fim, nas duas páginas. As datas são digitadas ou escolhidas em um calendário próprio, em português e no tema do app.
 - **ordenar** grupos e tags por maior valor ou ordem alfabética. A barra "grupos" e o título do grupo ficam fixos ao rolar a lista.
-- Explicações no "i" de cada cálculo e gráfico, e nova tela de carregamento, com "tentar de novo" quando o app não responde.
+- Explicações no "i" dos cálculos e gráficos, com os ícones do app, e nova tela de carregamento, com "tentar de novo" quando o app não responde.
 - **análise de tag**: veja o custo dela (saídas + diários + gastos com cartão), o que já foi pago e o que ainda vem, mês a mês, e as outras tags das mesmas movimentações.
 - Filtro de período no topo (mês, trimestre, semestre, ano, todo o período ou personalizado) com setas para o período anterior e o seguinte.
 - Gráfico mês a mês com a média do período e a variação de um mês para o outro (aumento em vermelho, redução em verde), cada um ligado ou desligado por checkbox; valores na vertical quando o gráfico está cheio.
