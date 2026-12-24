@@ -210,9 +210,7 @@
   .hlbox #hlBody[hidden] { display: none; }
   .hlbox .period { border: 0; padding: 0; border-radius: 0; }
   .hlbox .cards.trip { margin: 0; }
-  .dcal { position: relative; display: inline-flex; padding: 4px; color: var(--muted); cursor: pointer; }
-  .dcal input[type=date] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; pointer-events: auto; }
-  .dcal input[type=date]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+  .dcal { position: relative; display: inline-flex; padding: 4px; color: var(--muted); cursor: pointer; border-radius: 8px; } .dcal:hover { background: var(--hover); color: var(--text); }
   .legend .optbtn svg { width: 20px; height: 20px; }
   .hlbox { margin-top: 16px; }
   header.top { padding: 8px 20px; row-gap: 0; }

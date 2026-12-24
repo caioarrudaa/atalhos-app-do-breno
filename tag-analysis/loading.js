@@ -15,8 +15,16 @@ function createLoader(icon) {
       slow = setTimeout(() => say($('ldMsg').textContent, 'você tem bastante história aqui. pode levar mais alguns segundos.'), 8000); },
     add(types) { if ($('ld').classList.contains('err')) return; // a page that was still on its way when the load failed
       $('ld').classList.remove('wait'); types.forEach(t => { n[t] = (n[t] || 0) + 1; }); total += types.length; bars(); if ($('ldMsg').textContent !== 'lendo suas movimentações') say('lendo suas movimentações'); if (!raf) raf = requestAnimationFrame(count); },
-    building() { say('montando sua análise'); },
+    // the last pages often land together with the analysis: let the number reach the total before the screen goes.
+    // nothing read (data already in memory) means nothing to wait for
+    finish() {
+      stop(); if (!total) return Promise.resolve();
+      const from = shown, ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900; let t0 = 0;
+      const step = t => { t0 ||= t; const k = ms ? Math.min(1, (t - t0) / ms) : 1; shown = from + (total - from) * (1 - (1 - k) ** 3); $('ldN').textContent = nf.format(Math.round(shown)); raf = k < 1 ? requestAnimationFrame(step) : 0; };
+      raf = requestAnimationFrame(step);
+      return new Promise(ok => setTimeout(ok, ms + 300)); // a timer, not a frame: frames stop in a hidden tab
+    },
     done() { stop(); $('ld').hidden = true; },
-    error(m, retry) { stop(); $('ld').className = 'ld err'; $('ld').hidden = false; say('não deu para carregar', m); $('ldRetry').hidden = false; $('ldRetry').onclick = retry; $('ldRetry').focus(); },
+    error(m, retry) { stop(); $('ld').className = 'ld err'; $('ld').hidden = false; say('não deu para carregar', m); $('ldRetry').hidden = !retry; $('ldRetry').onclick = retry || null; if (retry) $('ldRetry').focus(); },
   };
 }

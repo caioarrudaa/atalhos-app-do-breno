@@ -5,7 +5,7 @@
 - Novo item **análise** no menu lateral, abaixo de "tags". Abre em uma **análise geral** do período: balanço, economizado, custo de vida e diário médio, com os gráficos mês a mês e as movimentações por tag. Um clique em uma tag abre a análise dela, no mesmo período.
 - Custo de vida e balanço contam a previsão de diário dos dias que faltam, lida do app. Movimentações com a tag "Ignorar" ficam fora dos cálculos do período.
 - **diário médio** com as tags que você quiser: desmarque as que não fazem parte do seu dia a dia, em cartão e gráfico. A escolha fica salva.
-- **período personalizado**, com data de início e de fim, nas duas páginas.
+- **período personalizado**, com data de início e de fim, nas duas páginas. As datas são digitadas ou escolhidas em um calendário próprio, em português e no tema do app.
 - **ordenar** grupos e tags por maior valor ou ordem alfabética. A barra "grupos" e o título do grupo ficam fixos ao rolar a lista.
 - Explicações no "i" de cada cálculo e gráfico, e nova tela de carregamento, com "tentar de novo" quando o app não responde.
 - **análise de tag**: veja o custo dela (saídas + diários + gastos com cartão), o que já foi pago e o que ainda vem, mês a mês, e as outras tags das mesmas movimentações.

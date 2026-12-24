@@ -24,10 +24,12 @@ window.addEventListener('message', (e) => {
   if (e.data.type === 'adb-ta-progress') loader.add(e.data.tipos.map(t => TIPO[t]).filter(Boolean));
   if (e.data.type === 'adb-ta-error') { loader.error(e.data.message, refresh); return; }
   if (e.data.type !== 'adb-ta-data') return;
+  // Chrome updated the extension with the app open: the part inside the app is still the old one
+  if (e.data.previsaoDia === undefined) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
   if (e.data.cur) SYM = e.data.cur;
   if (started) { // a refresh: start clean, the parent sends again
-    sessionStorage.setItem(VIEW, JSON.stringify(viewNow()));
-    location.reload(); return;
+    loader.finish().then(() => { sessionStorage.setItem(VIEW, JSON.stringify(viewNow())); location.reload(); });
+    return;
   }
   started = true;
   const tags = e.data.tags; // the app's own order
@@ -38,7 +40,7 @@ window.addEventListener('message', (e) => {
   try { view = JSON.parse(sessionStorage.getItem(VIEW)); } catch {}
   sessionStorage.removeItem(VIEW);
   viewNow = startOverview(D, start(D), view);
-  loader.done();
+  loader.finish().then(loader.done);
 });
 loader.start();
 parent.postMessage({ type: 'adb-ta-ready' }, APP);
@@ -481,7 +483,7 @@ function start(D) {
   const saveWin = () => { wins[D.tags[sel][2]] = [$('ida').value, $('volta').value]; store.set('win', wins); render(); };
   $('ida').addEventListener('change', saveWin);
   $('volta').addEventListener('change', saveWin);
-  // dates typed as dd/mm/aaaa (the browser's own date field follows its language, not the app's)
+  // dates typed as dd/mm/aaaa, or picked in the calendar (datePicker in shared.js)
   document.querySelectorAll('.dtxt').forEach(t => {
     t.addEventListener('input', () => {
       const d = t.value.replace(/\D/g, '').slice(0, 8);

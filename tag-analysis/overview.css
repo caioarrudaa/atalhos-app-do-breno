@@ -119,3 +119,17 @@ header.top h1, .crumb .up, .crumb .picker-btn { font-size: 20px; line-height: 28
 .printpage .sortwrap, .printpage .arrtip, .printpage .chevr, .printpage .tip, .printpage .tpill2 > svg { display: none !important; }
 .printpage .tpill2 { border: 0; padding: 0; height: auto; color: var(--muted); max-width: none; }
 .printpage .ocard { padding: 14px 16px; } .printpage .ocard h3 { min-height: 0; } .printpage .ocard .big { font-size: 24px; } .printpage .ocard, .printpage .subsec { break-inside: avoid; } .printpage .subsec { break-after: avoid; }
+/* calendar of the date fields */
+.dpick { position: fixed; z-index: 50; width: 316px; max-width: calc(100vw - 16px); padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,.24); } .dpick[hidden] { display: none; }
+.dph { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; } .dph svg { width: 20px; height: 20px; color: var(--muted); }
+.dpt { display: inline-flex; align-items: center; gap: 2px; margin-right: auto; height: 32px; padding: 0 6px 0 10px; border-radius: 64px; font-size: 15px; font-weight: 700; } .dpt svg { transition: transform .15s; } .dpt[aria-expanded=true] svg { transform: rotate(180deg); }
+.dpn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; } .dpt:hover, .dpn:hover, .dpf button:hover { background: var(--hover); }
+.dpg { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; } .dpg abbr { text-align: center; text-decoration: none; font-size: 12px; font-weight: 500; line-height: 28px; color: var(--muted); }
+.dpg button { height: 38px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; } .dpg button span { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1.5px solid transparent; }
+.dpg .out { color: var(--dim); } .dpg button:hover span { background: var(--hover); } .dpg .today span, .dpm .today { border-color: var(--muted); font-weight: 700; }
+.dpg .in { background: rgba(255,89,23,.14); } .dpg .in:nth-child(7n+1), .dpg .first { border-radius: 19px 0 0 19px; } .dpg .in:nth-child(7n) , .dpg .last { border-radius: 0 19px 19px 0; } .dpg .first:nth-child(7n), .dpg .last:nth-child(7n+1) { border-radius: 19px; }
+.dpg .on span, .dpg .on:hover span, .dpm .on, .dpm .on:hover { background: var(--accent); border-color: var(--accent); color: #1D1F23; font-weight: 700; }
+.dpg button:focus-visible { outline: none; } .dpg button:focus-visible span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dpm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 0; } .dpm button { height: 56px; border: 1.5px solid transparent; border-radius: 12px; font-size: 14px; font-weight: 500; } .dpm button:hover { background: var(--hover); }
+.dpf { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line2); } .dpf button { height: 32px; padding: 0 12px; border-radius: 64px; font-size: 14px; font-weight: 700; color: var(--accent); }
+.dt .dcal { width: auto; flex: none; padding: 4px; border: 0; } /* it also sits in the period menu, whose buttons are full rows */

@@ -56,6 +56,79 @@ const MARK = {
   pct: '<b class="kp">%</b>', num: '<b class="kp">+/−</b>', ghost: '<svg viewBox="0 0 18 18"><rect x="3" y="2" width="12" height="15" rx="2" fill="none" stroke="currentColor" stroke-dasharray="3 2"/></svg>',
 };
 
+// calendar for every date field (.dt: a typed date, a button and a hidden .dval with the ISO date).
+// The browser's own calendar follows the browser's language and cannot be styled.
+// Two fields side by side are a range: the days between are shaded, and the first date leads to the second
+(() => {
+  const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  const iso = d => d.toISOString().slice(0, 10), utc = s => new Date(s + 'T00:00:00Z');
+  const addD = (s, n) => { const d = utc(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+  // same day n months away, or the last day of that month
+  const addM = (s, n) => { const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1 + n, last = new Date(Date.UTC(y, m + 1, 0)); return iso(new Date(Date.UTC(y, m, Math.min(+s.slice(8), last.getUTCDate())))); };
+  const V = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const el = document.createElement('div');
+  el.className = 'dpick'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'escolher data');
+  document.body.appendChild(el);
+  let dt = null, cur = '', months = false; // the field, the day in focus, the view
+  const val = () => dt.querySelector('.dval'), txt = () => dt.querySelector('input[type=text]');
+  const pair = () => [...dt.closest('.rf, .period').querySelectorAll('.dt')];
+  function draw(focus) {
+    const today = localToday(), sel = val().value, [a, b] = pair().map(x => x.querySelector('.dval').value), y = cur.slice(0, 4), m = +cur.slice(5, 7) - 1;
+    const head = (label, title, prev, next) => `<div class="dph"><button type="button" class="dpt" data-view aria-expanded="${months}" title="${title}">${label}${V('M7 10l5 5 5-5')}</button><button type="button" class="dpn" data-go="-1" aria-label="${prev}">${V('M14.5 6.5L9 12l5.500 5.500')}</button><button type="button" class="dpn" data-go="1" aria-label="${next}">${V('M9.500 6.500L15 12l-5.500 5.500')}</button></div>`;
+    if (months) el.innerHTML = head(y, 'voltar aos dias', 'ano anterior', 'próximo ano') + `<div class="dpm">${MES.map((n, i) => `<button type="button" data-m="${i}" class="${sel.slice(0, 7) === y + '-' + pad2(i + 1) ? 'on' : ''}${today.slice(0, 7) === y + '-' + pad2(i + 1) ? ' today' : ''}" aria-label="${n} de ${y}">${n.slice(0, 3)}</button>`).join('')}</div>`;
+    else {
+      const first = cur.slice(0, 8) + '01', from = addD(first, -utc(first).getUTCDay());
+      el.innerHTML = head(`${MES[m]} ${y}`, 'escolher mês e ano', 'mês anterior', 'próximo mês') + `<div class="dpg">${DIA.map(d => `<abbr title="${d}">${d.slice(0, 3)}</abbr>`).join('')}${Array.from({ length: 42 }, (_, i) => { const d = addD(from, i), on = d === a || d === b, range = a && b && a < b;
+        return `<button type="button" data-d="${d}" tabindex="${d === cur ? 0 : -1}" class="${d.slice(0, 7) !== cur.slice(0, 7) ? 'out ' : ''}${on ? 'on ' : ''}${range && d >= a && d <= b ? 'in ' : ''}${range && d === a ? 'first ' : ''}${range && d === b ? 'last ' : ''}${d === today ? 'today' : ''}" aria-label="${DIA[i % 7]}, ${+d.slice(8)} de ${MES[+d.slice(5, 7) - 1]} de ${d.slice(0, 4)}"${d === sel ? ' aria-current="date"' : ''}><span>${+d.slice(8)}</span></button>`; }).join('')}</div>`;
+    }
+    el.insertAdjacentHTML('beforeend', '<div class="dpf"><button type="button" data-today>hoje</button></div>');
+    if (focus) (el.querySelector(typeof focus === 'string' ? focus : months ? `[data-m="${m}"]` : `[data-d="${cur}"]`) || el).focus({ preventScroll: true });
+  }
+  function place() {
+    if (!dt) return; const r = dt.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) return close(); // the field is gone from the screen
+    const under = r.bottom + 6, over = r.top - 6 - h;
+    el.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + 'px';
+    el.style.top = (under + h <= innerHeight - 8 ? under : over >= 8 ? over : Math.max(8, innerHeight - h - 8)) + 'px';
+  }
+  function open(field, focus) { dt = field; cur = val().value || pair().map(x => x.querySelector('.dval').value).find(Boolean) || localToday(); months = false; el.hidden = false; draw(focus); place(); }
+  function close(back) { if (!dt) return; const d = dt; dt = null; el.hidden = true; if (back) d.querySelector('.dcal').focus({ preventScroll: true }); }
+  function pick(d) {
+    const all = pair(), next = all[all.indexOf(dt) + 1], v = val();
+    v.value = d; txt().value = d.split('-').reverse().join('/'); v.dispatchEvent(new Event('change', { bubbles: true }));
+    if (next) open(next, true); else close(true);
+  }
+  el.addEventListener('click', e => {
+    e.stopPropagation(); // a click here is not a click outside the menu below
+    const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+    if (s.d) return pick(s.d);
+    if ('today' in s) return pick(localToday());
+    if ('view' in s) { months = !months; draw('[data-view]'); }
+    else if (s.go) { cur = addM(cur, s.go * (months ? 12 : 1)); draw(`[data-go="${s.go}"]`); }
+    else if (s.m) { cur = addM(cur, s.m - (+cur.slice(5, 7) - 1)); months = false; draw(true); }
+    place();
+  });
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.dcal'), t = e.target.closest('.dt input[type=text]');
+    if (c) { e.preventDefault(); const f = c.closest('.dt'); if (dt === f) close(); else open(f, true); }
+    else if (t && dt !== t.closest('.dt') && matchMedia('(pointer: fine)').matches) open(t.closest('.dt')); // on a phone the keyboard needs the room
+  }, true); // before the menu, which keeps its clicks to itself
+  document.addEventListener('pointerdown', e => { if (dt && !el.contains(e.target) && !dt.contains(e.target)) close(); }, true);
+  document.addEventListener('focusin', e => { if (dt && !el.contains(e.target) && !dt.contains(e.target)) close(); });
+  // a date typed while the calendar is open shows on it
+  document.addEventListener('input', e => { if (!dt || e.target !== txt()) return; const m = e.target.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/), d = m && new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); if (d && +m[3] >= 1900 && d.getUTCDate() === +m[1] && d.getUTCMonth() === m[2] - 1) { cur = iso(d); val().value = cur; months = false; draw(); } });
+  document.addEventListener('keydown', e => {
+    if (!dt) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return close(true); }
+    if (e.target === txt()) { if (e.key === 'ArrowDown') { e.preventDefault(); draw(true); } else if (e.key === 'Enter') close(); return; }
+    if (!e.target.dataset.d) return;
+    const k = { ArrowLeft: () => addD(cur, -1), ArrowRight: () => addD(cur, 1), ArrowUp: () => addD(cur, -7), ArrowDown: () => addD(cur, 7), PageUp: () => addM(cur, -1), PageDown: () => addM(cur, 1), Home: () => addD(cur, -utc(cur).getUTCDay()), End: () => addD(cur, 6 - utc(cur).getUTCDay()) }[e.key];
+    if (k) { e.preventDefault(); cur = k(); draw(true); }
+  }, true);
+  window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+})();
+
 // custom period: one date range, kept in this browser and used by both pages
 const customPeriod = (() => {
   const KEY = 'tagdash.range', iso = /^\d{4}-\d\d-\d\d$/;
@@ -68,7 +141,7 @@ const customPeriod = (() => {
   const label = () => { const r = get(); return r ? `${br(r[0])} - ${br(r[1])}` : ''; };
   const CAL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg>';
   const CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500L10 17L19 7"/></svg>';
-  const field = (n, name, v) => `<label>${name}<span class="dt"><input type="text" class="rtxt" data-n="${n}" value="${br(v)}" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off"><span class="dcal">${CAL}<input type="date" data-n="${n}" value="${v}" tabindex="-1" aria-label="abrir calendário"></span></span></label>`;
+  const field = (n, name, v) => `<label>${name}<span class="dt"><input type="text" class="rtxt" data-n="${n}" value="${br(v)}" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off"><button type="button" class="dcal" aria-label="abrir calendário">${CAL}</button><input type="hidden" class="dval" data-n="${n}" value="${v}"></span></label>`;
   const html = (on, today) => { const r = get() || [today.slice(0, 8) + '01', today];
     return `<button data-rangeopen="1" aria-expanded="${on}"><span class="n">período personalizado</span><span>${on ? label() : ''}</span>${on ? CK : '<span style="width:18px"></span>'}</button><div class="rangebox" ${on ? '' : 'hidden'}><div class="rf">${field(0, 'de', r[0])}${field(1, 'até', r[1])}</div><p class="rerr" role="alert"></p><button class="rapply" data-rangeapply="1">aplicar</button></div>`; };
   function bind(menu, apply) {
@@ -85,7 +158,7 @@ const customPeriod = (() => {
     menu.addEventListener('input', e => { const t = e.target; if (!t.matches('.rtxt') || (e.inputType || '').startsWith('delete')) return;
       if (t.selectionStart !== t.value.length) return;
       const d = t.value.replace(/\D/g, '').slice(0, 8); if (!/\/\d?\//.test(t.value)) t.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; });
-    menu.addEventListener('change', e => { const t = e.target; if (t.type === 'date' && t.value) txt(t.dataset.n).value = br(t.value); else if (t.matches('.rtxt')) { const v = parse(t.value); if (v) box().querySelector(`input[type=date][data-n="${t.dataset.n}"]`).value = v; } });
+    menu.addEventListener('change', e => { const t = e.target; if (t.matches('.dval') && t.value) txt(t.dataset.n).value = br(t.value); else if (t.matches('.rtxt')) { const v = parse(t.value); if (v) box().querySelector(`.dval[data-n="${t.dataset.n}"]`).value = v; } });
     menu.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rtxt')) { e.preventDefault(); go(); } });
   }
   return { get, label, cuts, html, bind };
