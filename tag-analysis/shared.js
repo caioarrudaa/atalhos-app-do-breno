@@ -12,6 +12,19 @@ const pad2 = n => String(n).padStart(2, '0');
 // today where the user is, not in UTC: at 22h in Brazil the UTC date is already tomorrow
 const localToday = () => { const n = new Date(); return `${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}`; };
 
+// set once, when the data arrives: whose data it is, and the last day that was read
+let account = '', loadedTo = '';
+// what is about the user's tags is kept per account, so two people in one browser do not mix. The rest (period, order, options) is shared
+const PER_ACCOUNT = ['groups', 'win', 'dmsem', 'sel'];
+const lsKey = k => 'tagdash.' + (PER_ACCOUNT.includes(k) ? account + '.' : '') + k;
+function setData(d) {
+  account = d.account; loadedTo = d.until;
+  // kept before accounts were apart: goes to the account that has those tags
+  const old = PER_ACCOUNT.map(k => [k, localStorage.getItem('tagdash.' + k)]).filter(([, v]) => v !== null);
+  if (!old.some(([k, v]) => k !== 'sel' && d.tags.some(t => v.includes(t.id)))) return;
+  old.forEach(([k, v]) => { if (localStorage.getItem(lsKey(k)) === null) localStorage.setItem(lsKey(k), v); localStorage.removeItem('tagdash.' + k); });
+}
+
 const INFO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>';
 // a line of the explanation is text, or [mark, text]: the mark is what the reader sees on the chart
 const info = (label, title, ...ps) => `<span class="info" tabindex="0" role="note" aria-label="${label}">${INFO}<span class="infotip"><b>${title}</b>${ps.filter(Boolean).map(p => Array.isArray(p) ? `<span class="ip key"><i class="km">${p[0]}</i><span>${p[1]}</span></span>` : `<span class="ip">${p}</span>`).join('')}</span></span>`;
@@ -155,7 +168,7 @@ const MARK = {
 // custom period: one date range, kept in this browser and used by both pages
 const customPeriod = (() => {
   const KEY = 'tagdash.range', iso = /^\d{4}-\d\d-\d\d$/;
-  const get = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(r) && iso.test(r[0]) && iso.test(r[1]) && r[0] <= r[1] ? r : null; } catch { return null; } };
+  const get = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(r) && iso.test(r[0]) && iso.test(r[1]) && r[0] <= r[1] && r[1] <= loadedTo ? r : null; } catch { return null; } };
   const br = d => d ? d.split('-').reverse().join('/') : '';
   const parse = t => { const m = t.trim().match(/^(\d\d?)\/(\d\d?)\/(\d{4})$/); if (!m || +m[3] < 1900) return null; const d = new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); return d.getUTCDate() === +m[1] && d.getUTCMonth() === m[2] - 1 ? d.toISOString().slice(0, 10) : null; };
   const monthEnd = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).toISOString().slice(0, 10);
@@ -170,7 +183,7 @@ const customPeriod = (() => {
   function bind(menu, apply) {
     const box = () => menu.querySelector('.rangebox'), txt = n => box().querySelector(`.rtxt[data-n="${n}"]`);
     const go = () => { const r = [parse(txt(0).value), parse(txt(1).value)], err = box().querySelector('.rerr');
-      err.textContent = !r[0] || !r[1] ? 'preencha as duas datas no formato dd/mm/aaaa' : r[1] < r[0] ? 'a data final vem antes da inicial' : '';
+      err.textContent = !r[0] || !r[1] ? 'preencha as duas datas no formato dd/mm/aaaa' : r[1] < r[0] ? 'a data final vem antes da inicial' : r[1] > loadedTo ? `a análise só vai até ${br(loadedTo)}` : '';
       if (err.textContent) return; localStorage.setItem(KEY, JSON.stringify(r)); menu.classList.remove('show'); apply(); };
     menu.addEventListener('click', e => {
       if (e.target.closest('[data-rangeapply]')) { e.stopPropagation(); return go(); }
@@ -213,6 +226,8 @@ const arrowsOff = (ids, why) => ids.forEach(id => {
   tip.textContent = why || '';
   if (why) { b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-describedby', id + 'Tip'); } else { b.removeAttribute('aria-disabled'); b.removeAttribute('aria-describedby'); }
 });
+// after the last day read there would be only the previsão de diário, with none of the user's recurring movements
+const whyNoNext = nextEnd => nextEnd > loadedTo.slice(0, 7) ? `a análise só vai até ${loadedTo.slice(5, 7)}/${loadedTo.slice(0, 4)}.` : '';
 const whyNoArrows = g => g === 'c' ? 'as setas só funcionam com mês, trimestre, semestre ou ano. para ver outras datas, mude o período personalizado no menu.' : g === 'all' ? 'todo o período já está na tela, então não há período anterior nem seguinte.' : '';
 
 // ---------- exportar PDF: the browser's print, laid out for paper (see @media print) ----------
@@ -238,4 +253,5 @@ const exportPdf = ({ el, draw, kind, name, mark = '', period }) => {
 // Where the app counts the movements of a tag, in the order the content script sends them.
 // The app's rule, checked against its totais: a movement is left out only when all its tags are on "ignorar"
 const CONTA = ['saldos', 'performance', 'economizado', 'custo de vida', 'diário médio'];
+const ignores = (D, ...names) => D.tags.some(t => names.some(n => !t[3][CONTA.indexOf(n)])); // does any tag leave something out?
 const conta = (D, tags, name) => !tags.length || tags.some(i => D.tags[i][3][CONTA.indexOf(name)]);

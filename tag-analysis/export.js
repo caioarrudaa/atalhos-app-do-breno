@@ -101,7 +101,7 @@ const calcCell = on => ({ v: on ? 'calcular' : 'ignorar', s: on ? 'calc' : 'ign'
 // D: the page's data. items: rows of D.m in the period. extra: more columns, as [title, row => text, explanation]
 // out: row => true when the user left its tags out of the diário médio, in the análise
 function movTable(D, items, extra = [], out = () => false) {
-  const groups = (() => { try { return JSON.parse(localStorage.getItem('tagdash.groups')) || []; } catch { return []; } })();
+  const groups = (() => { try { return JSON.parse(localStorage.getItem(lsKey('groups'))) || []; } catch { return []; } })();
   const inG = new Map(); groups.forEach(g => g.tags.forEach(t => inG.set(t, g.name)));
   const cols = [
     ['data', r => ({ v: r[0], s: 'date' }), 'dia da movimentação.', 12],

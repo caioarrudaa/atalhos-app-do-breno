@@ -32,7 +32,7 @@ Na primeira instalação não há nenhuma combinação: você monta as suas com 
 Um item **análise** no menu lateral, abaixo de "tags". Abre na análise geral; um clique em uma tag abre a análise dela, no mesmo período.
 
 Nas duas páginas:
-- **Período:** mês, trimestre, semestre, ano, todo o período ou datas à sua escolha, com setas para andar entre os períodos fixos.
+- **Período:** mês, trimestre, semestre, ano, todo o período ou datas à sua escolha, com setas para andar entre os períodos fixos. Vai até o fim do ano que vem.
 - **Grupos:** o lápis abre "gerir grupos", onde você cria grupos (por exemplo "contas e cartões") e escolhe o grupo de cada tag. "ordenar" muda a ordem dos grupos e das tags.
 - **Exportar**, sempre com o período escolhido:
   - **PDF:** o que está visível, em tema claro e A4.
@@ -71,7 +71,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 ## Seus dados
 
 - A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da página enquanto ela está aberta. Nada é gravado no app.
-- Grupos, datas destacadas e preferências da análise ficam no armazenamento local da extensão, neste navegador. Não sincronizam entre dispositivos.
+- Grupos, datas destacadas e preferências da análise ficam no armazenamento local da extensão, neste navegador. Não sincronizam entre dispositivos. Grupos, datas destacadas, tag escolhida e tags fora do diário médio são separados por conta do app: duas pessoas no mesmo navegador não veem as escolhas uma da outra.
 - As combinações ficam no armazenamento do Chrome (`chrome.storage.sync`, chave `adbBundles`), com o nome e o identificador de cada tag. Acompanham o seu perfil do Chrome, não a sua conta no app.
 - Seus dados não são enviados para lugar nenhum além do próprio app. Detalhes em [PRIVACY.md](PRIVACY.md).
 - Trocar de instalação manual para a da Chrome Web Store (ou mover a pasta da instalação manual) começa com a lista de combinações vazia: o Chrome guarda os dados por instalação.

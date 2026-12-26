@@ -7,13 +7,16 @@
 - **diário médio** com as tags que você quiser: desmarque as que não fazem parte do seu dia a dia, em cartão e gráfico. A escolha fica salva. O gráfico compara cada mês com a média do período e com o diário previsto (a sua previsão de diário no app), que também fica sempre visível no cartão.
 - **período personalizado**, com data de início e de fim, nas duas páginas. As datas são digitadas ou escolhidas em um calendário próprio, em português e no tema do app, com dois meses lado a lado.
 - **ordenar** grupos e tags por maior valor ou ordem alfabética. A barra "grupos" e o título do grupo ficam fixos ao rolar a lista.
+- Funciona com mais de uma conta no mesmo navegador: ao trocar de conta, a análise lê os dados de novo e usa os grupos e as escolhas daquela conta.
+- Em um período que ainda não começou, o cartão do diário médio mostra o diário previsto e avisa que o cálculo não está completo.
+- Quem tem tags em "ignorar" vê no "i" de cada cálculo o que fica fora. A performance segue a configuração própria dela em cada tag.
 - Explicações no "i" dos cálculos e gráficos, com os ícones do app, e nova tela de carregamento, com "tentar de novo" quando o app não responde.
 - **análise de tag**: veja o custo dela (saídas + diários + gastos com cartão), o que já foi pago e o que ainda vem, mês a mês, e as outras tags das mesmas movimentações.
-- Filtro de período no topo (mês, trimestre, semestre, ano, todo o período ou personalizado) com setas para o período anterior e o seguinte.
+- Filtro de período no topo (mês, trimestre, semestre, ano, todo o período ou personalizado) com setas para o período anterior e o seguinte. Vai até o fim do ano que vem, o último dia que a análise lê.
 - Gráfico mês a mês com a média do período e a variação de um mês para o outro (aumento em vermelho, redução em verde), cada um ligado ou desligado por checkbox; valores na vertical quando o gráfico está cheio.
 - Usa a moeda escolhida nas configurações da extensão e mostra um carregamento no tema do app.
 - **destacar período**, recolhível: datas digitadas em dd/mm/aaaa (ou pelo calendário), salvas por tag neste navegador até clicar em limpar; mostra o custo durante o período, por dia, e o que veio depois.
-- **por tags** com grupos próprios: o lápis abre "gerir visualização por tags", onde você cria grupos (como "contas e cartões") e escolhe o grupo de cada tag. Cada grupo vira uma seção; o resto vai para "outras tags", junto com "sem outra tag". Sem grupos, aparece só "todas as tags". Guardado no navegador.
+- **por tags** com grupos próprios: o lápis abre "gerir grupos", onde você cria grupos (como "contas e cartões") e escolhe o grupo de cada tag. Cada grupo vira uma seção; o resto vai para "tags sem grupo". Guardado no navegador, separado por conta do app.
 - **exportar**, em um menu com três formatos, nas duas páginas e no período escolhido:
   - **PDF**: abre a impressão do navegador com o que está visível na análise, em tema claro, com cabeçalho (período, data e, na análise de tag, a tag) e sem os controles.
   - **Excel**: abas leia-me, resumo, por mês, tags e movimentações, com fórmulas nos totais e a explicação de cada conta, para uma pessoa ou uma IA entender sem conhecer o app.

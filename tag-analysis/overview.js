@@ -17,13 +17,12 @@ function startOverview(D, tagPage, view) {
   const minus = (v, s) => (v < 0 ? '−' : '') + s;
   const money = v => { const r = Math.round(v * 100) / 100; return minus(r, SYM + ' ' + nf.format(Math.abs(r))); };
   const pct = v => minus(v, nf1.format(Math.abs(v * 100)) + '%');
-  const LS = k => 'tagdash.' + k;
-  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(LS(k))) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(LS(k), JSON.stringify(v)) };
+  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(lsKey(k))) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(lsKey(k), JSON.stringify(v)) };
   const tid = i => D.tags[i][2], tname = i => D.tags[i][0], tcol = i => `var(--tag-${D.tags[i][1] >= 1 && D.tags[i][1] <= 8 ? D.tags[i][1] : 1})`;
 
   const M0 = D.m.map(r => ({ d: r[0], ym: r[0].slice(0, 7), t: r[1], v: r[3], tags: r[4] }));
-  // cv: counts in the custo de vida. eco: in the economizado, which is economias / entradas. dm: in the diário médio
-  M0.forEach(m => { m.cv = conta(D, m.tags, 'custo de vida'); m.eco = conta(D, m.tags, 'economizado'); m.dm = conta(D, m.tags, 'diário médio'); });
+  // cv: counts in the custo de vida. eco: in the economizado, which is economias / entradas. dm: in the diário médio. pf: in the performance
+  M0.forEach(m => { m.cv = conta(D, m.tags, 'custo de vida'); m.eco = conta(D, m.tags, 'economizado'); m.dm = conta(D, m.tags, 'diário médio'); m.pf = conta(D, m.tags, 'performance'); });
   const M = M0.filter(m => m.cv || m.eco || m.dm);
   const COST = ['S', 'D', 'C'];
 
@@ -49,7 +48,7 @@ function startOverview(D, tagPage, view) {
   const isOut = (m, set = out) => m.tags.length ? m.tags.some(i => set.has(i)) : set.has(NOTAG);
   const dim = a => new Date(Math.floor(a / 12), a % 12 + 1, 0).getDate();
   const elapsed = a => a < cur ? dim(a) : a > cur ? 0 : +today.slice(8, 10);
-  const byYm = new Map(); M.forEach(m => { const a = absM(m.d); if (!byYm.has(a)) byYm.set(a, []); byYm.get(a).push(m); });
+  const byYm = new Map(); M0.forEach(m => { const a = absM(m.d); if (!byYm.has(a)) byYm.set(a, []); byYm.get(a).push(m); });
   // a custom period can start or end in the middle of a month: only its days and movements count
   let clip = null;
   const inClip = d => !clip || (d >= clip.from && d <= clip.to);
@@ -60,9 +59,10 @@ function startOverview(D, tagPage, view) {
     return [Math.max(0, Math.min(hi, el) - lo + 1), Math.max(0, hi - Math.max(lo - 1, el))]; // [days so far, days to come]
   }
   function month(a, set) {
-    const [days, left] = daysOf(a), o = { a, E: 0, X: 0, S: 0, D: 0, C: 0, paidD: 0, days, left, prev: left * PREV };
+    const [days, left] = daysOf(a), o = { a, E: 0, X: 0, S: 0, D: 0, C: 0, paidD: 0, days, left, prev: left * PREV, perf: -left * PREV };
     (byYm.get(a) || []).forEach(m => {
       if (!inClip(m.d)) return;
+      if (m.pf) o.perf += m.t === 'E' ? m.v : -m.v; // the app's performance: entradas less everything else, economias too
       if (COST.includes(m.t) && isOut(m, set)) return;
       if (COST.includes(m.t) ? m.cv : m.eco) o[m.t] += m.v;
       if (m.t === 'D' && m.dm && m.d <= today) o.paidD += m.v;
@@ -95,18 +95,22 @@ function startOverview(D, tagPage, view) {
     const inside = Math.max(0, Math.min(g, x)) / top * 100, rest = 100 - inside;
     return `<div class="savebar"><i class="in" style="width:${inside}%"></i><i class="${x > g ? 'over' : 'free'}" style="width:${rest}%"></i></div>`;
   }
+  // why the performance is not balanço - economizado: any of the three options can cause it, so the text names them all
+  const PERF_NOTE = `<div class="tipnote">${INFO}<span><b>por que difere do balanço menos o economizado</b>movimentações com tags, em que todas as tags estão com a opção "ignorar" para performance, custo de vida ou economizado, definido em "configurações avançadas" da tag.</span></div>`;
   function statement(o, short) {
     const g = o.E - o.V, d = g - o.X, p = v => o.E ? pct(v / o.E) : undefined;
     const say = o.X < .005 ? (g > .004 ? 'nada foi guardado: o balanço ficou todo no saldo' : '') : d > .004 ? `guardou ${pct(o.X / g)} do balanço, o resto ficou no saldo` : d < -.004 ? 'guardou mais do que o balanço: a diferença saiu do saldo' : 'guardou exatamente o balanço';
     return tot(icon('E'), 'entradas', money(o.E), '', p(o.E))
       + `<div class="grp">${tot('', 'custo de vida', money(o.V), '', p(o.V))}${short ? '' : kid(icon('S'), 'saídas', money(o.S), p(o.S)) + kid(icon('D'), 'diários', money(o.D), p(o.D)) + kid(icon('C'), 'gastos com cartão', money(o.C), p(o.C)) + (o.prev > .004 ? kid(PREVICO, 'previsão de diário', money(o.prev), p(o.prev)) : '')}</div>`
       + `<div class="grp">${tot(BALBOX, 'balanço', money(g), sign(g), p(g))}${tot(icon('X'), 'economizado', money(o.X), '', p(o.X))}</div>`
-      + `<div class="grp">${tot('', 'performance', (d > .004 ? '+' : '') + money(d), sign(d), p(d))}${saveBar(g, o.X)}${say ? `<p class="say">${say}</p>` : ''}</div>`;
+      + `<div class="grp">${tot('', 'performance', (o.perf > .004 ? '+' : '') + money(o.perf), sign(o.perf), p(o.perf))}${saveBar(g, o.X)}${say ? `<p class="say">${say}</p>` : ''}${Math.abs(o.perf - d) > .004 ? PERF_NOTE : ''}</div>`;
   }
   const head = (d, pc) => `<b class="${pc ? 'hh' : ''}">${d.lab}${d.fut ? ' · futuro' : ''}${pc ? '<span>% das entradas</span>' : ''}</b>`;
   // every chart's hover: title, blocks split by a line, bold results, and "vs mês anterior" always last
   const grp = html => `<div class="grp">${html}</div>`;
   const vs = (k, v) => v ? grp(`<div class="r"><span>${k}</span><span style="color:${v.c};font-weight:700">${v.t}</span></div>`) : '';
+  // only for who has a tag on "ignorar" there: why a movement may be missing from the total
+  const leftOut = (what, ...names) => ignores(D, ...names) && `<strong>o que fica fora do cálculo</strong>${what}, definido em "configurações avançadas" da tag.`;
   // how the custo de vida is made, with the numbers of the chosen period when it still has days to come
   function costInfo(prev) {
     const left = PREV ? Math.round(prev / PREV) : 0, n = left || 10, days = n === 1 ? '1 dia' : n + ' dias', $m = v => money(v).replace(/ /g, '\u00a0');
@@ -116,7 +120,8 @@ function startOverview(D, tagPage, view) {
       [MARK.type('C'), 'gastos com cartão.'],
       PREV && [MARK.prev, `previsão de diário: ${$m(PREV)} para cada dia futuro do período.`],
       PREV && `<strong>${left ? 'a previsão neste período' : 'exemplo da previsão'}</strong>`,
-      PREV && [MARK.eq, `${left ? `${n === 1 ? 'falta' : 'faltam'} ${days}` : `se faltam ${days}`}: ${n} × ${$m(PREV)} = <strong>${$m(n * PREV)}</strong> a mais no custo de vida.`]);
+      PREV && [MARK.eq, `${left ? `${n === 1 ? 'falta' : 'faltam'} ${days}` : `se faltam ${days}`}: ${n} × ${$m(PREV)} = <strong>${$m(n * PREV)}</strong> a mais no custo de vida.`],
+      leftOut('movimentações em que todas as tags estão com a opção "ignorar" para custo de vida', 'custo de vida'));
   }
   // a card's explanation uses only what is on the card; the charts' marks stay in the charts' "como ler"
   const balInfo = () => info('como o balanço é calculado', 'como é calculado', 'é o que sobra das entradas depois de pagar o custo de vida.',
@@ -128,13 +133,15 @@ function startOverview(D, tagPage, view) {
     '<strong>o que o resultado diz</strong>',
     'positivo: sobrou dinheiro.',
     '<span class="neg">negativo</span>: você gastou mais do que entrou.',
-    'as economias não são descontadas: guardar é uma decisão sobre o que sobrou.');
+    'as economias não são descontadas: guardar é uma decisão sobre o que sobrou.',
+    leftOut('gastos em que todas as tags estão com a opção "ignorar" para custo de vida e entradas em que todas estão com "ignorar" para economizado', 'custo de vida', 'economizado'));
   const ecoInfo = () => info('como o economizado é calculado', 'como é calculado', 'é a parte das entradas que você guardou: o total das economias dividido pelo total das entradas do período.',
     [MARK.type('X'), 'total: quanto você guardou, em dinheiro.'],
     [MARK.type('E'), 'entradas do período. na barra, a parte verde é quanto delas foi guardado.'],
     '<strong>comparando com o balanço</strong>',
     [MARK.bar(COL.X), 'do balanço: quanto do que sobrou você guardou. o resto ficou no saldo.'],
-    'acima do balanço: você guardou mais do que sobrou. a diferença saiu do saldo.');
+    'acima do balanço: você guardou mais do que sobrou. a diferença saiu do saldo.',
+    leftOut('entradas e economias em que todas as tags estão com a opção "ignorar" para economizado', 'economizado'));
   // which days divide the diário médio: they start at the first month with movements and stop today
   function dmInfo(P, days) {
     const br = d => d.split('-').reverse().join('/'), from = P.from || ymOf(P.a0) + '-01', to = P.to || `${ymOf(P.a1)}-${dim(P.a1)}`, start = ymOf(first) + '-01';
@@ -143,7 +150,8 @@ function startOverview(D, tagPage, view) {
       days && `<strong>${days === 1 ? 'o dia' : `os ${days} dias`} deste período</strong>`,
       days && (days === 1 ? `só ${b}.` : `de ${a} até ${b}.`),
       days && late && `os meses antes de ${plab(first)} não contam: é o mês da sua primeira movimentação no app.`,
-      days && cut && 'os dias futuros ficam fora da conta.');
+      days && cut && 'os dias futuros ficam fora da conta.',
+      leftOut('diários em que todas as tags estão com a opção "ignorar" para diário médio', 'diário médio'));
   }
   const DOWN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
 
@@ -186,7 +194,7 @@ function startOverview(D, tagPage, view) {
     const before = c0 > first ? [month(c0 - 1, NONE), month(c0 - 1, out)] : null; // only to compare the first month with it
     const filtered = out.size > 0;
 
-    $('oLabel').textContent = P.label; arrowsOff(['oPrev', 'oNext'], whyNoArrows(gran));
+    $('oLabel').textContent = P.label; arrowsOff(['oPrev'], whyNoArrows(gran)); arrowsOff(['oNext'], whyNoArrows(gran) || whyNoNext(ymOf(period(gran, off + 1).a1)));
     $('oMenu').innerHTML = Object.keys(N).filter(k => k !== 'c').map(k => `<button data-g="${k}"><span class="n">${GL[k]}</span><span>${N[k] ? period(k, 0).label : ''}</span>${k === gran ? CK.replace('<svg', '<svg class="ck"') : '<span style="width:18px"></span>'}</button>`).join('') + customPeriod.html(gran === 'c', today);
 
     // cards, in the order and with the formulas of the app's totais
@@ -194,6 +202,8 @@ function startOverview(D, tagPage, view) {
     const eco = B.E ? B.X / B.E : null, bal = B.E - B.V, hasPrev = B.prev > .004, nm = pm.filter(a => a >= first).length;
     const used = B.X - bal > .004 && B.X > .004 ? money(B.X - bal) + ' acima do balanço' : bal > .004 ? pct(B.X / bal) + ' do balanço' : '';
     const usedStat = used ? stat(swatch(COL.X), used.includes('acima') ? 'acima do balanço' : 'do balanço', used.replace(/ (acima )?do balanço$/, '')) : '';
+    // no day to divide by: the period is still to come, or ends before the first movement
+    const noDays = (P.from || ymOf(P.a0) + '-01') > today ? 'este período ainda não começou, por isso o cálculo não está completo' : M.length ? `suas movimentações começam em ${plab(first)}` : 'sem movimentações neste período';
     const costIcons = [icon('S'), icon('D'), icon('C'), ...(hasPrev ? [PREVICO] : [])];
     const card = (h, f, big, sub, cls = '', side = '') => `<div class="ocard"><h3><span>${h}</span>${side}</h3>${f}<div class="big ${cls}">${big}</div><div class="sub">${sub}</div></div>`;
     $('oCards').innerHTML =
@@ -201,7 +211,7 @@ function startOverview(D, tagPage, view) {
       + card(`<span class="withinfo">economizado${ecoInfo()}</span>`, `<div class="ecobar">${icon('X')}<div class="track"><span style="width:${Math.min(100, Math.max(0, (eco || 0) * 100))}%"></span></div>${icon('E')}</div>`, eco === null ? '-' : pct(eco), stat(icon('X'), 'total', money(B.X)) + usedStat)
       + card(`<span class="withinfo">custo de vida${costInfo(B.prev)}</span>`, formula(costIcons, '+'), money(B.V), nm > 1 && !(clip && customPeriod.cuts()) ? stat('', 'por mês', money(B.V / nm)) : B.E ? stat(icon('E'), 'das entradas', pct(B.V / B.E)) : '')
       + card(`<span class="withinfo">diário médio${dmInfo(P, B.days)}</span>`, formula([icon('D') + `<span>/ ${B.days}</span>`], ''), dm === null ? '-' : money(dm),
-        (dm === null ? 'este período ainda não começou' : stat(PREVICO, 'previsto', money(PREV)) + (filtered ? stat(MARK.ghost, 'todas as tags', money(dmAll)) : '')),
+        (PREV ? stat(PREVICO, 'previsto', money(PREV)) : '') + (dm === null ? `<span>${noDays}</span>` : filtered ? stat(MARK.ghost, 'todas as tags', money(dmAll)) : ''),
         '', tagPill('card'));
 
     $('c3i').innerHTML = info('como ler entradas e custo de vida', 'como ler',

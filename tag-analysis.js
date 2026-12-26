@@ -18,14 +18,20 @@
   const LABEL = 'análise';        // the page's name
   const NAV_LABEL = 'análise';    // the menu item: the sidebar has no room for more
 
-  let cache = null;       // { tags, movs, previsaoDia, pulledAt }
+  let cache = null;       // { tags, movs, previsaoDia, account, until, pulledAt }
   let loading = null;     // the pending load, shared
+  let owner = null;       // who the cache and the pending load belong to
   let read = [];          // types of the movements read so far, for the loading screen
 
   // ---------- data ----------
   const token = () => {
     try { return JSON.parse(localStorage.getItem('brenoschool-auth')).state.session.accessToken; } catch { return null; }
   };
+  // who is signed in: the token's own user id. The token itself changes every hour, the id does not
+  function who() {
+    const t = token(); if (!t) return null;
+    try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || t; } catch { return t; }
+  }
   async function get(path) {
     const t = token();
     if (!t) throw new Error('sessão não encontrada: entre no app de novo');
@@ -37,6 +43,7 @@
   // Every movement up to the end of next year. Infinite recurrences only go as
   // far as the range asked for, so the range is what bounds them.
   async function loadAll() {
+    const me = who();
     const end = (new Date().getFullYear() + 1) + '-12-31';
     read = [];
     // conta holds the previsão de diário per day, already divided, the figure the app's saldos use
@@ -59,10 +66,21 @@
       }
       if (done) break;
     }
+    if (who() !== me) throw new Error('a conta mudou durante a leitura');
     const now = new Date();
-    return { tags, movs, previsaoDia: Number(conta.previsaoDiario) || 0, pulledAt: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') };
+    // account: the page keeps groups and choices about tags apart for each one. until: the last day read
+    return { tags, movs, previsaoDia: Number(conta.previsaoDiario) || 0, account: String(conta.id || me), until: end, pulledAt: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') };
   }
-  const data = () => cache ? Promise.resolve(cache) : (loading ||= loadAll().then(d => (cache = d)).finally(() => { loading = null; }));
+  // another person signed in, in the same tab: what was read for the first one is dropped, never shown
+  function data() {
+    const me = who();
+    if (me !== owner) { cache = null; loading = null; owner = me; }
+    if (cache) return Promise.resolve(cache);
+    if (!loading) {
+      const p = loading = loadAll().then(d => { if (loading === p) cache = d; return d; }).finally(() => { if (loading === p) loading = null; });
+    }
+    return loading;
+  }
 
   // ---------- theme ----------
   function theme() {
@@ -104,11 +122,12 @@
   }
 
   async function feed() {
+    const f = frame(), reply = msg => { if (frame() === f) send(msg); }; // closed and opened again meanwhile: the new page has its own feed
     try {
       const d = await data();
-      send({ type: 'adb-ta-data', ...d, theme: theme() });
+      reply({ type: 'adb-ta-data', ...d, theme: theme() });
     } catch (err) {
-      send({ type: 'adb-ta-error', message: 'não deu para carregar as movimentações (' + err.message + ').' });
+      reply({ type: 'adb-ta-error', message: 'não deu para carregar as movimentações (' + err.message + ').' });
     }
   }
 
@@ -144,7 +163,7 @@
     if (e.data.type === 'adb-ta-window') shade(e.data.open === true);
     if (e.data.type === 'adb-ta-ready') {
       shade(false);
-      if (loading && read.length) send({ type: 'adb-ta-progress', tipos: read }); // opened again in the middle of a load
+      if (loading && who() === owner && read.length) send({ type: 'adb-ta-progress', tipos: read }); // opened again in the middle of a load
       feed();
     }
     if (e.data.type === 'adb-ta-refresh') { cache = null; feed(); }

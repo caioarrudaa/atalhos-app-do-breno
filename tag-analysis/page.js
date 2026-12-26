@@ -31,12 +31,12 @@ window.addEventListener('message', (e) => {
   if (e.data.type === 'adb-ta-error') { loader.error(e.data.message, refresh); return; }
   if (e.data.type !== 'adb-ta-data') return;
   // Chrome updated the extension with the app open: the part inside the app is still the old one
-  if (e.data.previsaoDia === undefined || e.data.tags.some(t => !t.conta)) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
+  if (e.data.previsaoDia === undefined || e.data.tags.some(t => !t.conta) || !e.data.account) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
   if (started) { // a refresh: start clean, the parent sends again
     loader.finish().then(reopen);
     return;
   }
-  started = true;
+  started = true; setData(e.data);
   const tags = e.data.tags; // the app's own order
   const idx = new Map(tags.map((t, i) => [t.id, i]));
   const m = e.data.movs.filter(x => TIPO[x.tipo]).map(x => [x.data, TIPO[x.tipo], x.descricao, x.valor, x.tags.map(id => idx.get(id)).filter(i => i !== undefined)]);
@@ -82,8 +82,7 @@ function start(D) {
   M.forEach(m => m.tags.forEach(i => byTag[i].push(m)));
 
   // state
-  const LS = k => 'tagdash.' + k;
-  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(LS(k))) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(LS(k), JSON.stringify(v)) };
+  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(lsKey(k))) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(lsKey(k), JSON.stringify(v)) };
   const defaultTag = 0;
   let sel = store.get('sel', null);
   sel = (typeof sel === 'string') ? D.tags.findIndex(t => t[0] === sel) : -1;
@@ -167,7 +166,8 @@ function start(D) {
       <div class="card"><div class="head"><h3><span class="withinfo">custo da tag${info('como o custo da tag é calculado', 'como é calculado', 'é tudo o que você gastou com esta tag no período, inclusive o que já está lançado para datas futuras:',
         [MARK.type('S'), 'saídas com a tag.'],
         [MARK.type('D'), 'diários com a tag.'],
-        [MARK.type('C'), 'gastos com cartão com a tag.'])}</span></h3>${formula}</div>
+        [MARK.type('C'), 'gastos com cartão com a tag.'],
+        ignores(D, 'custo de vida') && 'soma todas as movimentações com a tag, mesmo as que o app deixa fora dos totais porque a tag está com a opção "ignorar" em "configurações avançadas".')}</span></h3>${formula}</div>
         <div class="big">${brl(cost)}</div>
         <div class="sub">${costItems.length} movimentações<br>${range}</div></div>
       <div class="card"><div class="head"><h3><span class="withinfo">já pago até hoje${info('o que é já pago até hoje', 'o que é', 'mostra quanto do custo da tag já aconteceu.',
@@ -369,7 +369,7 @@ function start(D) {
     const on = !!P;
     $('pLabel').innerHTML = on ? esc(P.label) : 'todo o período';
     const ds = all.filter(m => COST.includes(m.t)).map(m => m.d).sort();
-    arrowsOff(['pPrev', 'pNext'], whyNoArrows(gran));
+    arrowsOff(['pPrev'], whyNoArrows(gran)); arrowsOff(['pNext'], whyNoArrows(gran) || whyNoNext(ymOf(periodAt(gran, pOff + 1).end)));
     $('pMenu').innerHTML = Object.entries(GRAN).filter(([k]) => k !== 'c').map(([k, g]) => { const p = periodAt(k, 0); return `<button data-gran="${k}"><span class="n">${g.label}</span><span>${p ? p.label : ''}</span>${k === gran ? '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>' : '<span style="width:18px"></span>'}</button>`; }).join('') + customPeriod.html(gran === 'c', today);
   }
   const movePeriod = off => { pOff = off; openGroups = new Set(); render(); };
