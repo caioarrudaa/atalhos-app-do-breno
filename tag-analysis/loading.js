@@ -1,5 +1,5 @@
 // app do breno: análise, the loading screen. The app's API does not say how many movements there are, so there is no percentage:
-// it shows what is true at each moment, the number read so far and how they split by type.
+// the number is what was really read so far. The bars are a drawing, not a chart: they grow with it, but entradas is always the tallest.
 function createLoader(icon) {
   const $ = id => document.getElementById(id), T = [['E', '#529952'], ['S', '#E62D2D'], ['D', '#EC4899'], ['X', '#84CC16'], ['C', '#7C3AED']];
   const PRIV = 'direto do app do breno para esta tela. nada sai do seu navegador.', nf = new Intl.NumberFormat('pt-BR');
@@ -7,8 +7,10 @@ function createLoader(icon) {
   let n = {}, total = 0, shown = 0, raf = 0, slow = 0;
   const say = (m, sub = PRIV) => { if ($('ldMsg').textContent !== m) $('ldMsg').textContent = m; $('ldSub').textContent = sub; };
   const count = () => { shown += Math.max(1, (total - shown) * .12); if (shown >= total) shown = total; $('ldN').textContent = nf.format(Math.floor(shown)); raf = shown < total ? requestAnimationFrame(count) : 0; };
-  // saturates, so it keeps growing for 300 movements or 30.000 without knowing the end
-  const bars = () => document.querySelectorAll('.ldb i').forEach(b => { const v = n[b.dataset.t] || 0; b.style.transform = `scaleY(${.05 + .95 * v / (v + 150)})`; });
+  // saturates, so it keeps growing for 300 movements or 30.000 without knowing the end. People have few entradas and
+  // economias, so by count alone they would hardly show: entradas follows the total, the others stay between 30% and 75% of it
+  const part = v => v / (v + 150);
+  const bars = () => document.querySelectorAll('.ldb i').forEach(b => { const t = b.dataset.t; b.style.transform = `scaleY(${.05 + .95 * part(total) * (t === 'E' ? 1 : .3 + .45 * part(n[t] || 0))})`; });
   const stop = () => { clearTimeout(slow); cancelAnimationFrame(raf); raf = 0; };
   return {
     start() { stop(); n = {}; total = shown = 0; $('ldN').textContent = '0'; $('ld').className = 'ld wait'; $('ld').hidden = false; $('ldRetry').hidden = true; bars(); say('buscando suas tags');

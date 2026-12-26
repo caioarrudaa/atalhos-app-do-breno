@@ -18,7 +18,6 @@
 .ocard { padding: 20px; } .ocard h3 { font-size: 16px; } .ocard .formula { margin: 0; gap: 4px; min-height: 16px; } .ocard .formula svg { width: 16px; height: 16px; }
 .ocard .big { margin: 8px 0 4px; font-size: 32px; } .ocard .sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .ecobar { display: flex; align-items: center; gap: 6px; } .ecobar .track { width: 120px; height: 16px; border: 2px solid #529952; border-radius: 64px; padding: 2px; } .ecobar .track span { display: block; height: 8px; border-radius: 64px; background: #84CC16; }
-.prevl { display: inline-flex; align-items: center; gap: 4px; }
 .legend { align-items: center; } .sw { display: inline-block; width: 14px; height: 0; min-height: 3px; border-radius: 3px; } .sw[style*=dashed] { min-height: 0; border-radius: 0; }
 .opts .opanel { left: auto; right: 0; width: 320px; } .opanel .fr { color: var(--text); } .opanel .fr:last-child { border-bottom: 0; } .opanel .fr:hover { background: var(--hover); } .opanel .fr .cnt { color: var(--muted); font-weight: 500; } .legend .opanel .fr .chevr { width: 16px; height: 16px; } .legend .opanel .cb svg { width: 16px; height: 16px; } .legend .opanel .fr .ico { width: 16px; height: 16px; }
 .tip { white-space: nowrap; } .tip .noico { width: 12px; flex: none; } .tip .ico { width: 12px; height: 12px; } .tip .tsep { border-top: 1px solid var(--line); margin: 6px 0; }
@@ -65,7 +64,7 @@ header.top h1, .crumb .up, .crumb .picker-btn { font-size: 20px; line-height: 28
 .savebar .in { background: #84CC16; } .savebar .free { background: rgba(82,153,82,.3); } .savebar .over { background: repeating-linear-gradient(135deg, #E62D2D 0 3px, rgba(230,45,45,.35) 3px 6px); }
 .tip .say { width: 0; min-width: 100%; margin: 8px 0 0; white-space: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
 #c1i, #c2i { display: inline-flex; } .infotip .ico, .infotip .box, .infotip .sw { width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; } .infotip .sw { height: 0; vertical-align: 3px; }
-.legend .unit { color: var(--muted); font-weight: 500; } .tagico.none { background: var(--line); } #semList .off .name { color: var(--muted); font-weight: 500; }
+.tagico.none { background: var(--line); } #semList .off .name { color: var(--muted); font-weight: 500; }
 @media (max-width: 640px) { .tip { padding: 12px; font-size: 12px; min-width: 0; } .tip .r { gap: 14px; } .tip .kid { padding-left: 10px; } .tip .pc { width: 46px; margin-left: -6px; } }
 
 .notag { width: 17px; height: 12px; flex: none; color: var(--muted); }
@@ -136,3 +135,24 @@ header.top h1, .crumb .up, .crumb .picker-btn { font-size: 20px; line-height: 28
 .infotip .ip > strong:only-child { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); } .infotip { padding: 14px 16px; width: 320px; } .km .notag { width: 17px; height: 12px; margin-top: 3px; }
 .dpg > i { height: 38px; } .dpg .first.last { border-radius: 19px; } .dpf span { padding-left: 10px; font-size: 13px; font-weight: 500; color: var(--muted); }
 .dpick.two { width: 648px; padding: 16px; } .dpcs { display: flex; gap: 24px; } .dpc { flex: 1; min-width: 0; } .two .dpc .dph { justify-content: space-between; } .two .dpc .dpt { margin: 0; } .two .dpc .dph > i { width: 32px; } .two .dpm { grid-template-columns: repeat(4, 1fr); }
+/* "exportar": one button, three files */
+.expwrap { position: relative; display: inline-flex; } .exportpdf[aria-expanded=true] { background: var(--hover); color: var(--text); }
+.expmenu { display: none; position: absolute; right: 0; top: calc(100% + 9px); z-index: 30; width: 248px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.16); } .expmenu.show { display: block; }
+.expmenu::before { content: ""; position: absolute; top: -6px; right: 46px; width: 10px; height: 10px; background: var(--bg); border: solid var(--line); border-width: 1px 0 0 1px; transform: rotate(45deg); } /* points at the button */
+.expmenu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; text-align: left; border-radius: 9px; } .expmenu button:hover { background: var(--hover); } .expmenu svg { flex: none; }
+.expmenu b { display: block; font-size: 14px; line-height: 18px; color: var(--text); } .hright .expmenu button span { display: block; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+@media (max-width: 640px) { .expmenu::before { right: 11px; } }
+#semList .name small { display: block; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+.semrule { display: flex; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, var(--bg)); } .semrule svg { flex: none; color: var(--accent); } .semrule p { margin: 0; font-size: 13px; line-height: 19px; color: var(--text); }
+/* the period menu: compact, one line per period. The chosen dates are already in the pill and in the two fields */
+:is(#oMenu, #pMenu) { min-width: 0; width: 308px; max-width: calc(100vw - 24px); padding: 6px; border-radius: 14px; }
+:is(#oMenu, #pMenu) > button { gap: 8px; padding: 8px 10px; border: 0; border-radius: 9px; } :is(#oMenu, #pMenu) > button > span:not(.n) { flex: none; }
+:is(#oMenu, #pMenu) .rangebox { padding: 2px 10px 8px; }
+:is(#oMenu, #pMenu) .rapply { height: 34px; margin-top: 10px; }
+:is(#oMenu, #pMenu) .rf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } :is(#oMenu, #pMenu) .rf label { gap: 4px; } :is(#oMenu, #pMenu) .dt { min-width: 0; height: 36px; padding: 0 8px 0 10px; gap: 4px; } :is(#oMenu, #pMenu) .rtxt { flex: 1; width: 0; font-size: 13px; }
+:is(#oMenu, #pMenu) .dcal { flex: none; width: auto; padding: 0; border: 0; }
+/* the numbers under each card's total and beside the two charts' titles */
+#ov-main h2.sec:has(.stat) { flex-wrap: wrap; align-items: center; gap: 8px 12px; } h2.sec .aside:has(.stat) { display: flex; flex-wrap: wrap; gap: 4px; }
+.stat { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 64px; background: var(--hover); font-size: 12px; line-height: 18px; white-space: nowrap; } .stat b { font-weight: 700; color: var(--text); } .stat .sw { flex: none; } .stat .sw[style*=background] { width: 9px; height: 9px; }
+#c1tools > span > svg { width: 14px; height: 14px; flex: none; }
+.stat > svg { width: 14px; height: 14px; flex: none; } .ocard .sub:has(.stat) { flex-wrap: wrap; justify-content: flex-start; gap: 4px; padding-top: 4px; }

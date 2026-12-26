@@ -34,11 +34,14 @@ Um item **análise** no menu lateral, abaixo de "tags". Abre na análise geral; 
 Nas duas páginas:
 - **Período:** mês, trimestre, semestre, ano, todo o período ou datas à sua escolha, com setas para andar entre os períodos fixos.
 - **Grupos:** o lápis abre "gerir grupos", onde você cria grupos (por exemplo "contas e cartões") e escolhe o grupo de cada tag. "ordenar" muda a ordem dos grupos e das tags.
-- **Exportar PDF:** gera um PDF com o que está visível, em tema claro e A4.
+- **Exportar**, sempre com o período escolhido:
+  - **PDF:** o que está visível, em tema claro e A4.
+  - **Excel:** para mexer nos números ou enviar a uma IA. Traz as abas leia-me (o que é cada aba, conta e coluna), resumo, por mês, tags e movimentações. Os totais são fórmulas: mude uma movimentação e eles acompanham.
+  - **CSV:** só as movimentações, uma por linha, em formato universal (vírgula entre colunas, ponto decimal, data aaaa-mm-dd, UTF-8). Para abrir no Excel em português, prefira o arquivo Excel.
 - Usa a moeda escolhida nas configurações da extensão e o tema (claro ou escuro) do app.
 
 Análise geral:
-- **Cálculos do período:** balanço, economizado, custo de vida (saídas + diários + gastos com cartão + previsão de diário dos dias que faltam) e diário médio. O "i" explica cada conta. Movimentações com a tag "Ignorar" ficam fora.
+- **Cálculos do período:** balanço, economizado, custo de vida (saídas + diários + gastos com cartão + previsão de diário dos dias que faltam) e diário médio. O "i" explica cada conta. Cada conta segue as configurações avançadas das tags no app ("calcular" ou "ignorar"): com várias tags, a movimentação só fica de fora se todas estiverem em "ignorar". No filtro do diário médio da análise é diferente: basta uma tag desmarcada para ela sair.
 - **Diário médio:** escolha quais tags entram na média.
 - **Gráficos mês a mês:** entradas e custo de vida, diário médio, e economizado e balanço.
 - **Movimentações por tag:** o total de cada tag por tipo, com filtro de tipos.
@@ -89,7 +92,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 | `save-and-add.js` | salvar e adicionar outro |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
 | `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
-| `tag-analysis/` | a página da análise, carregada num iframe da extensão: `page.html`, `page.js` (início e análise de tag), `overview.js` (análise geral), `shared.js` (peças das duas), `loading.js` (carregamento), os `.css` e a página de impressão do PDF (`print.html`, `print.js`) |
+| `tag-analysis/` | a página da análise, carregada num iframe da extensão: `page.html`, `page.js` (início e análise de tag), `overview.js` (análise geral), `export.js` (menu exportar, Excel e CSV), `shared.js` (peças das duas), `loading.js` (carregamento), os `.css` e a página de impressão do PDF (`print.html`, `print.js`) |
 | `icons/` | Ícone da extensão em 16, 48 e 128 px |
 | `store-assets/` | Imagens da Chrome Web Store: `screens.html` e `icon.html` são as fontes, `render.sh` gera os PNG em `store-assets/out/` e `icons/`. `listing.md` tem o texto da loja; `archive/1.14/` guarda as imagens da versão anterior |
 | `scripts/package.sh` | Gera o zip para a Chrome Web Store em `dist/` |

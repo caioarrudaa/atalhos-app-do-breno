@@ -9,6 +9,7 @@
   - em `chrome.storage.sync`: as combinações de tags (nome e identificador interno de cada tag) e a moeda escolhida. O Chrome pode sincronizar esse armazenamento entre os seus dispositivos se a sincronização estiver ativa no seu perfil;
   - no armazenamento local do site: a largura do painel de movimentações;
   - no armazenamento local da extensão, só neste navegador: os grupos de "por tags", as datas destacadas por tag e as preferências da análise (tag escolhida, período e datas personalizadas, ordem das listas, tags fora do diário médio, opções dos gráficos). Ao exportar PDF, uma cópia da análise visível fica ali por instantes e é apagada assim que a página de impressão abre.
+  - Ao exportar Excel ou CSV, o arquivo é montado no seu navegador e salvo nos seus downloads, com as movimentações do período. Ele é seu: a extensão não guarda cópia nem o envia. Se você o enviar a outra pessoa ou a uma IA, vale a política de quem recebe.
   - As movimentações em si não são guardadas: ficam só na memória da página da análise enquanto ela está aberta.
 - **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima.
 - **Terceiros:** nenhum. A fonte da análise (DM Sans) vem dentro da extensão, e a extensão não usa analytics nem anúncios. O PDF exportado traz um link para a página da extensão na Chrome Web Store, que só abre se você clicar.
@@ -17,4 +18,4 @@
 
 Para apagar tudo, remova a extensão em `chrome://extensions`.
 
-Última atualização: 2026-12-24.
+Última atualização: 2026-12-25.

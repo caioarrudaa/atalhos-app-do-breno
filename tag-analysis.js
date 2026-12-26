@@ -12,6 +12,7 @@
   const API = 'https://api.appdobreno.com.br/v1/app';
   const NAV_ID = 'adb-ta-nav';
   const OV_ID = 'adb-ta-overlay';
+  const SHADE_ID = 'adb-ta-shade';
   const PAGE = chrome.runtime.getURL('tag-analysis/page.html');
   const PAGE_ORIGIN = new URL(PAGE).origin;
   const LABEL = 'análise';        // the page's name
@@ -20,7 +21,6 @@
   let cache = null;       // { tags, movs, previsaoDia, pulledAt }
   let loading = null;     // the pending load, shared
   let read = [];          // types of the movements read so far, for the loading screen
-  let savedClasses = null; // nav button classes before we took over the active look
 
   // ---------- data ----------
   const token = () => {
@@ -41,7 +41,9 @@
     read = [];
     // conta holds the previsão de diário per day, already divided, the figure the app's saldos use
     const [tagList, conta] = await Promise.all([get('/tags'), get('/conta')]);
-    const tags = tagList.itens.map(t => ({ id: t.id, nome: t.nome, cor: t.cor }));
+    const tags = tagList.itens.map(t => ({ id: t.id, nome: t.nome, cor: t.cor,
+      // "configurações avançadas" of the tag: true is "calcular", false "ignorar"
+      conta: [t.contaSaldoDia, t.contaPerformance, t.contaEconomizado, t.contaCustoVida, t.contaDiarioMedio].map(v => v !== false) }));
     const movs = [];
     for (let off = 0; off < 100000; off += 500) {
       const pages = await Promise.all([0, 1, 2, 3, 4].map(i =>
@@ -77,12 +79,28 @@
   function place() {
     const ov = document.getElementById(OV_ID);
     const s = sidebar();
-    if (ov) ov.style.left = (s ? Math.max(0, s.getBoundingClientRect().right) : 0) + 'px';
+    const edge = (s ? Math.max(0, s.getBoundingClientRect().right) : 0) + 'px';
+    if (ov && ov.style.left !== edge) ov.style.left = edge;
+    const sh = document.getElementById(SHADE_ID);
+    if (sh && sh.style.width !== edge) sh.style.width = edge;
   }
 
   function send(msg) {
     const f = frame();
     if (f && f.contentWindow) f.contentWindow.postMessage(msg, PAGE_ORIGIN);
+  }
+
+  // a window open in our page darkens only the page: this darkens the side menu too. A click closes the window
+  function shade(on) {
+    const old = document.getElementById(SHADE_ID);
+    if (!on || !document.getElementById(OV_ID)) { if (old) old.remove(); return; }
+    if (old) return;
+    const sh = document.createElement('div');
+    sh.id = SHADE_ID;
+    sh.style.cssText = 'position:fixed;top:0;left:0;bottom:0;z-index:1000;background:rgba(0,0,0,.55);'; // same as .ov in page.css
+    sh.addEventListener('click', () => send({ type: 'adb-ta-close-window' }));
+    document.body.appendChild(sh);
+    place();
   }
 
   async function feed() {
@@ -109,20 +127,23 @@
     ov.appendChild(f);
     document.body.appendChild(ov);
     place();
-    markActive(true);
+    syncNav();
   }
 
   function closePage() {
     const ov = document.getElementById(OV_ID);
     if (!ov) return;
     ov.remove();
-    markActive(false);
+    shade(false);
+    syncNav();
   }
 
   window.addEventListener('message', (e) => {
     const f = frame();
     if (!f || e.source !== f.contentWindow || e.origin !== PAGE_ORIGIN || !e.data) return;
+    if (e.data.type === 'adb-ta-window') shade(e.data.open === true);
     if (e.data.type === 'adb-ta-ready') {
+      shade(false);
       if (loading && read.length) send({ type: 'adb-ta-progress', tipos: read }); // opened again in the middle of a load
       feed();
     }
@@ -133,34 +154,49 @@
   const tagsButton = () => document.querySelector(SIDEBAR + ' nav button[aria-label="tags"]');
   const navButtons = () => [...document.querySelectorAll(SIDEBAR + ' nav button')];
 
-  // The app marks the current page with a different class on its button. While
-  // our page is open we give that class to our button and the plain one to the
-  // rest, then put everything back.
-  function markActive(on) {
-    const btns = navButtons();
+  // The app marks the current page with a different class on its button, and changes
+  // every class when the menu expands or collapses. real: the class the app gave each
+  // button; ours: the one we put there. While our page is open our button gets the
+  // current page's look and the others the plain one. Runs again whenever the app
+  // changes a class, and writes only what is different, so it does not call itself forever.
+  let marks = new Map(); // button -> { real, ours }
+  function syncNav() {
     const ours = document.getElementById(NAV_ID);
     if (!ours) return;
+    const on = !!document.getElementById(OV_ID), btns = navButtons().filter(b => b !== ours), next = new Map(), counts = {};
+    btns.forEach(b => {
+      const m = marks.get(b), real = m && b.className === m.ours ? m.real : b.className;
+      next.set(b, { real, ours: real }); counts[real] = (counts[real] || 0) + 1;
+    });
+    const plain = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0], active = Object.keys(counts).find(c => c !== plain);
+    if (!plain) return;
+    const set = (el, c) => { if (el.className !== c) el.className = c; };
+    next.forEach((m, b) => { m.ours = on && active ? plain : m.real; set(b, m.ours); });
+    marks = next;
+    set(ours, on && active ? active : plain);
+    // the icon and the label have their own classes for each width of the menu
+    const model = tagsButton();
+    if (model) [...ours.children].forEach((c, i) => { if (model.children[i]) set(c, model.children[i].className); });
+    // the app draws the current page's icon as an orange <img>, not as the masked
+    // icon the other items use: turn it to the text colour while we are on top
     if (on) {
-      const counts = {};
-      btns.forEach(b => { if (b !== ours) counts[b.className] = (counts[b.className] || 0) + 1; });
-      const plain = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-      const active = Object.keys(counts).find(c => c !== plain);
-      if (!plain || !active) return;
-      savedClasses = new Map(btns.map(b => [b, b.className]));
-      btns.forEach(b => { b.className = b === ours ? active : plain; });
-      // the app draws the current page's icon as an orange <img>, not as the masked
-      // icon the other items use: turn it to the text colour while we are on top
       const dark = theme() === 'dark';
-      btns.forEach(b => b.querySelectorAll(':scope > span > img').forEach(img => {
+      btns.forEach(b => b.querySelectorAll(':scope > span > img:not([data-adb-tint])').forEach(img => {
         img.dataset.adbTint = img.style.filter;
         img.style.filter = dark ? 'brightness(0) invert(.93)' : 'brightness(0) invert(.11)';
       }));
-    } else if (savedClasses) {
-      savedClasses.forEach((c, b) => { if (b.isConnected && b !== ours) b.className = c; });
-      document.querySelectorAll('img[data-adb-tint]').forEach(img => { img.style.filter = img.dataset.adbTint; delete img.dataset.adbTint; });
-      ours.className = savedClasses.get(ours) || ours.className;
-      savedClasses = null;
-    }
+    } else document.querySelectorAll('img[data-adb-tint]').forEach(img => { img.style.filter = img.dataset.adbTint; delete img.dataset.adbTint; });
+  }
+
+  // the menu slides when it expands: our page follows its edge, frame by frame
+  let watched = null;
+  const navClass = new MutationObserver(syncNav), navSize = new ResizeObserver(place);
+  function watchNav() {
+    const s = sidebar();
+    if (!s || s === watched) return;
+    navClass.disconnect(); navSize.disconnect(); watched = s;
+    navClass.observe(s, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    navSize.observe(s);
   }
 
   const ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block"><path d="M4 20V10M10 20V4M16 20V13M3 20.5H21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="19" cy="7" r="2.4" stroke="currentColor" stroke-width="2"/></svg>';
@@ -175,12 +211,9 @@
     const spans = b.querySelectorAll(':scope > span');
     if (spans[0]) spans[0].innerHTML = ICON;
     if (spans[1]) spans[1].textContent = NAV_LABEL;
-    // the copy must look like a plain item even when "tags" is the current page
-    const counts = {};
-    navButtons().forEach(x => { counts[x.className] = (counts[x.className] || 0) + 1; });
-    b.className = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0] || b.className;
     b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openPage(); });
     tags.after(b);
+    syncNav(); // the copy must look like a plain item even when "tags" is the current page
   }
 
   // Any other button in the side menu (or the logo) leaves our page.
@@ -192,7 +225,8 @@
     if (e.key === 'Escape' && document.getElementById(OV_ID) && !document.querySelector('[role="dialog"]')) closePage();
   });
 
-  new MutationObserver(() => { addNav(); place(); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(() => { addNav(); watchNav(); place(); }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', place);
   addNav();
+  watchNav();
 })();

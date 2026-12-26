@@ -49,6 +49,7 @@ const PREVICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="#
 // little pictures of what is on the charts, for "como ler"
 const MARK = {
   line: '<svg viewBox="0 0 18 18"><path d="M1 9H17" stroke="#FF5917" stroke-width="2" stroke-dasharray="4 3"/></svg>',
+  dots: '<svg viewBox="0 0 18 18"><path d="M1 9H17" style="stroke:var(--text)" stroke-width="2" stroke-dasharray="2 3"/></svg>',
   bar: c => `<svg viewBox="0 0 18 18"><path d="M4 17V5Q4 2 7 2H11Q14 2 14 5V17Z" fill="${c}"/></svg>`,
   pale: (c, down) => `<svg viewBox="0 0 18 18"><path d="${down ? 'M2.500 2.500V12Q2.500 15 5.500 15H12.500Q15.500 15 15.500 12V2.500Z' : 'M2.500 16.500V5Q2.500 2 5.500 2H12.500Q15.500 2 15.500 5V16.500Z'}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-opacity=".6"/></svg>`,
   part: over => `<svg viewBox="0 0 18 18"><path d="M1.500 17V${over ? 11 : 4}Q1.500 ${over ? 9 : 2} 3.500 ${over ? 9 : 2}H14.500Q16.500 ${over ? 9 : 2} 16.500 ${over ? 11 : 4}V17Z" fill="#529952" fill-opacity=".2" stroke="#529952" stroke-opacity=".6"/><path d="M6 17V${over ? 3 : 10}Q6 ${over ? 1 : 8} 8 ${over ? 1 : 8}H10Q12 ${over ? 1 : 8} 12 ${over ? 3 : 10}V17Z" fill="#84CC16"/></svg>`,
@@ -165,7 +166,7 @@ const customPeriod = (() => {
   const CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500L10 17L19 7"/></svg>';
   const field = (n, name, v) => `<label>${name}<span class="dt"><input type="text" class="rtxt" data-n="${n}" value="${br(v)}" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off"><button type="button" class="dcal" aria-label="abrir calendário">${CAL}</button><input type="hidden" class="dval" data-n="${n}" value="${v}"></span></label>`;
   const html = (on, today) => { const r = get() || [today.slice(0, 8) + '01', today];
-    return `<button data-rangeopen="1" aria-expanded="${on}"><span class="n">período personalizado</span><span>${on ? label() : ''}</span>${on ? CK : '<span style="width:18px"></span>'}</button><div class="rangebox" ${on ? '' : 'hidden'}><div class="rf">${field(0, 'de', r[0])}${field(1, 'até', r[1])}</div><p class="rerr" role="alert"></p><button class="rapply" data-rangeapply="1">aplicar</button></div>`; };
+    return `<button data-rangeopen="1" aria-expanded="${on}"><span class="n">período personalizado</span>${on ? CK : '<span style="width:18px"></span>'}</button><div class="rangebox" ${on ? '' : 'hidden'}><div class="rf">${field(0, 'de', r[0])}${field(1, 'até', r[1])}</div><p class="rerr" role="alert"></p><button class="rapply" data-rangeapply="1">aplicar</button></div>`; };
   function bind(menu, apply) {
     const box = () => menu.querySelector('.rangebox'), txt = n => box().querySelector(`.rtxt[data-n="${n}"]`);
     const go = () => { const r = [parse(txt(0).value), parse(txt(1).value)], err = box().querySelector('.rerr');
@@ -232,3 +233,9 @@ const exportPdf = ({ el, draw, kind, name, mark = '', period }) => {
   localStorage.setItem('adb-ta-print', JSON.stringify({ html: copy.outerHTML, period, kind, tag: name || '', title: `${file} - ${period.replace(/\//g, '-')}` }));
   window.open('print.html', '_blank');
 };
+
+// ---------- "configurações avançadas" of a tag ----------
+// Where the app counts the movements of a tag, in the order the content script sends them.
+// The app's rule, checked against its totais: a movement is left out only when all its tags are on "ignorar"
+const CONTA = ['saldos', 'performance', 'economizado', 'custo de vida', 'diário médio'];
+const conta = (D, tags, name) => !tags.length || tags.some(i => D.tags[i][3][CONTA.indexOf(name)]);

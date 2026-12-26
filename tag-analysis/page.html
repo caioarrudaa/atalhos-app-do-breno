@@ -15,7 +15,7 @@
     <button class="ppill" id="oPill" aria-haspopup="true"><strong id="oLabel"></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
     <button class="arr" id="oNext" aria-label="Próximo período"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pmenu" id="oMenu"></div>
-  </div></div><div class="hright"><span class="stamp" id="oStamp"></span><button class="hicon" id="oRefresh" title="atualizar" aria-label="atualizar os dados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button><button class="exportpdf" id="oExport" title="exportar PDF" aria-label="exportar PDF"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>exportar PDF</span></button></div></header>
+  </div></div><div class="hright"><span class="stamp" id="oStamp"></span><button class="hicon" id="oRefresh" title="atualizar" aria-label="atualizar os dados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button><span class="expwrap"><button class="exportpdf" id="oExport" aria-label="exportar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/></svg><span>exportar</span></button></span></div></header>
 <header class="top tagview"><div class="crumb"><button class="up" id="oBack" title="voltar para a análise geral">análise</button><span class="into"><svg class="sep" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.500 6.500L15 12L9.500 17.500" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg><button class="picker-btn" id="pickerBtn" aria-label="Escolher tag">
     <span class="tagico" id="selIco"></span><span id="selName"></span>
     <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6.5 9.5L12 15L17.5 9.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -24,7 +24,7 @@
     <button class="ppill" id="pPill" aria-haspopup="true"><strong id="pLabel"></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
     <button class="arr" id="pNext" aria-label="Próximo período"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="pmenu" id="pMenu"></div>
-  </div></div><div class="hright"><span class="stamp" id="stamp"></span><button class="hicon" id="refresh" title="atualizar" aria-label="atualizar os dados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button><button class="exportpdf" id="exportPdf" title="exportar PDF" aria-label="exportar PDF"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>exportar PDF</span></button></div></header>
+  </div></div><div class="hright"><span class="stamp" id="stamp"></span><button class="hicon" id="refresh" title="atualizar" aria-label="atualizar os dados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button><span class="expwrap"><button class="exportpdf" id="tExport" aria-label="exportar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/></svg><span>exportar</span></button></span></div></header>
 
 <main id="ov-main" class="geralview">
   <div class="printhead"></div>
@@ -32,7 +32,7 @@
   <div class="cards" id="oCards"></div>
   <h2 class="sec"><span class="withinfo">entradas e custo de vida<span id="c3i"></span></span></h2>
   <div class="chartbox" id="c3"><div class="legend" id="c3tools"></div><svg class="chart" width="100%"></svg><div class="tip"></div></div>
-  <p class="cnote shortNote">mostrando os 12 meses até o período escolhido, que fica em destaque.</p>
+  <p class="cnote shortNote"></p>
   <h2 class="sec"><span class="thead"><span class="withinfo">diário médio por mês<span id="c1i"></span></span><span id="c1pill"></span></span><span class="aside" id="c1t"></span></h2>
   <div class="chartbox" id="c1"><div class="legend" id="c1tools"></div><svg class="chart" width="100%"></svg><div class="tip"></div></div>
   <h2 class="sec"><span class="withinfo">economizado e balanço por mês<span id="c2i"></span></span><span class="aside" id="c2t"></span></h2>
@@ -44,7 +44,8 @@
 <div class="ov" id="semOv"><div class="sheet" role="dialog" aria-label="diário médio do período">
   <div class="hd"><b>diário médio do período</b><button id="semX" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
   <div class="scroll">
-    <p class="gintro">marque as tags que entram no diário médio e desmarque o que não deve contar, como viagem ou restaurante. uma movimentação com mais de uma tag sai se qualquer uma delas estiver desmarcada.</p>
+    <p class="gintro">marque as tags que entram no diário médio e desmarque o que não deve contar, como viagem ou restaurante.</p>
+    <div class="semrule" role="note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/></svg><p><b>basta uma tag desmarcada para a movimentação sair.</b> um jantar com as tags restaurante e viagem sai se só viagem estiver desmarcada.</p></div>
     <div class="gsec gsec-row"><span>tags</span><button class="gadd" id="semAll"></button></div>
     <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#91949A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20L16 16" stroke-linecap="round"/></svg><input id="semQ" placeholder="filtrar tags" autocomplete="off"></div>
     <div class="list" id="semList"></div>
@@ -131,6 +132,7 @@
 
 <script src="shared.js"></script>
 <script src="loading.js"></script>
+<script src="export.js"></script>
 <script src="overview.js"></script>
 <script src="page.js"></script>
 </body>

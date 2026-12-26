@@ -25,12 +25,13 @@ function refresh() { loader.start(); parent.postMessage({ type: 'adb-ta-refresh'
 
 window.addEventListener('message', (e) => {
   if (e.origin !== APP || !e.data) return;
+  if (e.data.type === 'adb-ta-close-window') { const w = document.querySelector('#gconf.show') || document.querySelector('.ov.show'); if (w) w.click(); return; } // a click outside the window
   if (e.data.type === 'adb-ta-theme') document.documentElement.dataset.theme = e.data.theme;
   if (e.data.type === 'adb-ta-progress') loader.add(e.data.tipos.map(t => TIPO[t]).filter(Boolean));
   if (e.data.type === 'adb-ta-error') { loader.error(e.data.message, refresh); return; }
   if (e.data.type !== 'adb-ta-data') return;
   // Chrome updated the extension with the app open: the part inside the app is still the old one
-  if (e.data.previsaoDia === undefined) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
+  if (e.data.previsaoDia === undefined || e.data.tags.some(t => !t.conta)) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
   if (started) { // a refresh: start clean, the parent sends again
     loader.finish().then(reopen);
     return;
@@ -39,13 +40,17 @@ window.addEventListener('message', (e) => {
   const tags = e.data.tags; // the app's own order
   const idx = new Map(tags.map((t, i) => [t.id, i]));
   const m = e.data.movs.filter(x => TIPO[x.tipo]).map(x => [x.data, TIPO[x.tipo], x.descricao, x.valor, x.tags.map(id => idx.get(id)).filter(i => i !== undefined)]);
-  const D = { tags: tags.map(t => [t.nome, t.cor, t.id]), m, pulledAt: e.data.pulledAt, theme: e.data.theme, previsaoDia: e.data.previsaoDia || 0, today: localToday() };
+  const D = { tags: tags.map(t => [t.nome, t.cor, t.id, t.conta]), m, pulledAt: e.data.pulledAt, theme: e.data.theme, previsaoDia: e.data.previsaoDia || 0, today: localToday() };
   let view = null;
   try { view = JSON.parse(sessionStorage.getItem(VIEW)); } catch {}
   sessionStorage.removeItem(VIEW);
   viewNow = startOverview(D, start(D), view);
   loader.finish().then(loader.done);
 });
+// the app's side menu is outside this page: say when a window opens, so it darkens too
+let windowOpen = false;
+const windows = new MutationObserver(() => { const open = !!document.querySelector('.ov.show'); if (open !== windowOpen) { windowOpen = open; parent.postMessage({ type: 'adb-ta-window', open }, APP); } });
+document.querySelectorAll('.ov').forEach(o => windows.observe(o, { attributes: true, attributeFilter: ['class'] }));
 loader.start();
 chrome.storage.onChanged.addListener((ch, area) => { if (area === 'sync' && ch.adbCurrency && started) reopen(); });
 readCurrency().finally(() => parent.postMessage({ type: 'adb-ta-ready' }, APP));
@@ -365,7 +370,7 @@ function start(D) {
     $('pLabel').innerHTML = on ? esc(P.label) : 'todo o período';
     const ds = all.filter(m => COST.includes(m.t)).map(m => m.d).sort();
     arrowsOff(['pPrev', 'pNext'], whyNoArrows(gran));
-    $('pMenu').innerHTML = '<div class="mh">mostrar</div>' + Object.entries(GRAN).filter(([k]) => k !== 'c').map(([k, g]) => { const p = periodAt(k, 0); return `<button data-gran="${k}"><span class="n">${g.label}</span><span>${p ? p.label : ''}</span>${k === gran ? '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>' : '<span style="width:20px"></span>'}</button>`; }).join('') + customPeriod.html(gran === 'c', today);
+    $('pMenu').innerHTML = Object.entries(GRAN).filter(([k]) => k !== 'c').map(([k, g]) => { const p = periodAt(k, 0); return `<button data-gran="${k}"><span class="n">${g.label}</span><span>${p ? p.label : ''}</span>${k === gran ? '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>' : '<span style="width:18px"></span>'}</button>`; }).join('') + customPeriod.html(gran === 'c', today);
   }
   const movePeriod = off => { pOff = off; openGroups = new Set(); render(); };
   customPeriod.bind($('pMenu'), () => { gran = 'c'; store.set('gran', gran); movePeriod(0); });
@@ -507,7 +512,12 @@ function start(D) {
   $('hlToggle').addEventListener('click', () => setHl($('hlBody').hidden));
   $('clearWin').addEventListener('click', () => { wins[D.tags[sel][2]] = ['', '']; store.set('win', wins); render(); });
   document.documentElement.dataset.theme = D.theme;
-  $('exportPdf').addEventListener('click', () => { setOpt(false); exportPdf({ el: $('main'), draw: render, kind: 'análise de tag', name: tagName(sel), mark: `<span class="tagico" style="background:${tagColor(sel)}"></span>`, period: $('pLabel').textContent }); });
+  exportMenu('tExport', {
+    pdf: () => { setOpt(false); exportPdf({ el: $('main'), draw: render, kind: 'análise de tag', name: tagName(sel), mark: `<span class="tagico" style="background:${tagColor(sel)}"></span>`, period: $('pLabel').textContent }); },
+    title: () => `análise de tag - ${tagName(sel)} - ${$('pLabel').textContent}`,
+    data: () => { const P = periodAt(gran, pOff), items = D.m.filter(r => r[4].includes(sel) && inP({ d: r[0] }, P)), ds = items.map(r => absM(r[0]));
+      return exportTag(D, { tag: sel, period: $('pLabel').textContent, items, months: P ? [P.start, P.end] : ds.length ? [Math.min(...ds), Math.max(...ds)] : [0, -1], w: windowFor(sel) }); },
+  });
   $('refresh').addEventListener('click', refresh);
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
 

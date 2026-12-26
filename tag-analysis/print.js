@@ -2,7 +2,7 @@
 (() => {
   let snap = null;
   try { snap = JSON.parse(localStorage.getItem('adb-ta-print')); } catch {}
-  if (!snap) { document.body.textContent = 'nada para exportar: volte para a análise e clique em exportar PDF.'; return; }
+  if (!snap) { document.body.textContent = 'nada para exportar: volte para a análise e clique em exportar.'; return; }
   localStorage.removeItem('adb-ta-print');
   document.title = snap.title;
   // Our own page header and footer (Chrome's default ones show the date in US format and the

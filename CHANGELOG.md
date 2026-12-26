@@ -3,8 +3,8 @@
 ## 1.16.0, em teste local, não publicada
 
 - Novo item **análise** no menu lateral, abaixo de "tags". Abre em uma **análise geral** do período: balanço, economizado, custo de vida e diário médio, com os gráficos mês a mês e as movimentações por tag. Um clique em uma tag abre a análise dela, no mesmo período.
-- Custo de vida e balanço contam a previsão de diário dos dias que faltam, lida do app. Movimentações com a tag "Ignorar" ficam fora dos cálculos do período.
-- **diário médio** com as tags que você quiser: desmarque as que não fazem parte do seu dia a dia, em cartão e gráfico. A escolha fica salva.
+- Custo de vida e balanço contam a previsão de diário dos dias que faltam, lida do app. Os cálculos seguem as configurações avançadas de cada tag no app ("calcular" ou "ignorar"). No filtro do diário médio, basta uma tag desmarcada para a movimentação sair, e a janela destaca essa regra.
+- **diário médio** com as tags que você quiser: desmarque as que não fazem parte do seu dia a dia, em cartão e gráfico. A escolha fica salva. O gráfico compara cada mês com a média do período e com o diário previsto (a sua previsão de diário no app), que também fica sempre visível no cartão.
 - **período personalizado**, com data de início e de fim, nas duas páginas. As datas são digitadas ou escolhidas em um calendário próprio, em português e no tema do app, com dois meses lado a lado.
 - **ordenar** grupos e tags por maior valor ou ordem alfabética. A barra "grupos" e o título do grupo ficam fixos ao rolar a lista.
 - Explicações no "i" dos cálculos e gráficos, com os ícones do app, e nova tela de carregamento, com "tentar de novo" quando o app não responde.
@@ -14,9 +14,14 @@
 - Usa a moeda escolhida nas configurações da extensão e mostra um carregamento no tema do app.
 - **destacar período**, recolhível: datas digitadas em dd/mm/aaaa (ou pelo calendário), salvas por tag neste navegador até clicar em limpar; mostra o custo durante o período, por dia, e o que veio depois.
 - **por tags** com grupos próprios: o lápis abre "gerir visualização por tags", onde você cria grupos (como "contas e cartões") e escolhe o grupo de cada tag. Cada grupo vira uma seção; o resto vai para "outras tags", junto com "sem outra tag". Sem grupos, aparece só "todas as tags". Guardado no navegador.
-- **exportar PDF**: abre a impressão do navegador com o que está visível na análise, em tema claro, com cabeçalho (período, data e, na análise de tag, a tag) e sem os controles.
+- **exportar**, em um menu com três formatos, nas duas páginas e no período escolhido:
+  - **PDF**: abre a impressão do navegador com o que está visível na análise, em tema claro, com cabeçalho (período, data e, na análise de tag, a tag) e sem os controles.
+  - **Excel**: abas leia-me, resumo, por mês, tags e movimentações, com fórmulas nos totais e a explicação de cada conta, para uma pessoa ou uma IA entender sem conhecer o app.
+  - **CSV**: só as movimentações, para importar em outra ferramenta.
+  - Excel e CSV mostram, em cada movimentação, se ela está em "calcular" ou "ignorar" em saldos, performance, economizado, custo de vida e diário médio, com os nomes do app. As tags vêm separadas por ponto e vírgula, e o Excel usa as cores do app nos tipos e nas tags.
 - Média e variação ficam no menu **opções** do gráfico; o valor da média aparece ao lado do título e no tooltip.
 - **Lê dados do app:** chama a API do próprio app com a sessão aberta no navegador para buscar tags, movimentações e a previsão de diário. Não grava nada no app e não envia nada para fora.
+- Com a análise aberta, o menu lateral do app expande e recolhe normalmente, só "análise" fica em destaque, e as janelas da análise escurecem a tela inteira.
 - Novos `tag-analysis.js` e `tag-analysis/` (página carregada num iframe da extensão).
 
 ## 1.15.1, não publicada
