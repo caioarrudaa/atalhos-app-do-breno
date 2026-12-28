@@ -21,18 +21,38 @@ const loader = createLoader(icon);
 const VIEW = 'adb-ta-view';
 let viewNow = () => null;
 const reopen = () => { sessionStorage.setItem(VIEW, JSON.stringify(viewNow())); location.reload(); };
-function refresh() { loader.start(); parent.postMessage({ type: 'adb-ta-refresh' }, APP); }
+// a refresh keeps what is on screen until the new data is here: if it fails, or the user goes back, nothing is lost
+function refresh() { notice(); loader.start(started ? () => loader.done() : null); parent.postMessage({ type: 'adb-ta-refresh' }, APP); }
+// opened again: the page shows what was already read while tag-analysis.js reads it all again. What is new
+// goes to the screen by itself only while nobody has touched the page
+let live = null, touched = false;
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(k => addEventListener(k, () => { touched = true; }, { capture: true, passive: true }));
+const stamp = () => ['stamp', 'oStamp'].forEach(id => { document.getElementById(id).textContent = stampText(live); });
+function checked({ state, message, pulledAt }) {
+  if (!live) return;
+  live.checking = state === 'start'; if (state === 'same') live.pulledAt = pulledAt;
+  stamp();
+  if (state === 'new') touched ? notice('há mudanças no app desde a última leitura.', 'mostrar', reopen) : reopen();
+  if (state === 'fail') notice(`não deu para conferir se há novidades: ${message}. os dados na tela são das ${live.pulledAt}.`, 'tentar de novo', refresh);
+}
 
 window.addEventListener('message', (e) => {
   if (e.origin !== APP || !e.data) return;
   if (e.data.type === 'adb-ta-close-window') { const w = document.querySelector('#gconf.show') || document.querySelector('.ov.show'); if (w) w.click(); return; } // a click outside the window
   if (e.data.type === 'adb-ta-theme') document.documentElement.dataset.theme = e.data.theme;
   if (e.data.type === 'adb-ta-progress') loader.add(e.data.tipos.map(t => TIPO[t]).filter(Boolean));
-  if (e.data.type === 'adb-ta-error') { loader.error(e.data.message, refresh); return; }
+  if (e.data.type === 'adb-ta-wait') loader.wait(e.data.why);
+  if (e.data.type === 'adb-ta-check') checked(e.data);
+  if (e.data.type === 'adb-ta-error') {
+    if (!started) return loader.error(e.data.message + '.', refresh);
+    loader.done(); notice(`não deu para atualizar: ${e.data.message}. os dados na tela são das ${live.pulledAt}.`, 'tentar de novo', refresh);
+    return;
+  }
   if (e.data.type !== 'adb-ta-data') return;
   // Chrome updated the extension with the app open: the part inside the app is still the old one
   if (e.data.previsaoDia === undefined || e.data.tags.some(t => !t.conta) || !e.data.account) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
   if (started) { // a refresh: start clean, the parent sends again
+    if (document.getElementById('ld').hidden) return notice('a leitura terminou.', 'mostrar os dados novos', reopen); // the user went back to the analysis meanwhile
     loader.finish().then(reopen);
     return;
   }
@@ -41,11 +61,13 @@ window.addEventListener('message', (e) => {
   const idx = new Map(tags.map((t, i) => [t.id, i]));
   const m = e.data.movs.filter(x => TIPO[x.tipo]).map(x => [x.data, TIPO[x.tipo], x.descricao, x.valor, x.tags.map(id => idx.get(id)).filter(i => i !== undefined)]);
   const D = { tags: tags.map(t => [t.nome, t.cor, t.id, t.conta]), m, pulledAt: e.data.pulledAt, theme: e.data.theme, previsaoDia: e.data.previsaoDia || 0, today: localToday() };
+  live = D;
   let view = null;
   try { view = JSON.parse(sessionStorage.getItem(VIEW)); } catch {}
   sessionStorage.removeItem(VIEW);
   viewNow = startOverview(D, start(D), view);
   loader.finish().then(loader.done);
+  if (e.data.unlisted) notice(`o app não mandou ${e.data.unlisted === 1 ? '1 tag' : e.data.unlisted + ' tags'} na lista de tags. ${e.data.unlisted === 1 ? 'ela aparece' : 'elas aparecem'} aqui como nas movimentações, sempre em "calcular".`);
 });
 // the app's side menu is outside this page: say when a window opens, so it darkens too
 let windowOpen = false;
@@ -53,7 +75,8 @@ const windows = new MutationObserver(() => { const open = !!document.querySelect
 document.querySelectorAll('.ov').forEach(o => windows.observe(o, { attributes: true, attributeFilter: ['class'] }));
 loader.start();
 chrome.storage.onChanged.addListener((ch, area) => { if (area === 'sync' && ch.adbCurrency && started) reopen(); });
-readCurrency().finally(() => parent.postMessage({ type: 'adb-ta-ready' }, APP));
+// again: this page only redrew itself, so there is nothing new to look for
+readCurrency().finally(() => parent.postMessage({ type: 'adb-ta-ready', again: sessionStorage.getItem(VIEW) !== null }, APP));
 
 function start(D) {
   const COR = {1:'#5A5A5A',2:'#3E5E88',3:'#6E5A17',4:'#3E7C68',5:'#993B3B',6:'#5B4B82',7:'#8C4A5E',8:'#6E5035'};
@@ -140,9 +163,9 @@ function start(D) {
     renderPnav(P, all);
     $('selName').textContent = tagName(sel);
     $('selIco').style.background = tagColor(sel);
-    $('stamp').textContent = 'atualizado às ' + D.pulledAt;
+    $('stamp').textContent = stampText(D);
     $('ida').value = w[0] || ''; $('volta').value = w[1] || '';
-    document.querySelectorAll('.dtxt').forEach(t => { const v = $(t.dataset.for).value; if (document.activeElement !== t) t.value = v ? v.split('-').reverse().join('/') : ''; });
+    document.querySelectorAll('.dtxt').forEach(t => { const v = $(t.dataset.for).value; if (document.activeElement === t) return; t.value = v ? v.split('-').reverse().join('/') : ''; t.removeAttribute('aria-invalid'); t.title = ''; });
     if (hlTag !== sel) { hlTag = sel; setHl(!!(w[0] || w[1])); }
     document.title = tagName(sel) + ' · tags';
 
@@ -504,13 +527,14 @@ function start(D) {
       const d = t.value.replace(/\D/g, '').slice(0, 8);
       t.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/');
       if (d.length === 8 || d.length === 0) {
-        const iso = d.length ? `${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}` : '';
-        if (!iso || !isNaN(new Date(iso + 'T00:00'))) { $(t.dataset.for).value = iso; saveWin(); }
-      }
+        const iso = d.length ? customPeriod.parse(t.value) : '';
+        t.setAttribute('aria-invalid', iso === null); t.title = iso === null ? 'esta data não existe' : '';
+        if (iso !== null) { $(t.dataset.for).value = iso; saveWin(); }
+      } else t.removeAttribute('aria-invalid');
     });
   });
   $('hlToggle').addEventListener('click', () => setHl($('hlBody').hidden));
-  $('clearWin').addEventListener('click', () => { wins[D.tags[sel][2]] = ['', '']; store.set('win', wins); render(); });
+  $('clearWin').addEventListener('click', () => { $('ida').value = $('volta').value = ''; saveWin(); });
   document.documentElement.dataset.theme = D.theme;
   exportMenu('tExport', {
     pdf: () => { setOpt(false); exportPdf({ el: $('main'), draw: render, kind: 'análise de tag', name: tagName(sel), mark: `<span class="tagico" style="background:${tagColor(sel)}"></span>`, period: $('pLabel').textContent }); },

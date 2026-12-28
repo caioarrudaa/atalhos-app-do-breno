@@ -67,7 +67,7 @@
   .share span { display: block; height: 100%; }
   .grow { flex: 1; min-width: 0; }
   .chevr { width: 16px; height: 16px; stroke: var(--dim); transition: transform .15s; flex: none; }
-  .open .chevr { transform: rotate(90deg); }
+  .open .chevr { transform: rotate(90deg); } .nochevr { width: 16px; }
 
   .mv { padding: 16px 18px 14px 44px; border-top: 1px solid var(--line2); background: var(--soft); }
   .mv .l1 { display: flex; align-items: center; gap: 8px; }
@@ -183,7 +183,7 @@
   .refresh:hover { background: var(--hover); color: var(--text); }
   .dt { position: relative; display: inline-flex; align-items: center; border: 2px solid var(--line2); border-radius: 12px; padding: 0 4px 0 10px; height: 36px; }
   .dtxt { width: 96px; border: 0; background: transparent; color: var(--text); font: 600 14px/20px inherit; font-family: inherit; outline: none; }
-  .dtxt::placeholder { color: var(--dim); }
+  .dtxt::placeholder { color: var(--dim); } .dt:has(.dtxt[aria-invalid=true]) { border-color: var(--red); } .dtxt[aria-invalid=true] { color: var(--red); }
   .dcal svg { width: 18px; height: 18px; }
   h2.sec .hltoggle { white-space: nowrap; flex: none; font-weight: 700; font-size: inherit; }
   h2.sec .hltoggle svg { width: 22px; height: 22px; flex: none; }
@@ -299,9 +299,16 @@
     @page { size: A4; margin: 12mm; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .printpage main { padding: 0; zoom: .82; max-width: none; }
-    .card, .chartbox, .row, .period { break-inside: avoid; }
+    .card, .chartbox, .row, .mv, .period { break-inside: avoid; }
     h2.sec { break-after: avoid; }
   }
+
+  /* a message at the foot of the page (notice in shared.js) */
+  .notice { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(640px, calc(100vw - 32px)); padding: 12px 12px 12px 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .notice p { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); }
+  .notice button { flex: none; padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; } .notice .do { background: var(--accent); color: #1D1F23; } .notice .no { color: var(--muted); } .notice .no:hover { background: var(--hover); }
+  @media (max-width: 640px) { .notice { flex-wrap: wrap; justify-content: flex-end; bottom: 12px; } .notice p { flex: 1 0 100%; } }
+  @media print { .notice { display: none; } }
 
   /* callout under the tag lists (movements in more than one tag): same look as the other explanations (.semrule, .tipnote) */
   :is(#splitHint, #oHint):empty { display: none; }

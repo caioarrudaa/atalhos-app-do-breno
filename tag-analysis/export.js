@@ -19,7 +19,8 @@ const makeXlsx = (() => {
     const f = o.f ? `<f>${x(o.f)}</f>` : '', v = (o.s === 'date' || o.s === 'month') && o.v ? serial(o.v) : o.v;
     if (v === null || v === undefined || v === '') return f ? `<c r="${ref}"${s} t="str">${f}<v></v></c>` : '';
     if (typeof v === 'number') return `<c r="${ref}"${s}>${f}<v>${Math.round(v * 1e6) / 1e6}</v></c>`;
-    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    const txt = String(v); // Excel refuses the whole file if one cell passes 32.767 characters
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${x(txt.length > 32767 ? txt.slice(0, 32766) + '…' : txt)}</t></is></c>`;
   }
   // table: the titles are in the first row, stay on screen and get the filter arrows. left: columns that stay too.
   // tipo: the column with the types, coloured by rule so that an edited row changes colour. bar: [column, colour], bars behind the numbers
@@ -119,10 +120,12 @@ function movTable(D, items, extra = [], out = () => false) {
   return { cols, items: [...items].sort((p, q) => p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0), groups: inG };
 }
 const plain = c => c !== null && typeof c === 'object' ? c.v : c;
+// Opens right in Excel and Google Sheets set to Portuguese: ";" between the columns and a comma in the numbers.
+// A text that starts like a formula gets a ' in front, so a description is never run as one
 function movCsv({ cols, items }) {
-  const q = v => { const s = String(v ?? ''); return /[",;\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const q = v => { const s = typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&"); return /[",;\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const lines = [[...cols.map(c => c[0]), 'moeda'], ...items.map(r => [...cols.map(c => plain(c[1](r))), CODE[SYM]])];
-  return new Blob(['\uFEFF' + lines.map(l => l.map(q).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  return new Blob(['\uFEFF' + lines.map(l => l.map(q).join(';')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
 }
 const right = v => ({ v, s: 'headr' }), headOf = (v, k) => ({ v, s: 'head' + k }); // k: a type, for a title in its colour
 const movSheet = t => ({ name: 'movimentações', table: true, tipo: 'C', widths: t.cols.map(c => c[3]), rows: [t.cols.map(([v]) => ({ v, s: v === 'valor' ? 'headr' : CONTA.includes(v) ? 'headc' : 'head' })), ...t.items.map(r => t.cols.map(c => c[1](r)))] });
@@ -247,8 +250,10 @@ function exportMenu(id, { pdf, data, title }) {
   menu.addEventListener('click', async e => {
     const k = e.target.closest('[data-exp]')?.dataset.exp; if (!k) return;
     show(false); b.focus();
-    if (k === 'pdf') return pdf();
-    const d = data(), name = title().replace(/[\\/:*?"<>|]/g, '-').trim() + '.' + k;
-    download(k === 'csv' ? movCsv(d.t) : await makeXlsx(d.sheets(), SYM), name);
+    try {
+      if (k === 'pdf') return pdf();
+      const d = data(), name = title().replace(/[\\/:*?"<>|]/g, '-').trim() + '.' + k;
+      download(k === 'csv' ? movCsv(d.t) : await makeXlsx(d.sheets(), SYM), name);
+    } catch (err) { console.error(err); notice(`não deu para exportar o ${{ pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' }[k]}. tente com um período menor.`); }
   });
 }

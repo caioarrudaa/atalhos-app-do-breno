@@ -25,6 +25,17 @@ function setData(d) {
   old.forEach(([k, v]) => { if (localStorage.getItem(lsKey(k)) === null) localStorage.setItem(lsKey(k), v); localStorage.removeItem('tagdash.' + k); });
 }
 
+const stampText = D => `atualizado às ${D.pulledAt}${D.checking ? ' · conferindo novidades' : ''}`;
+// a line at the foot of the page, for what the user needs to know without losing the screen. No text: takes it away
+function notice(text, label, run) {
+  document.getElementById('notice')?.remove(); if (!text) return;
+  const el = Object.assign(document.createElement('div'), { id: 'notice', className: 'notice' }), p = document.createElement('p');
+  el.setAttribute('role', 'status'); p.textContent = text; el.append(p);
+  const button = (t, f, cls) => { const b = Object.assign(document.createElement('button'), { textContent: t, className: cls }); b.onclick = () => { el.remove(); if (f) f(); }; el.append(b); };
+  if (label) button(label, run, 'do');
+  button('fechar', null, 'no'); document.body.append(el);
+}
+
 const INFO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>';
 // a line of the explanation is text, or [mark, text]: the mark is what the reader sees on the chart
 const info = (label, title, ...ps) => `<span class="info" tabindex="0" role="note" aria-label="${label}">${INFO}<span class="infotip"><b>${title}</b>${ps.filter(Boolean).map(p => Array.isArray(p) ? `<span class="ip key"><i class="km">${p[0]}</i><span>${p[1]}</span></span>` : `<span class="ip">${p}</span>`).join('')}</span></span>`;
@@ -197,7 +208,7 @@ const customPeriod = (() => {
     menu.addEventListener('change', e => { const t = e.target; if (t.matches('.dval') && t.value) txt(t.dataset.n).value = br(t.value); else if (t.matches('.rtxt')) { const v = parse(t.value); if (v) box().querySelector(`.dval[data-n="${t.dataset.n}"]`).value = v; } });
     menu.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rtxt')) { e.preventDefault(); go(); } });
   }
-  return { get, label, cuts, html, bind };
+  return { get, label, cuts, html, bind, parse };
 })();
 
 // the section title, the "grupos" bar and the title of the group being read stay on screen while the table scrolls
@@ -245,8 +256,11 @@ const exportPdf = ({ el, draw, kind, name, mark = '', period }) => {
   copy.hidden = false;
   copy.querySelector('.printhead').innerHTML = `<div class="ph-k">${name ? kind : 'app do breno'}</div><div class="ph-t">${mark}${esc(name || kind)}</div><div class="ph-s">${esc(period)} · gerado em ${when} · app do breno</div>`;
   const file = name ? `${kind} - ${name.replace(/[\\/:*?"<>|]/g, ' ').trim()}` : kind;
-  localStorage.setItem('adb-ta-print', JSON.stringify({ html: copy.outerHTML, period, kind, tag: name || '', title: `${file} - ${period.replace(/\//g, '-')}` }));
-  window.open('print.html', '_blank');
+  // the copy goes from this page to that tab, in memory: the browser's storage refuses more than about 5 MB
+  const snap = { type: 'adb-ta-print', html: copy.outerHTML, period, kind, tag: name || '', title: `${file} - ${period.replace(/\//g, '-')}` }, tab = window.open('print.html', '_blank');
+  if (!tab) return notice('o navegador bloqueou a aba do PDF. libere os pop-ups deste site e tente de novo.');
+  const hand = e => { if (e.source !== tab || e.origin !== location.origin || e.data !== 'adb-ta-print-ready') return; removeEventListener('message', hand); tab.postMessage(snap, location.origin); };
+  addEventListener('message', hand);
 };
 
 // ---------- "configurações avançadas" of a tag ----------

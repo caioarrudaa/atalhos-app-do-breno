@@ -32,12 +32,12 @@ function startOverview(D, tagPage, view) {
   const absM = d => +d.slice(0, 4) * 12 + (+d.slice(5, 7) - 1);
   const ymOf = a => `${Math.floor(a / 12)}-${String(a % 12 + 1).padStart(2, '0')}`;
   const plab = a => MES[a % 12] + '/' + Math.floor(a / 12);
-  const cur = absM(today), first = M.length ? Math.min(...M.map(m => absM(m.d))) : cur;
+  const cur = absM(today), [first, last] = M.reduce(([p, q], m) => { const a = absM(m.d); return [Math.min(p, a), Math.max(q, a)]; }, M.length ? [Infinity, cur] : [cur, cur]);
   let gran = store.get('ogran', 'y'), off = 0;
   if (!(gran in N) || (gran === 'c' && !customPeriod.get())) gran = 'y';
   function period(g = gran, o = off) {
     if (g === 'c') { const [from, to] = customPeriod.get(); return { a0: absM(from), a1: absM(to), from, to, label: customPeriod.label() }; }
-    if (!N[g]) return { a0: first, a1: Math.max(first, cur), label: 'todo o período' };
+    if (!N[g]) return { a0: first, a1: last, label: 'todo o período' }; // with what is already in the app for the future, as in the tag's page
     const a0 = Math.floor(cur / N[g]) * N[g] + o * N[g], a1 = a0 + N[g] - 1;
     return { a0, a1, label: N[g] === 1 ? plab(a0) : `${plab(a0)} - ${plab(a1)}` };
   }
@@ -258,6 +258,7 @@ function startOverview(D, tagPage, view) {
       [MARK.pale(COL.S, true), 'balanço negativo: quanto você gastou além do que entrou.'],
       [MARK.bar(COL.X), 'economizado: quanto você guardou.'],
       !one && [MARK.line, 'economizado em todo o período.'],
+      b.some(o => o.E && Math.max(o.X, Math.abs(o.E - o.V)) / o.E > 5) && 'barra com um corte: passa de 500%, porque quase não houve entradas no mês. passe o mouse para ver os valores.',
       '<strong>comparando as duas barras</strong>',
       [MARK.part(false), 'você guardou uma parte do que sobrou. o resto ficou no saldo.'],
       [MARK.part(true), 'você guardou mais do que sobrou. a diferença saiu do saldo.']);
@@ -316,9 +317,14 @@ function startOverview(D, tagPage, view) {
   function ecoChart(data, showBal, tot, showVar) {
     const box = $('c2'), svg = box.querySelector('svg.chart'), W = Math.max(280, box.clientWidth - 24), padL = 60, padT = 12, ih = 180, bw = (W - padL - 8) / data.length;
     if (!data.some(d => d.x || d.g)) { svg.setAttribute('viewBox', `0 0 ${W} 90`); svg.setAttribute('height', 90); svg.innerHTML = `<text x="${W / 2}" y="50" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--muted)">sem entradas neste período</text>`; return; }
-    const vals = data.flatMap(d => [d.x || 0, showBal ? d.g || 0 : 0]).concat(tot || 0), hi = Math.max(.05, ...vals), lo = Math.min(0, ...vals);
-    const tk = [.05, .1, .2, .25, .5, 1, 2, 5, 10, 50].find(t => (hi - lo) / t <= 5) || 100, max = Math.ceil(hi / tk) * tk, min = lo < 0 ? Math.min(lo * 1.08, -.02) : 0;
-    const Y = v => padT + (max - v) / (max - min) * ih, base = Y(0), bot = padT + ih, yVar = bot + (showBal ? 73 : 55), H = bot + 44 + (showBal ? 18 : 0) + (showVar ? 18 : 0), wide = Math.min(46, bw * .7), thin = wide * (showBal ? .52 : .9);
+    const all = data.flatMap(d => [d.x || 0, showBal ? d.g || 0 : 0]).concat(tot || 0);
+    // a month with almost no entradas (R$ 0,01 of interest) gives thousands of %, and would flatten every other month.
+    // Past 500% a bar goes to the edge with a cut across it; its hover has the exact number
+    const FAR = 5, vals = all.filter(v => Math.abs(v) <= FAR), edge = Math.max(1, ...vals.map(v => Math.abs(v) * 1.1));
+    const hi = all.some(v => v > FAR) ? edge : Math.max(.05, ...vals), lo = all.some(v => v < -FAR) ? -edge : Math.min(0, ...vals);
+    const short = v => Math.abs(v) >= 10 ? (v < 0 ? '< −999%' : '> 999%') : pct(v);
+    const tk = [.05, .1, .2, .25, .5, 1, 2].find(t => (hi - lo) / t <= 5) || 5, max = Math.ceil(hi / tk) * tk, min = lo < 0 ? Math.min(lo * 1.08, -.02) : 0;
+    const Y = v => padT + (max - Math.max(min, Math.min(max, v))) / (max - min) * ih, base = Y(0), bot = padT + ih, yVar = bot + (showBal ? 73 : 55), H = bot + 44 + (showBal ? 18 : 0) + (showVar ? 18 : 0), wide = Math.min(46, bw * .7), thin = wide * (showBal ? .52 : .9);
     const every = Math.ceil((showVar ? 50 : 44) / bw);
     let s = `<text transform="rotate(-90 12 ${padT + ih / 2})" x="12" y="${padT + ih / 2}" text-anchor="middle" font-size="11" font-weight="500" style="fill:var(--muted)">% das entradas</text>`;
     for (let v = 0; v <= max + 1e-9; v += tk) s += `<line x1="${padL}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--${v ? 'line2' : 'line'})"/><text x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" font-weight="500" style="fill:var(--muted)">${pct(v)}</text>`;
@@ -327,11 +333,13 @@ function startOverview(D, tagPage, view) {
       if (showBal && d.g > 0) s += `<path d="${rounded(cx - wide / 2, Y(d.g), wide, base)}" fill="${COL.E}" fill-opacity=".2" stroke="${COL.E}" stroke-opacity=".55" opacity="${op}"/>`;
       if (showBal && d.g < 0) s += `<rect x="${cx - wide / 2}" y="${base}" width="${wide}" height="${Y(d.g) - base}" rx="3" fill="${COL.S}" fill-opacity=".2" stroke="${COL.S}" stroke-opacity=".55" opacity="${op}"/>`;
       if (d.x > 0) s += `<path d="${rounded(cx - thin / 2, Y(d.x), thin, base, 3)}" fill="${COL.X}" opacity="${op}"/>`;
+      const slit = (v, w) => { if (Math.abs(v) > FAR) { const y = Y(v) + (v > 0 ? 14 : -14); s += `<path d="M${cx - w / 2 - 3},${y + 4} L${cx + w / 2 + 3},${y - 4}" style="stroke:var(--bg)" stroke-width="4"/>`; } };
+      slit(d.x || 0, thin); if (showBal) slit(d.g || 0, wide);
       if (i % every) return;
       const t = (y, txt, st, w = 700) => { s += `<text x="${cx}" y="${y}" text-anchor="middle" font-size="11" font-weight="${w}" style="fill:${st}">${txt}</text>`; };
       t(bot + 18, d.lab, d.cur ? '#FF5917' : 'var(--muted)', d.cur ? 700 : 500);
-      t(bot + 37, d.x === null ? '-' : pct(d.x), 'var(--text)');
-      if (showBal) t(bot + 55, d.g === null ? '-' : pct(d.g), d.g < 0 ? COL.S : COL.E);
+      t(bot + 37, d.x === null ? '-' : short(d.x), 'var(--text)');
+      if (showBal) t(bot + 55, d.g === null ? '-' : short(d.g), d.g < 0 ? COL.S : COL.E);
       if (showVar && d.step) t(yVar, d.step.t, d.step.c);
     });
     if (showVar) s += `<text x="${padL - 6}" y="${yVar}" text-anchor="end" font-size="11" font-weight="500" style="fill:var(--muted)">var.</text>`;
@@ -364,9 +372,10 @@ function startOverview(D, tagPage, view) {
     // each type sits on the ones before it, so the last line is the custo de vida (of the types shown)
     const val = (o, k) => stack.includes(k) ? stack.slice(0, stack.indexOf(k) + 1).reduce((z, q) => z + own(o, q), 0) : own(o, k);
     const box = $('c3'), svg = box.querySelector('svg.chart'), W = Math.max(280, box.clientWidth - 24);
-    const padL = 44, padR = 12, n = cm.length, padT = n > 1 ? 14 : 24, ih = 220, bot = padT + ih, H = bot + (showBal ? 48 : 30), step = (W - padL - padR) / n;
-    const max0 = Math.max(1, ...f.flatMap(o => show.map(k => val(o, k))));
+    const top0 = Math.max(0, ...f.flatMap(o => show.map(k => val(o, k)))), max0 = Math.max(4, top0); // 4: whole numbers on the axis, never "0 0 1 1 1"
+    if (top0 < .005) { svg.setAttribute('viewBox', `0 0 ${W} 90`); svg.setAttribute('height', 90); svg.innerHTML = `<text x="${W / 2}" y="50" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--muted)">sem movimentações neste período</text>`; return; }
     const raw = max0 / 4, p10 = 10 ** Math.floor(Math.log10(raw)), tk = [1, 2, 2.5, 5, 10].map(x => x * p10).find(x => x >= raw), max = Math.ceil(max0 / tk) * tk;
+    const padL = Math.max(44, nf0.format(max).length * 6.4 + 12), padR = 12, n = cm.length, padT = n > 1 ? 14 : 24, ih = 220, bot = padT + ih, H = bot + (showBal ? 48 : 30), step = (W - padL - padR) / n;
     const X0 = i => padL + step * (i + .5), Y = v => bot - v / max * ih;
     let s = '';
     for (let v = 0; v <= max * 1.001; v += tk) s += `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--${v ? 'line2' : 'line'})"/><text x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" font-weight="500" style="fill:var(--muted)">${nf0.format(v)}</text>`;
@@ -386,7 +395,7 @@ function startOverview(D, tagPage, view) {
       s += `<path d="${vs.map((v, i) => (i ? 'L' : 'M') + X0(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" style="stroke:${COL[k]}" stroke-width="2" stroke-linejoin="round"/>`;
       vs.forEach((v, i) => { const d = base(cm[i]); s += `<circle cx="${X0(i)}" cy="${Y(v)}" r="4" style="fill:${d.fut ? 'var(--bg)' : COL[k]};stroke:${d.fut ? COL[k] : 'var(--bg)'}" stroke-width="2"/>`; });
     });
-    const every = Math.ceil(46 / step);
+    const every = Math.ceil(Math.max(46, showBal ? Math.max(...f.map(o => nf0.format(Math.abs(o.E - o.V)).length)) * 6.6 + 14 : 0) / step);
     cm.forEach((a, i) => { const d = base(a), g = f[i].E - f[i].V;
       if (i % every) return;
       s += `<text x="${X0(i)}" y="${bot + 20}" text-anchor="middle" font-size="11" font-weight="${d.cur ? 700 : 500}" style="fill:${d.cur ? '#FF5917' : 'var(--muted)'}">${d.lab}</text>`;
@@ -423,7 +432,7 @@ function startOverview(D, tagPage, view) {
     const no = pack(items.filter(m => !m.tags.length));
     $('oTags').innerHTML = `<div class="subsec grouphead"><span>grupos</span>${tagSort.html()}<button class="editgroups" id="oGroups" aria-label="gerir grupos" title="gerir grupos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>`
       + secs.map(x => `<div class="subsec"><span>${esc(x.t)}</span><span class="gsum">${money(x.v)}</span></div>${x.rows.map(row).join('')}`).join('')
-      + (no.n ? `<div class="row">${body(no, 'sem tag', NOTAGICO)}<span style="width:16px"></span></div>` : '')
+      + (no.n ? `<div class="row">${body(no, 'sem tag', NOTAGICO)}<span class="nochevr"></span></div>` : '')
       + (!items.length ? '<div class="empty">sem movimentações neste período</div>' : '');
     $('oTagsAside').textContent = items.length ? `${items.length} movimentações` : '';
     $('oHint').textContent = items.some(m => m.tags.length > 1) ? 'o total de cada tag soma os tipos escolhidos, como na tela de tags do app. uma movimentação com mais de uma tag aparece em cada uma delas.' : '';
@@ -475,7 +484,7 @@ function startOverview(D, tagPage, view) {
   $('oMenu').onclick = e => { const g = e.target.closest('[data-g]'); if (g) { gran = g.dataset.g; off = 0; store.set('ogran', gran); render(); } };
   customPeriod.bind($('oMenu'), () => { gran = 'c'; off = 0; store.set('ogran', gran); render(); });
   $('oBack').onclick = () => { [gran, off] = tagPage.period(); store.set('ogran', gran); go('geral'); render(); scrollTo(0, keepY); };
-  $('oStamp').textContent = 'atualizado às ' + D.pulledAt;
+  $('oStamp').textContent = stampText(D);
   new MutationObserver(() => { if (root.dataset.view === 'geral') render(); }).observe($('gov'), { attributes: true, attributeFilter: ['class'] });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (root.dataset.view === 'geral') render(); }, 120); });
   $('oRefresh').onclick = refresh;

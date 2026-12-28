@@ -115,7 +115,7 @@ header.top h1, .crumb .up, .crumb .picker-btn { font-size: 20px; line-height: 28
   .grouphead.stuck::before { border-radius: 0; }
 }
 /* PDF: no controls, tighter cards */
-.printpage .sortwrap, .printpage .arrtip, .printpage .chevr, .printpage .tip, .printpage .tpill2 > svg { display: none !important; }
+.printpage .sortwrap, .printpage .arrtip, .printpage :is(.chevr, .nochevr), .printpage .tip, .printpage .tpill2 > svg { display: none !important; }
 .printpage .tpill2 { border: 0; padding: 0; height: auto; color: var(--muted); max-width: none; }
 .printpage .ocard { padding: 14px 16px; } .printpage .ocard h3 { min-height: 0; } .printpage .ocard .big { font-size: 24px; } .printpage .ocard, .printpage .subsec { break-inside: avoid; } .printpage .subsec { break-after: avoid; }
 /* calendar of the date fields */

@@ -10,9 +10,13 @@
 - Funciona com mais de uma conta no mesmo navegador: ao trocar de conta, a análise lê os dados de novo e usa os grupos e as escolhas daquela conta.
 - Em um período que ainda não começou, o cartão do diário médio mostra o diário previsto e avisa que o cálculo não está completo.
 - Quem tem tags em "ignorar" vê no "i" de cada cálculo o que fica fora. A performance segue a configuração própria dela em cada tag.
-- Explicações no "i" dos cálculos e gráficos, com os ícones do app, e nova tela de carregamento, com "tentar de novo" quando o app não responde.
+- Explicações no "i" dos cálculos e gráficos, com os ícones do app, e nova tela de carregamento.
+- Leitura que aguenta contas grandes e rede ruim: se o app falha, demora ou pede uma pausa, a análise espera e tenta de novo sozinha. Se ainda assim parar, "tentar de novo" continua de onde estava. Lê até a última movimentação, sem limite de quantidade.
+- Ao reabrir, a análise mostra na hora o que já tinha lido e confere por trás se há novidades. Se houver, a tela se atualiza; se você já estiver mexendo nela, um aviso deixa você escolher quando.
+- Se "atualizar" falhar, os dados que já estavam na tela continuam nela, com a hora da leitura.
+- No gráfico do economizado, um mês quase sem entradas (R$ 0,01 de rendimento, por exemplo) não achata os outros: a barra aparece com um corte e o valor fica no tooltip.
 - **análise de tag**: veja o custo dela (saídas + diários + gastos com cartão), o que já foi pago e o que ainda vem, mês a mês, e as outras tags das mesmas movimentações.
-- Filtro de período no topo (mês, trimestre, semestre, ano, todo o período ou personalizado) com setas para o período anterior e o seguinte. Vai até o fim do ano que vem, o último dia que a análise lê.
+- Filtro de período no topo (mês, trimestre, semestre, ano, todo o período ou personalizado) com setas para o período anterior e o seguinte. Vai até o fim do ano que vem, o último dia que a análise lê. "todo o período" inclui o que já está lançado para o futuro, nas duas páginas.
 - Gráfico mês a mês com a média do período e a variação de um mês para o outro (aumento em vermelho, redução em verde), cada um ligado ou desligado por checkbox; valores na vertical quando o gráfico está cheio.
 - Usa a moeda escolhida nas configurações da extensão e mostra um carregamento no tema do app.
 - **destacar período**, recolhível: datas digitadas em dd/mm/aaaa (ou pelo calendário), salvas por tag neste navegador até clicar em limpar; mostra o custo durante o período, por dia, e o que veio depois.
@@ -20,7 +24,7 @@
 - **exportar**, em um menu com três formatos, nas duas páginas e no período escolhido:
   - **PDF**: abre a impressão do navegador com o que está visível na análise, em tema claro, com cabeçalho (período, data e, na análise de tag, a tag) e sem os controles.
   - **Excel**: abas leia-me, resumo, por mês, tags e movimentações, com fórmulas nos totais e a explicação de cada conta, para uma pessoa ou uma IA entender sem conhecer o app.
-  - **CSV**: só as movimentações, para importar em outra ferramenta.
+  - **CSV**: só as movimentações, para importar em outra ferramenta. Abre em colunas no Excel e no Google Planilhas em português (ponto e vírgula entre colunas, vírgula decimal), e uma descrição que começa com "=", "+", "-" ou "@" não vira fórmula.
   - Excel e CSV mostram, em cada movimentação, se ela está em "calcular" ou "ignorar" em saldos, performance, economizado, custo de vida e diário médio, com os nomes do app. As tags vêm separadas por ponto e vírgula, e o Excel usa as cores do app nos tipos e nas tags.
 - Média e variação ficam no menu **opções** do gráfico; o valor da média aparece ao lado do título e no tooltip.
 - **Lê dados do app:** chama a API do próprio app com a sessão aberta no navegador para buscar tags, movimentações e a previsão de diário. Não grava nada no app e não envia nada para fora.

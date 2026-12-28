@@ -32,12 +32,12 @@ Na primeira instalação não há nenhuma combinação: você monta as suas com 
 Um item **análise** no menu lateral, abaixo de "tags". Abre na análise geral; um clique em uma tag abre a análise dela, no mesmo período.
 
 Nas duas páginas:
-- **Período:** mês, trimestre, semestre, ano, todo o período ou datas à sua escolha, com setas para andar entre os períodos fixos. Vai até o fim do ano que vem.
+- **Período:** mês, trimestre, semestre, ano, todo o período ou datas à sua escolha, com setas para andar entre os períodos fixos. Vai até o fim do ano que vem. "todo o período" vai da primeira à última movimentação, com as que já estão lançadas para o futuro.
 - **Grupos:** o lápis abre "gerir grupos", onde você cria grupos (por exemplo "contas e cartões") e escolhe o grupo de cada tag. "ordenar" muda a ordem dos grupos e das tags.
 - **Exportar**, sempre com o período escolhido:
   - **PDF:** o que está visível, em tema claro e A4.
   - **Excel:** para mexer nos números ou enviar a uma IA. Traz as abas leia-me (o que é cada aba, conta e coluna), resumo, por mês, tags e movimentações. Os totais são fórmulas: mude uma movimentação e eles acompanham.
-  - **CSV:** só as movimentações, uma por linha, em formato universal (vírgula entre colunas, ponto decimal, data aaaa-mm-dd, UTF-8). Para abrir no Excel em português, prefira o arquivo Excel.
+  - **CSV:** só as movimentações, uma por linha, no formato que o Excel e o Google Planilhas em português abrem direto (ponto e vírgula entre colunas, vírgula decimal, data aaaa-mm-dd, UTF-8). Um texto que começa com "=", "+", "-" ou "@" ganha um apóstrofo na frente, para não virar fórmula.
 - Usa a moeda escolhida nas configurações da extensão e o tema (claro ou escuro) do app.
 
 Análise geral:
@@ -70,7 +70,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 
 ## Seus dados
 
-- A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da página enquanto ela está aberta. Nada é gravado no app.
+- A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da página enquanto ela está aberta. Ao reabrir a análise, ela lê tudo de novo por trás para conferir se há novidades. Nada é gravado no app.
 - Grupos, datas destacadas e preferências da análise ficam no armazenamento local da extensão, neste navegador. Não sincronizam entre dispositivos. Grupos, datas destacadas, tag escolhida e tags fora do diário médio são separados por conta do app: duas pessoas no mesmo navegador não veem as escolhas uma da outra.
 - As combinações ficam no armazenamento do Chrome (`chrome.storage.sync`, chave `adbBundles`), com o nome e o identificador de cada tag. Acompanham o seu perfil do Chrome, não a sua conta no app.
 - Seus dados não são enviados para lugar nenhum além do próprio app. Detalhes em [PRIVACY.md](PRIVACY.md).
@@ -80,7 +80,8 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 
 - **Uma tag criada durante um lançamento não entra na lista daquele lançamento.** O app carrega a lista de tags uma vez, quando o formulário abre. A tag nova aparece, e passa a valer nas combinações, a partir do próximo lançamento.
 - **O app marca sozinho a tag criada dentro de um lançamento.** É o comportamento do próprio app.
-- **A análise depende da API do app.** Se o app mudar o formato das respostas, a análise mostra um erro até o código ser atualizado. Se a sessão expirar, recarregue o app.
+- **A análise depende da API do app.** Se o app mudar o formato das respostas, a análise mostra um erro até o código ser atualizado. Falhas passageiras (rede, servidor, pedidos demais) ela resolve sozinha, tentando de novo. Se a sessão expirar, recarregue o app.
+- **Contas muito grandes demoram.** O app entrega 100 movimentações por vez: 10 mil levam alguns segundos, 50 mil podem passar de meio minuto.
 - **Depende das telas do app.** A extensão encontra botões e campos pelo texto e pelos rótulos de acessibilidade (por exemplo "Selecionar tag", "Nova tag", "salvar"). Se o app mudar esses textos, partes da extensão param de funcionar até o código ser atualizado.
 
 ## Desenvolvimento
