@@ -3,6 +3,9 @@
 ## 1.16.0, em teste local, não publicada
 
 - **Parcelas digitáveis:** em "parcelado", o número de parcelas agora é um campo. Digite de 2 a 99 (os limites do app) ou continue usando o - e o +. Vale também para uma repetição com "número de repetições". Novo `installments.js`.
+- Esc na análise não volta mais para a página anterior: fecha só o que estiver aberto dentro dela.
+- O gráfico "entradas e custo de vida" mostra o símbolo do balanço ao lado dos valores, como em "economizado e balanço por mês".
+- Novas imagens da Chrome Web Store, com a análise e uma conta fictícia em R$ (`store-assets/demo.html`).
 - Novo item **análise** no menu lateral, abaixo de "tags". Abre em uma **análise geral** do período: balanço, economizado, custo de vida e diário médio, com os gráficos mês a mês e as movimentações por tag. Um clique em uma tag abre a análise dela, no mesmo período.
 - Custo de vida e balanço contam a previsão de diário dos dias que faltam, lida do app. Os cálculos seguem as configurações avançadas de cada tag no app ("calcular" ou "ignorar"). No filtro do diário médio, basta uma tag desmarcada para a movimentação sair, e a janela destaca essa regra.
 - **diário médio** com as tags que você quiser: desmarque as que não fazem parte do seu dia a dia, em cartão e gráfico. A escolha fica salva. O gráfico compara cada mês com a média do período e com o diário previsto (a sua previsão de diário no app), que também fica sempre visível no cartão.

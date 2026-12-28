@@ -314,6 +314,8 @@ function startOverview(D, tagPage, view) {
   }
   // one bar per month: the pale one is the balanço, the green one inside it is what was saved.
   // the two rows under the months give the exact numbers, so nothing is written over the bars
+  // the balanço's mark, half green, half red, at the start of its line of numbers under a chart
+  const balMark = (x, y) => `<path class="balmark" d="M${x},${y + 11} V${y + 3} Q${x},${y} ${x + 3},${y} H${x + 11} Z" fill="${COL.E}" opacity=".55"/><path d="M${x + 11},${y} V${y + 8} Q${x + 11},${y + 11} ${x + 8},${y + 11} H${x} Z" fill="${COL.S}" opacity=".55"/>`;
   function ecoChart(data, showBal, tot, showVar) {
     const box = $('c2'), svg = box.querySelector('svg.chart'), W = Math.max(280, box.clientWidth - 24), padL = 60, padT = 12, ih = 180, bw = (W - padL - 8) / data.length;
     if (!data.some(d => d.x || d.g)) { svg.setAttribute('viewBox', `0 0 ${W} 90`); svg.setAttribute('height', 90); svg.innerHTML = `<text x="${W / 2}" y="50" text-anchor="middle" font-size="14" font-weight="500" style="fill:var(--muted)">sem entradas neste período</text>`; return; }
@@ -344,7 +346,7 @@ function startOverview(D, tagPage, view) {
     });
     if (showVar) s += `<text x="${padL - 6}" y="${yVar}" text-anchor="end" font-size="11" font-weight="500" style="fill:var(--muted)">var.</text>`;
     s += icon('X', '').replace('<svg', `<svg x="${padL - 22}" y="${bot + 27}" width="13" height="13"`);
-    if (showBal) { const x = padL - 21, y = bot + 46; s += `<path d="M${x},${y + 11} V${y + 3} Q${x},${y} ${x + 3},${y} H${x + 11} Z" fill="${COL.E}" opacity=".55"/><path d="M${x + 11},${y} V${y + 8} Q${x + 11},${y + 11} ${x + 8},${y + 11} H${x} Z" fill="${COL.S}" opacity=".55"/>`; }
+    if (showBal) s += balMark(padL - 21, bot + 46);
     if (tot !== null) s += `<line x1="${padL}" x2="${W - 8}" y1="${Y(tot)}" y2="${Y(tot)}" stroke="#FF5917" stroke-width="1.5" stroke-dasharray="6 5"/>`;
     data.forEach((d, i) => { s += `<rect class="hit" data-i="${i}" x="${padL + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>`; });
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.innerHTML = s;
@@ -400,6 +402,8 @@ function startOverview(D, tagPage, view) {
       if (i % every) return;
       s += `<text x="${X0(i)}" y="${bot + 20}" text-anchor="middle" font-size="11" font-weight="${d.cur ? 700 : 500}" style="fill:${d.cur ? '#FF5917' : 'var(--muted)'}">${d.lab}</text>`;
       if (showBal) s += `<text x="${X0(i)}" y="${bot + 38}" text-anchor="middle" font-size="11" font-weight="700" style="fill:${g < 0 ? COL.S : COL.E}">${g < 0 ? '−' : '+'}${nf0.format(Math.abs(g))}</text>`; });
+    // beside the first number, wherever it starts
+    if (showBal) s += balMark(Math.max(0, Math.min(padL - 21, X0(0) - (nf0.format(Math.abs(f[0].E - f[0].V)).length + 1) * 3.4 - 16)), bot + 29);
     s += `<line class="cross" y1="${padT}" y2="${bot}" style="stroke:var(--muted)" stroke-width="1" opacity="0"/>`;
     cm.forEach((a, i) => { s += `<rect class="hit" data-i="${i}" x="${padL + i * step}" y="0" width="${step}" height="${H}" fill="transparent"/>`; });
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.innerHTML = s;

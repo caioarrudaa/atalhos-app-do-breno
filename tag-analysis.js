@@ -317,8 +317,10 @@
     const b = e.target.closest(SIDEBAR + ' button');
     if (b && b.id !== NAV_ID && !/menu lateral/.test(b.getAttribute('aria-label') || '')) closePage();
   }, true);
+  // Esc never leaves our page, which is a page like the app's own. With the focus still on the side menu,
+  // it only closes a window open in our page, as it does with the focus inside
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.getElementById(OV_ID) && !document.querySelector('[role="dialog"]')) closePage();
+    if (e.key === 'Escape' && document.getElementById(SHADE_ID) && !document.querySelector('[role="dialog"]')) send({ type: 'adb-ta-close-window' });
   });
 
   new MutationObserver(() => { addNav(); watchNav(); place(); }).observe(document.documentElement, { childList: true, subtree: true });
