@@ -1,6 +1,8 @@
 # Política de privacidade
 
-**Atalhos para o app do breno** não coleta, não vende e não envia seus dados para nenhum servidor próprio ou de terceiros.
+**Atalhos para o app do breno** não vende seus dados e não os envia para nenhum servidor próprio ou de terceiros. O que ela lê é usado só no seu navegador, para as funções da extensão.
+
+Na Chrome Web Store, isso é declarado como informações financeiras (suas movimentações, na análise), informações de autenticação (a sessão que o app já guarda no seu navegador, usada só para consultar o próprio app e nunca guardada pela extensão) e conteúdo do site (os textos das telas do app). A loja pede essa declaração mesmo quando os dados não saem do seu computador.
 
 - **O que lê:**
   - os textos e rótulos das telas do app do breno, e o identificador interno de cada tag na lista de tags, apenas para posicionar botões e marcar tags;
@@ -10,7 +12,7 @@
   - no armazenamento local do site: a largura do painel de movimentações;
   - no armazenamento local da extensão, só neste navegador: os grupos de "por tags", as datas destacadas por tag e as preferências da análise (tag escolhida, período e datas personalizadas, ordem das listas, tags fora do diário médio, opções dos gráficos). O que depende das suas tags é guardado com o identificador interno da sua conta no app, para não misturar duas contas no mesmo navegador. Ao exportar PDF, a análise visível passa direto para a aba de impressão, na memória do navegador, sem ser gravada.
   - Ao exportar Excel ou CSV, o arquivo é montado no seu navegador e salvo nos seus downloads, com as movimentações do período. Ele é seu: a extensão não guarda cópia nem o envia. Se você o enviar a outra pessoa ou a uma IA, vale a política de quem recebe.
-  - As movimentações em si não são guardadas: ficam só na memória da página da análise enquanto ela está aberta.
+  - As movimentações em si não são guardadas: ficam só na memória da aba do app, para a análise reabrir na hora, até você recarregar ou fechar a aba.
 - **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima.
 - **Terceiros:** nenhum. A fonte da análise (DM Sans) vem dentro da extensão, e a extensão não usa analytics nem anúncios. O PDF exportado traz um link para a página da extensão na Chrome Web Store, que só abre se você clicar.
 - **Onde roda:** apenas em `https://web.appdobreno.com.br/*`.
@@ -18,4 +20,4 @@
 
 Para apagar tudo, remova a extensão em `chrome://extensions`.
 
-Última atualização: 2026-12-25.
+Última atualização: 2026-12-28.

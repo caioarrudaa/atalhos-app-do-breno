@@ -74,7 +74,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 
 ## Seus dados
 
-- A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da página enquanto ela está aberta. Ao reabrir a análise, ela lê tudo de novo por trás para conferir se há novidades. Nada é gravado no app.
+- A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da aba do app, até você recarregá-la ou fechá-la. Ao reabrir a análise, ela lê tudo de novo por trás para conferir se há novidades. Nada é gravado no app.
 - Grupos, datas destacadas e preferências da análise ficam no armazenamento local da extensão, neste navegador. Não sincronizam entre dispositivos. Grupos, datas destacadas, tag escolhida e tags fora do diário médio são separados por conta do app: duas pessoas no mesmo navegador não veem as escolhas uma da outra.
 - As combinações ficam no armazenamento do Chrome (`chrome.storage.sync`, chave `adbBundles`), com o nome e o identificador de cada tag. Acompanham o seu perfil do Chrome, não a sua conta no app.
 - Seus dados não são enviados para lugar nenhum além do próprio app. Detalhes em [PRIVACY.md](PRIVACY.md).

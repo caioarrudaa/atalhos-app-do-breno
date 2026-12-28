@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.16.0, em teste local, não publicada
+## 1.16.0, 2026-12-28
 
 - **Parcelas digitáveis:** em "parcelado", o número de parcelas agora é um campo. Digite de 2 a 99 (os limites do app) ou continue usando o - e o +. Vale também para uma repetição com "número de repetições". Novo `installments.js`.
 - Esc na análise não volta mais para a página anterior: fecha só o que estiver aberto dentro dela.
@@ -36,7 +36,7 @@
 - Um aviso mostra o item "análise" no menu e explica que a página vem da extensão, não do app do breno. "agora não" adia para outro dia, até 3 vezes. Quem abre a análise não vê mais o aviso.
 - Novos `tag-analysis.js`, `whats-new.js` e `tag-analysis/` (página carregada num iframe da extensão).
 
-## 1.15.1, não publicada
+## 1.15.1, 2026-12-22
 
 - Abaixo de "salvar e adicionar outro", a opção "manter descrição e tags ao salvar e adicionar outro". Marcada, o formulário seguinte já abre com a descrição e as tags da movimentação que acabou de ser salva e o cursor no valor. Continua assim até você desmarcar ou fechar o formulário. Marcar não muda nada no formulário aberto: vale a partir do próximo. Acompanha a cor do tipo.
 - Menos espaço entre as tags e o botão "adicionar …".

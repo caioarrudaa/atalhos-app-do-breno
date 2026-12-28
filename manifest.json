@@ -3,7 +3,7 @@
   "name": "Atalhos para o app do breno",
   "short_name": "Atalhos",
   "version": "1.16.0",
-  "description": "Extensão não oficial: salvar e adicionar outro lançamento, e combinações de tags em um clique, no app do breno.",
+  "description": "Extensão não oficial para o app do breno: análise com gráficos, busca, lançamentos em sequência e combinações de tags.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
