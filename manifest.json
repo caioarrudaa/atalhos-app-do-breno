@@ -30,7 +30,8 @@
         "bundles.js",
         "side-panel.js",
         "currency.js",
-        "tag-analysis.js"
+        "tag-analysis.js",
+        "whats-new.js"
       ],
       "run_at": "document_idle"
     }
@@ -41,7 +42,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "tag-analysis/*"
+        "tag-analysis/*",
+        "icons/icon48.png"
       ],
       "matches": [
         "https://web.appdobreno.com.br/*"

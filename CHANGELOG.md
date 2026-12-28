@@ -29,7 +29,8 @@
 - Média e variação ficam no menu **opções** do gráfico; o valor da média aparece ao lado do título e no tooltip.
 - **Lê dados do app:** chama a API do próprio app com a sessão aberta no navegador para buscar tags, movimentações e a previsão de diário. Não grava nada no app e não envia nada para fora.
 - Com a análise aberta, o menu lateral do app expande e recolhe normalmente, só "análise" fica em destaque, e as janelas da análise escurecem a tela inteira.
-- Novos `tag-analysis.js` e `tag-analysis/` (página carregada num iframe da extensão).
+- Um aviso mostra o item "análise" no menu e explica que a página vem da extensão, não do app do breno. "agora não" adia para outro dia, até 3 vezes. Quem abre a análise não vê mais o aviso.
+- Novos `tag-analysis.js`, `whats-new.js` e `tag-analysis/` (página carregada num iframe da extensão).
 
 ## 1.15.1, não publicada
 

@@ -6,7 +6,7 @@
   - os textos e rótulos das telas do app do breno, e o identificador interno de cada tag na lista de tags, apenas para posicionar botões e marcar tags;
   - na **análise**, suas tags, suas movimentações (data, tipo, descrição, valor e tags) e os dados da sua conta no app, de onde a extensão usa só a previsão de diário por dia e o identificador interno da conta. São buscados na API do próprio app (`api.appdobreno.com.br`) com a sessão que o app já guarda no seu navegador. São só leituras: a extensão nunca cria, altera ou apaga nada no app por esse caminho.
 - **O que guarda:**
-  - em `chrome.storage.sync`: as combinações de tags (nome e identificador interno de cada tag) e a moeda escolhida. O Chrome pode sincronizar esse armazenamento entre os seus dispositivos se a sincronização estiver ativa no seu perfil;
+  - em `chrome.storage.sync`: as combinações de tags (nome e identificador interno de cada tag), a moeda escolhida e a sua resposta ao aviso da página nova (se já abriu a página, quantas vezes adiou e o dia da última). O Chrome pode sincronizar esse armazenamento entre os seus dispositivos se a sincronização estiver ativa no seu perfil;
   - no armazenamento local do site: a largura do painel de movimentações;
   - no armazenamento local da extensão, só neste navegador: os grupos de "por tags", as datas destacadas por tag e as preferências da análise (tag escolhida, período e datas personalizadas, ordem das listas, tags fora do diário médio, opções dos gráficos). O que depende das suas tags é guardado com o identificador interno da sua conta no app, para não misturar duas contas no mesmo navegador. Ao exportar PDF, a análise visível passa direto para a aba de impressão, na memória do navegador, sem ser gravada.
   - Ao exportar Excel ou CSV, o arquivo é montado no seu navegador e salvo nos seus downloads, com as movimentações do período. Ele é seu: a extensão não guarda cópia nem o envia. Se você o enviar a outra pessoa ou a uma IA, vale a política de quem recebe.
@@ -14,7 +14,7 @@
 - **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima.
 - **Terceiros:** nenhum. A fonte da análise (DM Sans) vem dentro da extensão, e a extensão não usa analytics nem anúncios. O PDF exportado traz um link para a página da extensão na Chrome Web Store, que só abre se você clicar.
 - **Onde roda:** apenas em `https://web.appdobreno.com.br/*`.
-- **Permissão pedida:** `storage`, para guardar as combinações e a moeda.
+- **Permissão pedida:** `storage`, para guardar as combinações, a moeda e a resposta ao aviso da página nova.
 
 Para apagar tudo, remova a extensão em `chrome://extensions`.
 
