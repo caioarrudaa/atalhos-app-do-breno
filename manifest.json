@@ -27,6 +27,7 @@
       ],
       "js": [
         "save-and-add.js",
+        "installments.js",
         "bundles.js",
         "side-panel.js",
         "currency.js",

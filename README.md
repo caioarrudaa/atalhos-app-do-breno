@@ -27,7 +27,11 @@ Extensão para Chrome que acelera o lançamento de movimentações no [app do br
 
 Na primeira instalação não há nenhuma combinação: você monta as suas com as suas tags.
 
-**4. análise** (`tag-analysis.js` e `tag-analysis/`)
+**4. parcelas digitáveis** (`installments.js`)
+- Em "parcelado", digite o número de parcelas, de 2 a 99, ou use o - e o + do app. O valor de cada parcela se atualiza enquanto você digita.
+- Vale também para uma repetição com "número de repetições".
+
+**5. análise** (`tag-analysis.js` e `tag-analysis/`)
 
 Um item **análise** no menu lateral, abaixo de "tags". Abre na análise geral; um clique em uma tag abre a análise dela, no mesmo período.
 
@@ -91,6 +95,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 | `manifest.json` | Nome, versão, permissão (`storage`), o site onde roda e as páginas da análise acessíveis ao app |
 | `tag-ids.js` | Roda no contexto da própria página e copia o identificador de cada tag para a linha, onde o `bundles.js` o lê |
 | `save-and-add.js` | salvar e adicionar outro |
+| `installments.js` | número de parcelas digitável, pelos botões - e + do próprio app |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
 | `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
 | `whats-new.js` | aviso de que o menu tem a página "análise" e de que ela vem da extensão. Aparece até 3 vezes, em dias diferentes, até a pessoa abrir a análise |
