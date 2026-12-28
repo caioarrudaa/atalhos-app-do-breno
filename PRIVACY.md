@@ -1,13 +1,23 @@
 # Política de privacidade
 
-**Atalhos para o app do breno** não coleta, não transmite e não vende nenhum dado.
+**Atalhos para o app do breno** não vende seus dados e não os envia para nenhum servidor próprio ou de terceiros. O que ela lê é usado só no seu navegador, para as funções da extensão.
 
-- **O que guarda:** as combinações de tags que você cria (nome e identificador interno de cada tag) e a moeda escolhida, em `chrome.storage.sync`, e a largura do painel de movimentações, no armazenamento local do site. O Chrome pode sincronizar esse armazenamento entre os seus dispositivos se a sincronização estiver ativa no seu perfil.
-- **O que lê:** os textos e rótulos das telas do app do breno, e o identificador interno de cada tag na lista de tags, no seu navegador, apenas para posicionar botões e marcar tags. Além das combinações, da moeda e da largura do painel, nada é gravado, e nada é enviado.
-- **Para onde envia:** para lugar nenhum. A extensão não faz requisições de rede e não usa serviços de terceiros, analytics ou anúncios.
+Na Chrome Web Store, isso é declarado como informações financeiras (suas movimentações, na análise), informações de autenticação (a sessão que o app já guarda no seu navegador, usada só para consultar o próprio app e nunca guardada pela extensão) e conteúdo do site (os textos das telas do app). A loja pede essa declaração mesmo quando os dados não saem do seu computador.
+
+- **O que lê:**
+  - os textos e rótulos das telas do app do breno, e o identificador interno de cada tag na lista de tags, apenas para posicionar botões e marcar tags;
+  - na **análise**, suas tags, suas movimentações (data, tipo, descrição, valor e tags) e os dados da sua conta no app, de onde a extensão usa só a previsão de diário por dia e o identificador interno da conta. São buscados na API do próprio app (`api.appdobreno.com.br`) com a sessão que o app já guarda no seu navegador. São só leituras: a extensão nunca cria, altera ou apaga nada no app por esse caminho.
+- **O que guarda:**
+  - em `chrome.storage.sync`: as combinações de tags (nome e identificador interno de cada tag), a moeda escolhida e a sua resposta ao aviso da página nova (se já abriu a página, quantas vezes adiou e o dia da última). O Chrome pode sincronizar esse armazenamento entre os seus dispositivos se a sincronização estiver ativa no seu perfil;
+  - no armazenamento local do site: a largura do painel de movimentações;
+  - no armazenamento local da extensão, só neste navegador: os grupos de "por tags", as datas destacadas por tag e as preferências da análise (tag escolhida, período e datas personalizadas, ordem das listas, tags fora do diário médio, opções dos gráficos). O que depende das suas tags é guardado com o identificador interno da sua conta no app, para não misturar duas contas no mesmo navegador. Ao exportar PDF, a análise visível passa direto para a aba de impressão, na memória do navegador, sem ser gravada.
+  - Ao exportar Excel ou CSV, o arquivo é montado no seu navegador e salvo nos seus downloads, com as movimentações do período. Ele é seu: a extensão não guarda cópia nem o envia. Se você o enviar a outra pessoa ou a uma IA, vale a política de quem recebe.
+  - As movimentações em si não são guardadas: ficam só na memória da aba do app, para a análise reabrir na hora, até você recarregar ou fechar a aba.
+- **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima.
+- **Terceiros:** nenhum. A fonte da análise (DM Sans) vem dentro da extensão, e a extensão não usa analytics nem anúncios. O PDF exportado traz um link para a página da extensão na Chrome Web Store, que só abre se você clicar.
 - **Onde roda:** apenas em `https://web.appdobreno.com.br/*`.
-- **Permissão pedida:** `storage`, para guardar as combinações e a moeda.
+- **Permissão pedida:** `storage`, para guardar as combinações, a moeda e a resposta ao aviso da página nova.
 
 Para apagar tudo, remova a extensão em `chrome://extensions`.
 
-Última atualização: 2026-12-20.
+Última atualização: 2026-12-28.

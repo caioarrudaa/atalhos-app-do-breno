@@ -1,6 +1,42 @@
 # Changelog
 
-## 1.15.1, não publicada
+## 1.16.0, 2026-12-28
+
+- **Parcelas digitáveis:** em "parcelado", o número de parcelas agora é um campo. Digite de 2 a 99 (os limites do app) ou continue usando o - e o +. Vale também para uma repetição com "número de repetições". Novo `installments.js`.
+- Esc na análise não volta mais para a página anterior: fecha só o que estiver aberto dentro dela.
+- O gráfico "entradas e custo de vida" mostra o símbolo do balanço ao lado dos valores, como em "economizado e balanço por mês".
+- Novas imagens da Chrome Web Store, com a análise e uma conta fictícia em R$ (`store-assets/demo.html`).
+- Novo item **análise** no menu lateral, abaixo de "tags". Abre em uma **análise geral** do período: balanço, economizado, custo de vida e diário médio, com os gráficos mês a mês e as movimentações por tag. Um clique em uma tag abre a análise dela, no mesmo período.
+- Custo de vida e balanço contam a previsão de diário dos dias que faltam, lida do app. Os cálculos seguem as configurações avançadas de cada tag no app ("calcular" ou "ignorar"). No filtro do diário médio, basta uma tag desmarcada para a movimentação sair, e a janela destaca essa regra.
+- **diário médio** com as tags que você quiser: desmarque as que não fazem parte do seu dia a dia, em cartão e gráfico. A escolha fica salva. O gráfico compara cada mês com a média do período e com o diário previsto (a sua previsão de diário no app), que também fica sempre visível no cartão.
+- **período personalizado**, com data de início e de fim, nas duas páginas. As datas são digitadas ou escolhidas em um calendário próprio, em português e no tema do app, com dois meses lado a lado.
+- **ordenar** grupos e tags por maior valor ou ordem alfabética. A barra "grupos" e o título do grupo ficam fixos ao rolar a lista.
+- Funciona com mais de uma conta no mesmo navegador: ao trocar de conta, a análise lê os dados de novo e usa os grupos e as escolhas daquela conta.
+- Em um período que ainda não começou, o cartão do diário médio mostra o diário previsto e avisa que o cálculo não está completo.
+- Quem tem tags em "ignorar" vê no "i" de cada cálculo o que fica fora. A performance segue a configuração própria dela em cada tag.
+- Explicações no "i" dos cálculos e gráficos, com os ícones do app, e nova tela de carregamento.
+- Leitura que aguenta contas grandes e rede ruim: se o app falha, demora ou pede uma pausa, a análise espera e tenta de novo sozinha. Se ainda assim parar, "tentar de novo" continua de onde estava. Lê até a última movimentação, sem limite de quantidade.
+- Ao reabrir, a análise mostra na hora o que já tinha lido e confere por trás se há novidades. Se houver, a tela se atualiza; se você já estiver mexendo nela, um aviso deixa você escolher quando.
+- Se "atualizar" falhar, os dados que já estavam na tela continuam nela, com a hora da leitura.
+- No gráfico do economizado, um mês quase sem entradas (R$ 0,01 de rendimento, por exemplo) não achata os outros: a barra aparece com um corte e o valor fica no tooltip.
+- **análise de tag**: veja o custo dela (saídas + diários + gastos com cartão), o que já foi pago e o que ainda vem, mês a mês, e as outras tags das mesmas movimentações.
+- Filtro de período no topo (mês, trimestre, semestre, ano, todo o período ou personalizado) com setas para o período anterior e o seguinte. Vai até o fim do ano que vem, o último dia que a análise lê. "todo o período" inclui o que já está lançado para o futuro, nas duas páginas.
+- Gráfico mês a mês com a média do período e a variação de um mês para o outro (aumento em vermelho, redução em verde), cada um ligado ou desligado por checkbox; valores na vertical quando o gráfico está cheio.
+- Usa a moeda escolhida nas configurações da extensão e mostra um carregamento no tema do app.
+- **destacar período**, recolhível: datas digitadas em dd/mm/aaaa (ou pelo calendário), salvas por tag neste navegador até clicar em limpar; mostra o custo durante o período, por dia, e o que veio depois.
+- **por tags** com grupos próprios: o lápis abre "gerir grupos", onde você cria grupos (como "contas e cartões") e escolhe o grupo de cada tag. Cada grupo vira uma seção; o resto vai para "tags sem grupo". Guardado no navegador, separado por conta do app.
+- **exportar**, em um menu com três formatos, nas duas páginas e no período escolhido:
+  - **PDF**: abre a impressão do navegador com o que está visível na análise, em tema claro, com cabeçalho (período, data e, na análise de tag, a tag) e sem os controles.
+  - **Excel**: abas leia-me, resumo, por mês, tags e movimentações, com fórmulas nos totais e a explicação de cada conta, para uma pessoa ou uma IA entender sem conhecer o app.
+  - **CSV**: só as movimentações, para importar em outra ferramenta. Abre em colunas no Excel e no Google Planilhas em português (ponto e vírgula entre colunas, vírgula decimal), e uma descrição que começa com "=", "+", "-" ou "@" não vira fórmula.
+  - Excel e CSV mostram, em cada movimentação, se ela está em "calcular" ou "ignorar" em saldos, performance, economizado, custo de vida e diário médio, com os nomes do app. As tags vêm separadas por ponto e vírgula, e o Excel usa as cores do app nos tipos e nas tags.
+- Média e variação ficam no menu **opções** do gráfico; o valor da média aparece ao lado do título e no tooltip.
+- **Lê dados do app:** chama a API do próprio app com a sessão aberta no navegador para buscar tags, movimentações e a previsão de diário. Não grava nada no app e não envia nada para fora.
+- Com a análise aberta, o menu lateral do app expande e recolhe normalmente, só "análise" fica em destaque, e as janelas da análise escurecem a tela inteira.
+- Um aviso mostra o item "análise" no menu e explica que a página vem da extensão, não do app do breno. "agora não" adia para outro dia, até 3 vezes. Quem abre a análise não vê mais o aviso.
+- Novos `tag-analysis.js`, `whats-new.js` e `tag-analysis/` (página carregada num iframe da extensão).
+
+## 1.15.1, 2026-12-22
 
 - Abaixo de "salvar e adicionar outro", a opção "manter descrição e tags ao salvar e adicionar outro". Marcada, o formulário seguinte já abre com a descrição e as tags da movimentação que acabou de ser salva e o cursor no valor. Continua assim até você desmarcar ou fechar o formulário. Marcar não muda nada no formulário aberto: vale a partir do próximo. Acompanha a cor do tipo.
 - Menos espaço entre as tags e o botão "adicionar …".

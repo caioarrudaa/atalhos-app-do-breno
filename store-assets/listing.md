@@ -1,25 +1,54 @@
-# Texto da Chrome Web Store, 1.15.1
+# Texto da Chrome Web Store, 1.16.0
 
-## Descrição curta (até 132 caracteres)
+## Descrição curta (até 132 caracteres; vem do `manifest.json`)
 
-Ache, leia e lance seus gastos no app do breno mais rápido. Extensão não oficial.
+Extensão não oficial para o app do breno: análise com gráficos, busca, lançamentos em sequência e combinações de tags.
 
 ## Descrição
 
-Atalhos para o app do breno deixa o seu controle financeiro mais rápido de usar.
+Atalhos para o app do breno mostra para onde vai o seu dinheiro e deixa o app mais rápido de usar.
+
+NOVO: página de análise
+Um item "análise" no menu do app abre o seu período em uma página: balanço, economizado, custo de vida e diário médio, com gráficos mês a mês. Escolha mês, trimestre, semestre, ano ou as datas que quiser.
+
+Quanto custou aquela viagem? Clique em uma tag e veja o total, o que já foi pago, o que ainda vem e em que meses o dinheiro saiu. Marque as datas da viagem e separe o que foi gasto durante e depois.
+
+Leve com você. Exporte a análise em PDF, Excel ou CSV.
 
 Ache qualquer gasto em segundos. A busca no painel de movimentações procura por título, tag ou valor e continua quando você troca de dia ou de mês. Não achou? Um "+" abre o lançamento já com o nome que você digitou.
+
+Lance vários gastos seguidos. "Salvar e adicionar outro" já abre o próximo lançamento e, se você quiser, com a mesma descrição e as mesmas tags, só esperando o valor. As combinações marcam todas as tags com um clique. E o número de parcelas agora pode ser digitado.
 
 Leia tudo sem esforço. Arraste a borda e deixe o painel até duas vezes mais largo, com títulos e tags inteiros.
 
 Use a sua moeda. Mora fora do Brasil? Escolha real (R$), dólar ($), euro (€) ou libra (£). Só o símbolo muda na tela, nenhum valor é convertido.
 
-Lance vários gastos seguidos. "Salvar e adicionar outro" já abre o próximo lançamento e, se você quiser, com a mesma descrição e as mesmas tags, só esperando o valor. As combinações marcam todas as tags com um clique.
+Extensão não oficial, sem relação com o app do breno. A análise lê suas tags e movimentações do próprio app, com a sua sessão, e faz as contas no seu navegador. Nada é enviado para fora.
 
-E várias melhorias de leitura e navegação: tags legíveis no painel e no formulário, Esc fechando uma tela por vez e o botão na cor do tipo de lançamento.
+## O que há de novo na 1.16.0
 
-Extensão não oficial, sem relação com o app do breno. Não coleta dados: tudo fica no seu Chrome.
+Nova página de análise, no menu lateral: balanço, economizado, custo de vida e diário médio, com gráficos mês a mês, a análise de cada tag e exportação em PDF, Excel e CSV. E o número de parcelas agora pode ser digitado.
 
-## O que há de novo na 1.15.1
+## Imagens, na ordem
 
-"Manter descrição e tags ao salvar e adicionar outro": lance vários gastos iguais trocando só o valor. Na 1.15.0: busca no painel de movimentações, painel mais largo, escolha de moeda e várias melhorias de leitura e navegação.
+`out/screenshot-1.png` a `out/screenshot-5.png`, `out/promo-small-440x280.png` (bloco pequeno) e `out/promo-marquee-1400x560.jpg` (banner).
+
+## Aba Privacidade
+
+**Único propósito**
+
+Deixar o app do breno mais rápido de usar e mais fácil de entender: lançar movimentações com menos cliques, encontrar e ler as movimentações com mais facilidade e ver uma análise delas, com totais e gráficos por período e por tag.
+
+**Justificativa de storage**
+
+Guardar, no navegador do usuário, as combinações de tags que ele cria, a moeda escolhida nas configurações e a resposta ao aviso da página nova (se já abriu a análise ou quantas vezes adiou). As movimentações não são guardadas.
+
+**Justificativa de permissão do host**
+
+A extensão só funciona nas telas do app do breno: adiciona botões, opções e o número de parcelas digitável ao formulário de lançamento, combinações à lista de tags, busca e ajuste de largura ao painel de movimentações, a escolha de moeda às configurações e a página "análise" ao menu. O script tag-ids.js roda no contexto da página apenas para ler o identificador de cada tag, para que as combinações sobrevivam a renomeações. A análise lê as tags, as movimentações e a previsão de diário do usuário na API do próprio app (api.appdobreno.com.br), com a sessão já aberta no navegador. São só leituras, e os cálculos são feitos no navegador. A extensão não roda em nenhum outro site e não envia dados a nenhum outro servidor.
+
+**Uso de dados:** marcar informações financeiras e de pagamento, informações de autenticação e conteúdo do site. As três declarações finais continuam marcadas.
+
+## Instruções de teste (até 500 caracteres)
+
+Runs only on web.appdobreno.com.br, a paid personal finance app, so no test account can be provided. Demo video: https://cap.so/s/7hh11sypdxghzm0. New: "análise" in the side menu reads the user's own tags and entries from the app's API (read only, existing session) and draws charts locally; nothing is sent elsewhere. Add form: save and add another, typed installments. Tags: saved combinations. Day panel: search, resize. Settings: currency symbol. See screenshots.
