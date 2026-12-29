@@ -1,6 +1,6 @@
 # Atalhos para o app do breno
 
-Extensão para Chrome que acelera o lançamento de movimentações no [app do breno](https://web.appdobreno.com.br). Quase tudo nela só muda o comportamento das telas no seu navegador. A exceção é a **análise**, que lê suas tags, suas movimentações e a previsão de diário do próprio app, com a sua sessão, para montar a análise. Nada é gravado no app sem um clique seu e nada é enviado para fora.
+Extensão para Chrome e Firefox que acelera o lançamento de movimentações no [app do breno](https://web.appdobreno.com.br). Quase tudo nela só muda o comportamento das telas no seu navegador. A exceção é a **análise**, que lê suas tags, suas movimentações e a previsão de diário do próprio app, com a sua sessão, para montar a análise. Nada é gravado no app sem um clique seu e nada é enviado para fora.
 
 > Extensão **não oficial**, sem vínculo com o app do breno ou com a Escola do Breno.
 
@@ -77,6 +77,13 @@ Para atualizar, troque os arquivos, clique em recarregar no cartão da extensão
 
 Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Edge, Brave, Arc).
 
+**Firefox (140 ou mais recente, no computador), a partir do código:**
+1. Rode `sh scripts/package-firefox.sh` (precisa do Node).
+2. Abra `about:debugging#/runtime/this-firefox` e clique em **Carregar extensão temporária**.
+3. Escolha `dist/firefox/manifest.json` e recarregue o app do breno.
+
+Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o zip precisa ser assinado em [addons.mozilla.org](https://addons.mozilla.org/developers/).
+
 ## Seus dados
 
 - A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da aba do app, até você recarregá-la ou fechá-la. Ao reabrir a análise, ela lê tudo de novo por trás para conferir se há novidades. Nada é gravado no app.
@@ -110,6 +117,7 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 | `icons/` | Ícone da extensão em 16, 48 e 128 px |
 | `store-assets/` | Imagens da Chrome Web Store: `screens.html` e `icon.html` são as fontes, `render.sh` gera os PNG em `store-assets/out/` e `icons/`. `demo.html` é a página de análise com uma conta fictícia em R$ (`demo-data.js`), gerada por `demo.py`: abra no Chrome para tirar capturas. `listing.md` tem o texto da loja; `archive/` guarda as imagens das versões anteriores |
 | `scripts/package.sh` | Gera o zip para a Chrome Web Store em `dist/` |
+| `scripts/package-firefox.sh` | Gera a versão para Firefox em `dist/`, com o mesmo código e um manifesto derivado do `manifest.json` |
 
 Sem build e sem dependências: JavaScript puro, carregado direto pelo Chrome.
 
