@@ -1,4 +1,4 @@
-# Texto da Chrome Web Store, 1.16.0
+# Texto da Chrome Web Store, 1.17.0
 
 ## Descrição curta (até 132 caracteres; vem do `manifest.json`)
 
@@ -25,9 +25,9 @@ Use a sua moeda. Mora fora do Brasil? Escolha real (R$), dólar ($), euro (€) 
 
 Extensão não oficial, sem relação com o app do breno. A análise lê suas tags e movimentações do próprio app, com a sua sessão, e faz as contas no seu navegador. Nada é enviado para fora.
 
-## O que há de novo na 1.16.0
+## O que há de novo na 1.17.0
 
-Nova página de análise, no menu lateral: balanço, economizado, custo de vida e diário médio, com gráficos mês a mês, a análise de cada tag e exportação em PDF, Excel e CSV. E o número de parcelas agora pode ser digitado.
+Aviso opcional às 07:00 com as saídas previstas para o dia (em configurações > notificações). E o puxador do painel não cobre mais as janelas do app.
 
 ## Imagens, na ordem
 
@@ -41,7 +41,15 @@ Deixar o app do breno mais rápido de usar e mais fácil de entender: lançar mo
 
 **Justificativa de storage**
 
-Guardar, no navegador do usuário, as combinações de tags que ele cria, a moeda escolhida nas configurações e a resposta ao aviso da página nova (se já abriu a análise ou quantas vezes adiou). As movimentações não são guardadas.
+Guardar, no navegador do usuário, as combinações de tags que ele cria, a moeda escolhida nas configurações e a resposta ao aviso da página nova (se já abriu a análise ou quantas vezes adiou). Com o aviso das saídas ligado, também a data, a descrição e o valor das saídas dos próximos 30 dias, só neste navegador. Fora isso, as movimentações não são guardadas.
+
+**Justificativa de alarms**
+
+Tocar uma vez por dia, às 07:00, o aviso opcional das saídas previstas.
+
+**Justificativa de notifications (opcional)**
+
+Mostrar esse aviso. Só é pedida quando o usuário liga a opção em configurações.
 
 **Justificativa de permissão do host**
 

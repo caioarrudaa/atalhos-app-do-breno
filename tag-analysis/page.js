@@ -32,7 +32,7 @@ function checked({ state, message, pulledAt }) {
   if (!live) return;
   live.checking = state === 'start'; if (state === 'same') live.pulledAt = pulledAt;
   stamp();
-  if (state === 'new') touched ? notice('há mudanças no app desde a última leitura.', 'mostrar', reopen) : reopen();
+  if (state === 'new') touched ? notice('há novas atualizações nas movimentações no app desde a última leitura.', 'atualizar', reopen) : reopen();
   if (state === 'fail') notice(`não deu para conferir se há novidades: ${message}. os dados na tela são das ${live.pulledAt}.`, 'tentar de novo', refresh);
 }
 
@@ -52,7 +52,7 @@ window.addEventListener('message', (e) => {
   // Chrome updated the extension with the app open: the part inside the app is still the old one
   if (e.data.previsaoDia === undefined || e.data.tags.some(t => !t.conta) || !e.data.account) { loader.error('a extensão foi atualizada. recarregue a página do app para continuar.'); return; }
   if (started) { // a refresh: start clean, the parent sends again
-    if (document.getElementById('ld').hidden) return notice('a leitura terminou.', 'mostrar os dados novos', reopen); // the user went back to the analysis meanwhile
+    if (document.getElementById('ld').hidden) return notice('os dados novos estão prontos.', 'atualizar', reopen); // the user went back to the analysis meanwhile
     loader.finish().then(reopen);
     return;
   }

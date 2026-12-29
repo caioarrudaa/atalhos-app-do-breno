@@ -10,7 +10,7 @@ Extensão para Chrome que acelera o lançamento de movimentações no [app do br
 - Um botão contornado logo abaixo do "adicionar …" no formulário de nova movimentação: diário, saída, entrada, economia e cartão.
 - Salva o lançamento e já abre um formulário em branco do mesmo tipo, com o cursor no valor.
 - Atalho: Cmd+Enter no Mac, Ctrl+Enter no Windows e no Linux.
-- "manter descrição e tags ao salvar e adicionar outro" repete a descrição e as tags do lançamento anterior, para uma série de lançamentos iguais com valores diferentes.
+- "manter descrição, tags e data ao adicionar outro" repete a descrição, as tags e a data do lançamento anterior, para uma série de lançamentos iguais com valores diferentes.
 - Formulários de edição ficam como estão.
 
 **2. combinações de tags** (`bundles.js`)
@@ -58,6 +58,11 @@ Análise de tag:
 - **Movimentações da tag:** a contagem e o total de cada tipo; um clique filtra "por tags".
 - **Por tags:** quebra o custo pelas outras tags das mesmas movimentações. Cada grupo vira uma seção.
 
+**6. saídas do dia** (`notifications.js` e `background.js`)
+- Em configurações, "notificações" liga um aviso diário às 07:00 com as saídas previstas para hoje. Começa desligado e pede a permissão de notificações na hora de ligar.
+- Considera o que estava lançado na última vez em que você abriu o app neste navegador. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora.
+- Dia sem saída não gera aviso. Depois de 3 dias sem abrir o app, o aviso diz a data da última leitura.
+
 ## Instalação
 
 **Pela Chrome Web Store:** [instale aqui](https://chromewebstore.google.com/detail/fbjobahiaeheodljjjfkmaanhmppddnj).
@@ -92,11 +97,13 @@ Funciona no Chrome 111 ou mais recente e em navegadores baseados no Chromium (Ed
 
 | Arquivo | Conteúdo |
 |---|---|
-| `manifest.json` | Nome, versão, permissão (`storage`), o site onde roda e as páginas da análise acessíveis ao app |
+| `manifest.json` | Nome, versão, permissões (`storage`, `alarms` e, opcional, `notifications`), o site onde roda e as páginas da análise acessíveis ao app |
 | `tag-ids.js` | Roda no contexto da própria página e copia o identificador de cada tag para a linha, onde o `bundles.js` o lê |
 | `save-and-add.js` | salvar e adicionar outro |
 | `installments.js` | número de parcelas digitável, pelos botões - e + do próprio app |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
+| `notifications.js`, `background.js`, `notify-permission.*` | o aviso das saídas do dia: a opção e a cópia local, o alarme das 07:00 e o pedido de permissão |
+| `toast-close.js` | o X que fecha os avisos do app |
 | `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
 | `whats-new.js` | aviso de que o menu tem a página "análise" e de que ela vem da extensão. Aparece até 3 vezes, em dias diferentes, até a pessoa abrir a análise |
 | `tag-analysis/` | a página da análise, carregada num iframe da extensão: `page.html`, `page.js` (início e análise de tag), `overview.js` (análise geral), `export.js` (menu exportar, Excel e CSV), `shared.js` (peças das duas), `loading.js` (carregamento), os `.css` e a página de impressão do PDF (`print.html`, `print.js`) |
