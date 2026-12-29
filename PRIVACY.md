@@ -12,11 +12,12 @@ Na Chrome Web Store, isso é declarado como informações financeiras (suas movi
   - no armazenamento local do site: a largura do painel de movimentações;
   - no armazenamento local da extensão, só neste navegador: os grupos de "por tags", as datas destacadas por tag e as preferências da análise (tag escolhida, período e datas personalizadas, ordem das listas, tags fora do diário médio, opções dos gráficos). O que depende das suas tags é guardado com o identificador interno da sua conta no app, para não misturar duas contas no mesmo navegador. Ao exportar PDF, a análise visível passa direto para a aba de impressão, na memória do navegador, sem ser gravada.
   - Ao exportar Excel ou CSV, o arquivo é montado no seu navegador e salvo nos seus downloads, com as movimentações do período. Ele é seu: a extensão não guarda cópia nem o envia. Se você o enviar a outra pessoa ou a uma IA, vale a política de quem recebe.
-  - As movimentações em si não são guardadas: ficam só na memória da aba do app, para a análise reabrir na hora, até você recarregar ou fechar a aba.
+  - com o aviso **saídas do dia** ligado (começa desligado), no armazenamento local da extensão, só neste navegador: data, descrição e valor das saídas dos próximos 30 dias, lidas da API do próprio app. Desligar o aviso ou sair da conta apaga essa cópia na próxima vez que o app é aberto. O texto do aviso aparece na tela do computador.
+  - Fora isso, as movimentações em si não são guardadas: ficam só na memória da aba do app, para a análise reabrir na hora, até você recarregar ou fechar a aba.
 - **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima.
 - **Terceiros:** nenhum. A fonte da análise (DM Sans) vem dentro da extensão, e a extensão não usa analytics nem anúncios. O PDF exportado traz um link para a página da extensão na Chrome Web Store, que só abre se você clicar.
 - **Onde roda:** apenas em `https://web.appdobreno.com.br/*`.
-- **Permissão pedida:** `storage`, para guardar as combinações, a moeda e a resposta ao aviso da página nova.
+- **Permissões pedidas:** `storage`, para guardar as combinações, a moeda, a resposta ao aviso da página nova e o aviso das saídas; `alarms`, para tocar às 07:00; e `notifications`, opcional, pedida só quando você liga o aviso.
 
 Para apagar tudo, remova a extensão na página de extensões do navegador.
 

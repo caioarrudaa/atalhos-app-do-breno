@@ -20,6 +20,8 @@ node -e '
 const fs = require("fs");
 const m = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
 delete m.minimum_chrome_version;
+// Firefox runs the background as an event page, not a service worker
+m.background = { scripts: [m.background.service_worker] };
 m.browser_specific_settings = {
   gecko: {
     // Permanent once published: Firefox ties saved combinações to it.

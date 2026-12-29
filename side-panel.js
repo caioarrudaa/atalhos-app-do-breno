@@ -1,5 +1,5 @@
 // app do breno: movements side panel
-// Three changes to the panel that opens from a column ("Movimentações de …"):
+// Five changes to the panel that opens from a column ("Movimentações de …"):
 // 1. A drag handle on its left edge widens it from the app's width up to
 //    double. The width is remembered in localStorage.
 // 2. Tag chips are left-aligned, so a long name ends in "…" instead of being
@@ -7,6 +7,10 @@
 // 3. A search field under the type filter narrows the list by title, tag or
 //    amount. The text stays while moving between days or months, and an empty
 //    state says when nothing matches. It only hides cards: it changes no data.
+// 4. After a form over the panel closes (edit, add), the list goes back to
+//    where it was scrolled: the app reloads the cards and lands on the top.
+// 5. A card opens the movement's own page, and coming back from it the app
+//    leaves the panel closed: it is reopened on the same day, type and place.
 
 (() => {
   const WIDTH_KEY = 'adbPanelWidth';
@@ -96,11 +100,21 @@
     return clamped;
   }
 
+  // The handle lives on the body, so it takes the panel's own layer: above the
+  // panel, below anything the app opens over it (the add and edit forms).
+  function panelLayer(a) {
+    for (let n = a; n && n !== document.body; n = n.parentElement) {
+      const z = getComputedStyle(n).zIndex;
+      if (z !== 'auto') return z;
+    }
+    return '45'; // the app's panel layer today
+  }
+
   function placeHandle(a) {
     const h = document.getElementById(HANDLE_ID);
     if (!h) return;
     const r = a.getBoundingClientRect();
-    Object.assign(h.style, { left: r.left - 6 + 'px', top: r.top + 'px', height: r.height + 'px' });
+    Object.assign(h.style, { left: r.left - 6 + 'px', top: r.top + 'px', height: r.height + 'px', zIndex: panelLayer(a) });
   }
   addEventListener('resize', () => getPanel() && placeHandle(getPanel()));
 
@@ -122,7 +136,6 @@
       position: 'fixed',
       width: '12px',
       cursor: 'ew-resize',
-      zIndex: '2147483000',
     });
     const line = document.createElement('div');
     Object.assign(line.style, {
@@ -410,6 +423,109 @@
     }
   }
 
+  // ---------- 4. keep the place in the list ----------
+  let held = null; // { top, open: a form is over the panel, until }
+  let timer = 0;
+  const getScroller = (a) => [...a.querySelectorAll('div, ul, section')].find((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+
+  function release() {
+    held = null;
+    clearInterval(timer);
+    timer = 0;
+  }
+
+  function restore() {
+    const a = getPanel();
+    if (!held || held.open) return;
+    if (!a || Date.now() > held.until) return release();
+    const sc = getScroller(a);
+    // while the cards are still loading the list is too short, and this does nothing yet
+    if (sc && Math.abs(sc.scrollTop - held.top) > 1) sc.scrollTop = held.top;
+  }
+
+  function keepPlace(a) {
+    if (document.querySelector('form[role="dialog"]')) {
+      const sc = !held && getScroller(a);
+      if (sc) held = { top: sc.scrollTop };
+      if (held) held.open = true;
+    } else if (held && held.open) {
+      held.open = false;
+      held.until = Date.now() + 6000;
+      if (!timer) timer = setInterval(restore, 100);
+    }
+    restore();
+  }
+
+  // the moment the person moves on their own, the list is theirs again
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    window.addEventListener(type, () => held && !held.open && release(), { capture: true, passive: true });
+  }
+
+  // ---------- 5. reopen after the details page ----------
+  // a day's cell, or a month's total at the foot of a column
+  const CELL = 'button[aria-label^="Ver movimentações de"], button[aria-label^="Ver total de"]';
+  const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  let origin = ''; // label of the table cell that opened the panel
+  let back = null; // { cell, top, query, seen: on the details page, clicked }
+
+  // The button for what the panel shows now: its arrows may have moved it.
+  // "em dez/2026" is a month's total. "em 22/dez" is a day, with no year: the
+  // one nearest to the year of the button that opened the panel.
+  function cellLabel(a) {
+    const p = a.getAttribute('aria-label').match(/^Movimentações de (.+) em (\d+|[a-zç]{3})\/(\d{4}|[a-zç]{3})$/i);
+    if (!p) return '';
+    const monthOf = (t) => MONTHS.findIndex((m) => m.startsWith(t.toLowerCase()));
+    if (/^\d{4}$/.test(p[3])) {
+      const m = monthOf(p[2]);
+      return m < 0 ? '' : `Ver total de ${p[1]} de ${MONTHS[m]} de ${p[3]}`;
+    }
+    const month = monthOf(p[3]);
+    const o = origin.match(/ de (\S+) de (\d{4})$/);
+    if (month < 0 || !o) return '';
+    const from = MONTHS.indexOf(o[1]);
+    const year = Number(o[2]) + (month - from > 6 ? -1 : from - month > 6 ? 1 : 0);
+    return `Ver movimentações de ${p[1]} do dia ${Number(p[2])} de ${MONTHS[month]} de ${year}`;
+  }
+
+  window.addEventListener(
+    'click',
+    (e) => {
+      const cell = e.target.closest(CELL);
+      if (cell) {
+        origin = cell.getAttribute('aria-label');
+        back = null;
+        return;
+      }
+      const a = getPanel();
+      const card = e.target.closest('article[role="button"][aria-label^="Ver detalhes de"]');
+      // the card's own menu is a button: that one edits without leaving
+      if (!a || !card || !a.contains(card) || e.target.closest('button')) return;
+      const sc = getScroller(a);
+      const label = cellLabel(a);
+      back = label ? { cell: label, top: sc ? sc.scrollTop : 0, query } : null;
+    },
+    true
+  );
+
+  function comeBack(a) {
+    if (!back) return;
+    if (location.pathname.includes('/movimentacoes/')) return void (back.seen = true);
+    if (location.pathname !== '/saldos') return void (back = null); // went somewhere else
+    if (!back.seen) return;
+    if (!a) {
+      const cell = !back.clicked && document.querySelector(`button[aria-label="${back.cell}"]`);
+      if (!cell) return;
+      const keep = back;
+      cell.click(); // the listener above forgets "back" on any cell click
+      back = Object.assign(keep, { clicked: true });
+      return;
+    }
+    query = back.query;
+    held = { top: back.top, open: false, until: Date.now() + 6000 };
+    if (!timer) timer = setInterval(restore, 100);
+    back = null;
+  }
+
   // ---------- wiring ----------
   let scheduled = false;
   function run() {
@@ -417,8 +533,10 @@
     addStyle();
     markFormChips();
     const a = getPanel();
+    comeBack(a);
     if (!a) {
       query = ''; // closing the panel clears the search
+      release();
       const h = document.getElementById(HANDLE_ID);
       if (h) h.remove();
       return;
@@ -428,6 +546,7 @@
     addSearch(a);
     markChips(a);
     filter(a);
+    keepPlace(a);
   }
   const schedule = () => {
     if (scheduled) return;

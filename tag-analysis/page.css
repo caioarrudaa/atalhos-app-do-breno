@@ -304,9 +304,9 @@
   }
 
   /* a message at the foot of the page (notice in shared.js) */
-  .notice { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(640px, calc(100vw - 32px)); padding: 12px 12px 12px 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .notice { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(800px, calc(100vw - 32px)); padding: 12px 12px 12px 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
   .notice p { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); }
-  .notice button { flex: none; padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; } .notice .do { background: var(--accent); color: #1D1F23; } .notice .no { color: var(--muted); } .notice .no:hover { background: var(--hover); }
+  .notice button { flex: none; padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; } .notice .do { background: var(--accent); color: #fff; } .notice .no { color: var(--muted); } .notice .no:hover { background: var(--hover); }
   @media (max-width: 640px) { .notice { flex-wrap: wrap; justify-content: flex-end; bottom: 12px; } .notice p { flex: 1 0 100%; } }
   @media print { .notice { display: none; } }
 

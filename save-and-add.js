@@ -1,8 +1,8 @@
 // app do breno: "salvar e adicionar outro"
 // Saves the open add form, then reopens a blank form of the same category
 // with the cursor in the amount field. Shortcut: Cmd/Ctrl + Enter.
-// Below it, "manter descrição e tags ao salvar e adicionar outro": ticked, the
-// next form opens with the description and tags of the movement just saved,
+// Below it, "manter descrição, tags e data ...": ticked, the next form opens
+// with the description, tags and date of the movement just saved,
 // and so on until unticked or the form is closed. Ticking changes nothing in
 // the open form itself.
 
@@ -10,7 +10,7 @@
   const BTN_ID = 'adb-save-and-add-another';
   const LABEL = 'salvar e adicionar outro';
   const KEEP_ID = 'adb-keep-description-tags';
-  const KEEP_LABEL = 'manter descrição e tags ao salvar e adicionar outro';
+  const KEEP_LABEL = 'manter descrição, tags e data ao adicionar outro';
 
   // Submit button text "adicionar X" -> sidebar menu item aria-label.
   const CATEGORY_TO_MENU = {
@@ -49,7 +49,7 @@
 
   let busy = false;
   // chain: the open form was reached with "salvar e adicionar outro".
-  // last: description and tags of the movement saved just before it.
+  // last: description, tags and date of the movement saved just before it.
   let chain = false;
   let keep = false;
   let last = null;
@@ -77,7 +77,52 @@
 
   function snapshot(form) {
     const d = getDesc(form);
-    return { desc: d ? d.value : '', tags: readTags(form) };
+    return { desc: d ? d.value : '', tags: readTags(form), date: readDate(form) };
+  }
+
+  // ---------- date ----------
+  const DATE = 'balance-movement-date-select';
+  const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const getDateBtn = (form) => form && form.querySelector(`button[aria-controls="${DATE}"]`);
+  const getCalendar = () => document.querySelector(`#${DATE}[role="dialog"], [role="dialog"][aria-label="Selecionar data"]`);
+  // the button reads "data29/12/26"
+  function readDate(form) {
+    const btn = getDateBtn(form);
+    const m = btn && btn.textContent.match(/(\d{2})\/(\d{2})\/(\d{2})/);
+    return m ? { d: Number(m[1]), m: Number(m[2]), y: 2000 + Number(m[3]) } : null;
+  }
+
+  // Picks the day in the app's own calendar, moving month by month to it.
+  async function applyDate(form, want) {
+    const now = readDate(form);
+    if (!want || !now || (now.d === want.d && now.m === want.m && now.y === want.y)) return;
+    getDateBtn(form).click();
+    if (!(await waitFor(getCalendar, 2000))) return;
+    const label = `, ${want.d} de ${MONTHS[want.m - 1]} de ${want.y}`;
+    for (let n = 0; n < 240; n++) {
+      const cal = getCalendar();
+      if (!cal) return;
+      const days = [...cal.querySelectorAll('button[aria-label*=" de "]')].filter((b) => /, \d+ de .+ de \d{4}/.test(b.getAttribute('aria-label')));
+      const hit = days.find((b) => b.getAttribute('aria-label').includes(label));
+      if (hit) {
+        hit.click();
+        break;
+      }
+      // the middle of the grid is always the month on show
+      const mid = days[15] && days[15].getAttribute('aria-label').match(/de (\S+) de (\d{4})/);
+      if (!mid) break;
+      const later = want.y * 12 + want.m - 1 > Number(mid[2]) * 12 + MONTHS.indexOf(mid[1]);
+      const arrow = cal.querySelector(`button[aria-label="${later ? 'Ir para o próximo mês' : 'Ir para o mês anterior'}"]`);
+      if (!arrow || arrow.disabled) break;
+      arrow.click();
+      await sleep(20);
+    }
+    await sleep(80);
+    const cal = getCalendar();
+    if (!cal) return;
+    const ok = [...cal.querySelectorAll('button')].find((b) => /^(salvar|ok|confirmar)$/i.test(b.textContent.trim()));
+    (ok || document.querySelector('button[aria-label="Fechar seletor"]'))?.click();
+    await waitFor(() => !getCalendar(), 2000);
   }
 
   async function applyTags(form, names) {
@@ -118,6 +163,7 @@
     const d = getDesc(form);
     if (d && d.value !== last.desc) setValue(d, last.desc);
     await applyTags(form, last.tags);
+    await applyDate(getForm(), last.date);
     focusAmount(getForm());
   }
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Atalhos para o app do breno",
   "short_name": "Atalhos",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "Extensão não oficial para o app do breno: análise com gráficos, busca, lançamentos em sequência e combinações de tags.",
   "icons": {
     "16": "icons/icon16.png",
@@ -30,7 +30,9 @@
         "installments.js",
         "bundles.js",
         "side-panel.js",
+        "toast-close.js",
         "currency.js",
+        "notifications.js",
         "tag-analysis.js",
         "whats-new.js"
       ],
@@ -38,8 +40,15 @@
     }
   ],
   "permissions": [
-    "storage"
+    "storage",
+    "alarms"
   ],
+  "optional_permissions": [
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "web_accessible_resources": [
     {
       "resources": [

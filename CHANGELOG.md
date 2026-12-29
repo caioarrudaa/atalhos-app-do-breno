@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.17.0, 2026-12-29
+
+- **Saídas do dia:** em configurações, "notificações" liga um aviso às 07:00 com as saídas previstas para hoje. Começa desligado, e a permissão de notificações só é pedida quando você liga. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora. Novos `notifications.js`, `background.js` e `notify-permission.html`.
+- Com o aviso ligado, a extensão guarda neste navegador a data, a descrição e o valor das saídas dos próximos 30 dias. Desligar apaga. Nova permissão: `alarms`; `notifications` é opcional.
+- "salvar e adicionar outro" com a opção marcada mantém também a **data**: a opção agora é "manter descrição, tags e data ao adicionar outro".
+- Depois de editar ou adicionar pelo painel de movimentações, a lista volta para o ponto em que estava, em vez de ir para o topo.
+- Ao voltar da página de detalhes de uma movimentação, o painel reabre no mesmo dia, no mesmo tipo e no mesmo ponto da lista, com a busca.
+- Os avisos do app na base da tela ("movimentação salva!" e outros) ganham um **X** para fechar. Novo `toast-close.js`.
+- Na análise, o aviso de novidades ficou mais claro e o botão é **atualizar**, com texto branco.
+- O puxador que alarga o painel de movimentações não fica mais por cima do "adicionar" e das outras janelas do app.
+
 ## 1.16.0, 2026-12-28
 
 - **Parcelas digitáveis:** em "parcelado", o número de parcelas agora é um campo. Digite de 2 a 99 (os limites do app) ou continue usando o - e o +. Vale também para uma repetição com "número de repetições". Novo `installments.js`.
