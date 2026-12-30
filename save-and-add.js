@@ -1,16 +1,15 @@
 // app do breno: "salvar e adicionar outro"
 // Saves the open add form, then reopens a blank form of the same category
-// with the cursor in the amount field. Shortcut: Cmd/Ctrl + Enter.
-// Below it, "manter descrição, tags e data ...": ticked, the next form opens
-// with the description, tags and date of the movement just saved,
-// and so on until unticked or the form is closed. Ticking changes nothing in
+// with the same date and the cursor in the amount field. Shortcut: Cmd/Ctrl + Enter.
+// Below it, "manter descrição e tags ...": ticked, the next form also opens
+// with the description and tags of the movement just saved, and so on until unticked or the form is closed. Ticking changes nothing in
 // the open form itself.
 
 (() => {
   const BTN_ID = 'adb-save-and-add-another';
   const LABEL = 'salvar e adicionar outro';
   const KEEP_ID = 'adb-keep-description-tags';
-  const KEEP_LABEL = 'manter descrição, tags e data ao adicionar outro';
+  const KEEP_LABEL = 'manter descrição e tags ao salvar e adicionar outro';
 
   // Submit button text "adicionar X" -> sidebar menu item aria-label.
   const CATEGORY_TO_MENU = {
@@ -160,9 +159,12 @@
 
   async function prefill(form) {
     if (!last || !form) return;
-    const d = getDesc(form);
-    if (d && d.value !== last.desc) setValue(d, last.desc);
-    await applyTags(form, last.tags);
+    if (keep) {
+      const d = getDesc(form);
+      if (d && d.value !== last.desc) setValue(d, last.desc);
+      await applyTags(form, last.tags);
+    }
+    // the date always carries over
     await applyDate(getForm(), last.date);
     focusAmount(getForm());
   }
@@ -203,10 +205,7 @@
         const el = f && f.querySelector('#balance-movement-amount');
         return el && el.offsetParent ? el : null;
       }, 3000);
-      if (amount) {
-        if (keep) await prefill(getForm());
-        else focusAmount(getForm());
-      }
+      if (amount) await prefill(getForm());
     } finally {
       busy = false;
     }
