@@ -111,7 +111,7 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 | `installments.js` | número de parcelas digitável, pelos botões - e + do próprio app |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
 | `notifications.js`, `background.js`, `notify-permission.*` | o aviso das saídas do dia: a opção e a cópia local, o alarme das 07:00 e o pedido de permissão |
-| `columns.js` | nos saldos, as tooltips dos títulos das colunas e dos valores, o botão de colapsar ou expandir tudo e a borda esquerda fixa ao colapsar ou expandir |
+| `columns.js` | nos saldos, as tooltips dos títulos das colunas, dos valores e dos dias, o botão de colapsar ou expandir tudo e a borda esquerda fixa ao colapsar ou expandir |
 | `toast-close.js` | o X que fecha os avisos do app |
 | `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
 | `whats-new.js` | aviso de que o menu tem a página "análise" e de que ela vem da extensão. Aparece até 3 vezes, em dias diferentes, até a pessoa abrir a análise |

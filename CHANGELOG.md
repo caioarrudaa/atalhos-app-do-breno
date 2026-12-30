@@ -8,7 +8,7 @@
 - Depois de editar ou adicionar pelo painel de movimentações, a lista volta para o ponto em que estava, em vez de ir para o topo.
 - Ao voltar da página de detalhes de uma movimentação, o painel reabre no mesmo dia, no mesmo tipo e no mesmo ponto da lista, com a busca.
 - Os avisos do app na base da tela ("movimentação salva!" e outros) ganham um **X** para fechar. Novo `toast-close.js`.
-- Nos saldos, passar o mouse no título de uma coluna mostra "Colapsar coluna" ou "Expandir coluna", e no valor de uma célula, "Ver movimentações de…", com a coluna e o dia. Nos totais do mês, "Ver total de…". Um botão no canto direito do topo colapsa ou expande todas as colunas. Ao clicar no título, a borda esquerda da coluna fica parada e só a direita se move. Novo `columns.js`.
+- Nos saldos, passar o mouse no título de uma coluna mostra "Colapsar coluna" ou "Expandir coluna", e no valor de uma célula, "Ver movimentações de…", com a coluna e o dia. Nos totais do mês, "Ver total de…". No dia, "Marcar dia como ✅" ou "Remover ✅ do dia". Um botão no canto direito do topo colapsa ou expande todas as colunas. Ao clicar no título, a borda esquerda da coluna fica parada e só a direita se move. Novo `columns.js`.
 - Na análise, o aviso de novidades ficou mais claro e o botão é **atualizar**, com texto branco.
 - O puxador que alarga o painel de movimentações não fica mais por cima do "adicionar" e das outras janelas do app.
 

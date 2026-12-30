@@ -1,6 +1,6 @@
 // app do breno: the columns of the saldos table
 // 1. A tooltip on each column title ("Colapsar coluna" or "Expandir coluna") and on
-//    each value, which opens the movements of that day or, in the last row, the month's.
+//    each value, which opens the movements of that day or, in the last row, the month's. On a day, that a click ticks or unticks it.
 // 2. The left edge of the clicked column stays where it is. The app resizes that
 //    column in every month at once, so the months to the left drag the page along.
 //    Here the scroll makes up for it before each frame is painted.
@@ -19,13 +19,15 @@
   // ---------- tooltips: the browser's own, like the app's on the "+" of a cell ----------
   // Set on hover, since the app rewrites the labels as it scrolls and toggles.
   const VALUE = ':is(button[aria-label^="Ver movimentações d"], button[aria-label^="Ver total de"])';
+  const DAY = `${VIEW} button[aria-label^="Alternar check-in do dia"]`;
   function setTitle(b) {
     const label = b.getAttribute('aria-label');
-    const text = !b.matches(HEAD) ? label : label.startsWith('Expandir') ? 'Expandir coluna' : 'Colapsar coluna';
+    const text = b.matches(DAY) ? (b.querySelector('svg') ? 'Remover ✅ do dia' : 'Marcar dia como ✅') // the tick is an svg
+      : !b.matches(HEAD) ? label : label.startsWith('Expandir') ? 'Expandir coluna' : 'Colapsar coluna';
     if (b.title !== text) b.title = text;
   }
   document.addEventListener('mouseover', (e) => {
-    const b = headOf(e) || (e.target instanceof Element && e.target.closest(`${VIEW} ${VALUE}`));
+    const b = headOf(e) || (e.target instanceof Element && e.target.closest(`${VIEW} ${VALUE}, ${DAY}`));
     if (b) setTitle(b);
   });
 
@@ -130,7 +132,11 @@
     @media (max-width: 479px) { #${ALL_ID} { display: none; } }`;
   let due = 0;
   new MutationObserver(() => {
-    if (!due) due = requestAnimationFrame(() => { due = 0; button(); });
+    if (!due) due = requestAnimationFrame(() => { due = 0;
+      button();
+      const day = document.querySelector(`${DAY}:hover`); // just ticked or unticked
+      if (day) setTitle(day);
+    });
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
   button();
 })();
