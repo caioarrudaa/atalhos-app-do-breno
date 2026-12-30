@@ -17,10 +17,10 @@ Na Chrome Web Store, isso é declarado como informações financeiras (suas movi
 - **Para onde envia:** seus dados não saem do seu navegador, a não ser nas requisições ao próprio app descritas acima.
 - **Terceiros:** nenhum. A fonte da análise (DM Sans) vem dentro da extensão, e a extensão não usa analytics nem anúncios. O PDF exportado traz um link para a página da extensão na Chrome Web Store, que só abre se você clicar.
 - **Onde roda:** apenas em `https://web.appdobreno.com.br/*`.
-- **Permissões pedidas:** `storage`, para guardar as combinações, a moeda, a resposta ao aviso da página nova e o aviso das saídas; `alarms`, para tocar às 07:00; e `notifications`, opcional, pedida só quando você liga o aviso.
+- **Permissões pedidas:** `storage`, para guardar as combinações, a moeda, a resposta ao aviso da página nova e o aviso das saídas; `alarms`, para tocar às 07:00; `idle`, para saber se há alguém usando o computador e só então mostrar o aviso (nada disso é guardado); e `notifications`, opcional, pedida só quando você liga o aviso.
 
 Para apagar tudo, remova a extensão na página de extensões do navegador.
 
 Contato: atalhosappdobreno@caioarruda.com.
 
-Última atualização: 2026-12-29.
+Última atualização: 2026-12-30.

@@ -1,10 +1,13 @@
 // app do breno: saídas do dia
 // Every day at 07:00 shows one notification with the saídas expected for today.
+// If nobody is at the computer by then, it waits for them to come back.
 // It reads only the copy notifications.js keeps in chrome.storage.local while
 // the app is open: no session, no request, nothing leaves the browser.
 
 const ALARM = 'adb-due';
 const HOUR = 7;
+const AWAY = 60; // seconds without mouse or keyboard
+const RETRY = 5 * 60000;
 const APP = 'https://web.appdobreno.com.br/';
 const SYMBOL = { BRL: 'R$', USD: '$', EUR: '€', GBP: '£' };
 
@@ -52,34 +55,46 @@ async function show(m) {
   });
 }
 
-// Once a day, from 07:00 on: by the alarm, or when the browser opens later.
+// A laptop with the lid closed still wakes for a few seconds now and then, and the
+// alarm fires there: a notification shown then is one nobody sees.
+const present = async () => (await chrome.idle.queryState(AWAY)) === 'active';
+
+// Once a day, from 07:00 on: by the alarm, when the browser opens later, or when
+// the person is back. True while there is something to show and nobody to see it.
 let running = Promise.resolve();
 function check() {
   return (running = running.then(async () => {
     const now = new Date();
     const s = await state();
-    if (!s.on || now.getHours() < HOUR || s.day === iso(now) || !(await allowed())) return;
+    if (!s.on || now.getHours() < HOUR || s.day === iso(now) || !(await allowed())) return false;
     const m = message((await local()).adbDue, now, await symbol());
-    if (m && !(m.stale && s.stale)) await show(m);
+    if (m && !(m.stale && s.stale)) {
+      if (!(await present())) return true;
+      await show(m);
+    }
     await chrome.storage.local.set({ adbNotify: { ...s, day: iso(now), stale: !!(m && m.stale) } });
+    return false;
   }).catch((e) => console.warn('saídas do dia:', e)));
 }
 
 // One alarm at a time, set for the next 07:00 local, so daylight saving is right.
-async function schedule() {
+// While a notification waits, it tries again soon, in case the "back" event is missed.
+async function schedule(waiting) {
   if (!(await state()).on) return chrome.alarms.clear(ALARM);
   const next = new Date();
   next.setHours(HOUR, 0, 0, 0);
-  if (next <= new Date()) next.setDate(next.getDate() + 1);
+  if (waiting) next.setTime(Date.now() + RETRY);
+  else if (next <= new Date()) next.setDate(next.getDate() + 1);
   const a = await chrome.alarms.get(ALARM);
   if (!a || a.scheduledTime !== next.getTime()) await chrome.alarms.create(ALARM, { when: next.getTime() });
 }
 
 const wake = async () => {
-  await check();
-  await schedule();
+  await schedule(await check());
 };
 chrome.alarms.onAlarm.addListener((a) => a.name === ALARM && wake());
+chrome.idle.setDetectionInterval(AWAY);
+chrome.idle.onStateChanged.addListener((now) => now === 'active' && wake());
 chrome.runtime.onStartup.addListener(wake);
 chrome.runtime.onInstalled.addListener(wake);
 

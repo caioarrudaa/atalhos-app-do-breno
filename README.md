@@ -60,7 +60,7 @@ Análise de tag:
 
 **6. saídas do dia** (`notifications.js` e `background.js`)
 - Em configurações, "notificações" liga um aviso diário às 07:00 com as saídas previstas para hoje. Começa desligado e pede a permissão de notificações na hora de ligar.
-- Considera o que estava lançado na última vez em que você abriu o app neste navegador. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora.
+- Considera o que estava lançado na última vez em que você abriu o app neste navegador. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora. Com o computador dormindo, bloqueado ou parado às 07:00, o aviso espera você voltar.
 - Dia sem saída não gera aviso. Depois de 3 dias sem abrir o app, o aviso diz a data da última leitura.
 
 ## Instalação
@@ -104,7 +104,7 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 
 | Arquivo | Conteúdo |
 |---|---|
-| `manifest.json` | Nome, versão, permissões (`storage`, `alarms` e, opcional, `notifications`), o site onde roda e as páginas da análise acessíveis ao app |
+| `manifest.json` | Nome, versão, permissões (`storage`, `alarms`, `idle` e, opcional, `notifications`), o site onde roda e as páginas da análise acessíveis ao app |
 | `tag-ids.js` | Roda no contexto da própria página e copia o identificador de cada tag para a linha, onde o `bundles.js` o lê |
 | `save-and-add.js` | salvar e adicionar outro |
 | `installments.js` | número de parcelas digitável, pelos botões - e + do próprio app |

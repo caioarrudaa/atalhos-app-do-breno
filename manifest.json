@@ -41,7 +41,8 @@
   ],
   "permissions": [
     "storage",
-    "alarms"
+    "alarms",
+    "idle"
   ],
   "optional_permissions": [
     "notifications"

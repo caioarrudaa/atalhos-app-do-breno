@@ -101,7 +101,7 @@
     const note = document.createElement('div');
     Object.assign(note.style, { margin: '8px 0 0', padding: '14px 16px', borderRadius: '12px', background: 'rgba(128,128,128,0.12)', fontSize: '13px', lineHeight: '19px' });
     note.innerHTML = '<p style="margin:0 0 6px;font-weight:700">você só recebe o aviso nos dias em que há saídas previstas.</p>' +
-      '<ul style="margin:0;padding-left:18px;list-style:disc;opacity:.75"><li>vale o que estava lançado na última vez em que você abriu o app neste navegador.</li><li>o navegador precisa estar aberto.</li></ul>';
+      '<ul style="margin:0;padding-left:18px;list-style:disc;opacity:.75"><li>vale o que estava lançado na última vez em que você abriu o app neste navegador.</li><li>o navegador precisa estar aberto. se você não estiver no computador às 07:00, o aviso chega quando voltar.</li></ul>';
     const test = document.createElement('button');
     test.type = 'button';
     test.dataset.test = '';

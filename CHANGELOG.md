@@ -2,8 +2,8 @@
 
 ## 1.17.0, 2026-12-29
 
-- **Saídas do dia:** em configurações, "notificações" liga um aviso às 07:00 com as saídas previstas para hoje. Começa desligado, e a permissão de notificações só é pedida quando você liga. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora. Novos `notifications.js`, `background.js` e `notify-permission.html`.
-- Com o aviso ligado, a extensão guarda neste navegador a data, a descrição e o valor das saídas dos próximos 30 dias. Desligar apaga. Nova permissão: `alarms`; `notifications` é opcional.
+- **Saídas do dia:** em configurações, "notificações" liga um aviso às 07:00 com as saídas previstas para hoje. Começa desligado, e a permissão de notificações só é pedida quando você liga. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora. Se às 07:00 o computador estiver dormindo, bloqueado ou parado, o aviso espera você voltar. Novos `notifications.js`, `background.js` e `notify-permission.html`.
+- Com o aviso ligado, a extensão guarda neste navegador a data, a descrição e o valor das saídas dos próximos 30 dias. Desligar apaga. Novas permissões: `alarms` e `idle`; `notifications` é opcional.
 - "salvar e adicionar outro" com a opção marcada mantém também a **data**: a opção agora é "manter descrição, tags e data ao adicionar outro".
 - Depois de editar ou adicionar pelo painel de movimentações, a lista volta para o ponto em que estava, em vez de ir para o topo.
 - Ao voltar da página de detalhes de uma movimentação, o painel reabre no mesmo dia, no mesmo tipo e no mesmo ponto da lista, com a busca.

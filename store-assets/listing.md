@@ -47,6 +47,10 @@ Guardar, no navegador do usuário, as combinações de tags que ele cria, a moed
 
 Tocar uma vez por dia, às 07:00, o aviso opcional das saídas previstas.
 
+**Justificativa de idle**
+
+Saber se o computador está em uso no momento do aviso. Se estiver dormindo, bloqueado ou parado às 07:00, o aviso espera a pessoa voltar. O estado não é guardado nem enviado.
+
 **Justificativa de notifications (opcional)**
 
 Mostrar esse aviso. Só é pedida quando o usuário liga a opção em configurações.
