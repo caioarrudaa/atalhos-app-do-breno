@@ -31,6 +31,7 @@
         "bundles.js",
         "side-panel.js",
         "toast-close.js",
+        "columns.js",
         "currency.js",
         "notifications.js",
         "tag-analysis.js",

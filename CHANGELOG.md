@@ -4,10 +4,11 @@
 
 - **Saídas do dia:** em configurações, "notificações" liga um aviso às 07:00 com as saídas previstas para hoje. Começa desligado, e a permissão de notificações só é pedida quando você liga. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora. Se às 07:00 o computador estiver dormindo, bloqueado ou parado, o aviso espera você voltar. Novos `notifications.js`, `background.js` e `notify-permission.html`.
 - Com o aviso ligado, a extensão guarda neste navegador a data, a descrição e o valor das saídas dos próximos 30 dias. Desligar apaga. Novas permissões: `alarms` e `idle`; `notifications` é opcional.
-- "salvar e adicionar outro" com a opção marcada mantém também a **data**: a opção agora é "manter descrição, tags e data ao adicionar outro".
+- "salvar e adicionar outro" mantém sempre a **data** do lançamento anterior. Descrição e tags continuam só com a opção marcada.
 - Depois de editar ou adicionar pelo painel de movimentações, a lista volta para o ponto em que estava, em vez de ir para o topo.
 - Ao voltar da página de detalhes de uma movimentação, o painel reabre no mesmo dia, no mesmo tipo e no mesmo ponto da lista, com a busca.
 - Os avisos do app na base da tela ("movimentação salva!" e outros) ganham um **X** para fechar. Novo `toast-close.js`.
+- Nos saldos, passar o mouse no título de uma coluna mostra "Colapsar coluna" ou "Expandir coluna", e no valor de uma célula, "Ver movimentações de…", com a coluna e o dia. Nos totais do mês, "Ver total de…". Um botão no canto direito do topo colapsa ou expande todas as colunas. Ao clicar no título, a borda esquerda da coluna fica parada e só a direita se move. Novo `columns.js`.
 - Na análise, o aviso de novidades ficou mais claro e o botão é **atualizar**, com texto branco.
 - O puxador que alarga o painel de movimentações não fica mais por cima do "adicionar" e das outras janelas do app.
 

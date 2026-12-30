@@ -10,7 +10,8 @@ Extensão para Chrome e Firefox que acelera o lançamento de movimentações no 
 - Um botão contornado logo abaixo do "adicionar …" no formulário de nova movimentação: diário, saída, entrada, economia e cartão.
 - Salva o lançamento e já abre um formulário em branco do mesmo tipo, com o cursor no valor.
 - Atalho: Cmd+Enter no Mac, Ctrl+Enter no Windows e no Linux.
-- "manter descrição, tags e data ao adicionar outro" repete a descrição, as tags e a data do lançamento anterior, para uma série de lançamentos iguais com valores diferentes.
+- O próximo formulário abre sempre com a mesma data do lançamento anterior.
+- "manter descrição e tags ao salvar e adicionar outro" repete também a descrição e as tags, para uma série de lançamentos iguais com valores diferentes.
 - Formulários de edição ficam como estão.
 
 **2. combinações de tags** (`bundles.js`)
@@ -110,6 +111,7 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 | `installments.js` | número de parcelas digitável, pelos botões - e + do próprio app |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
 | `notifications.js`, `background.js`, `notify-permission.*` | o aviso das saídas do dia: a opção e a cópia local, o alarme das 07:00 e o pedido de permissão |
+| `columns.js` | nos saldos, as tooltips dos títulos das colunas e dos valores, o botão de colapsar ou expandir tudo e a borda esquerda fixa ao colapsar ou expandir |
 | `toast-close.js` | o X que fecha os avisos do app |
 | `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
 | `whats-new.js` | aviso de que o menu tem a página "análise" e de que ela vem da extensão. Aparece até 3 vezes, em dias diferentes, até a pessoa abrir a análise |
