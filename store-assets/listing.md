@@ -21,13 +21,15 @@ Lance vários gastos seguidos. "Salvar e adicionar outro" já abre o próximo la
 
 Leia tudo sem esforço. Arraste a borda e deixe o painel até duas vezes mais largo, com títulos e tags inteiros.
 
+Simule antes de decidir. No horizonte, crie até 3 cenários, adicione movimentações que ainda não existem, mude a previsão de diário de um mês e veja como cada mês fica. Gostou? Crie no app sem digitar de novo.
+
 Use a sua moeda. Mora fora do Brasil? Escolha real (R$), dólar ($), euro (€) ou libra (£). Só o símbolo muda na tela, nenhum valor é convertido.
 
-Extensão não oficial, sem relação com o app do breno. A análise lê suas tags e movimentações do próprio app, com a sua sessão, e faz as contas no seu navegador. Nada é enviado para fora.
+Extensão não oficial, sem relação com o app do breno. A análise e as simulações leem suas tags, movimentações e saldos do próprio app, com a sua sessão, e fazem as contas no seu navegador. Nada é enviado para fora.
 
 ## O que há de novo na 1.17.0
 
-Aviso opcional às 07:00 com as saídas previstas para o dia (em configurações > notificações). E o puxador do painel não cobre mais as janelas do app.
+Simulações no horizonte: até 3 cenários, com o efeito em cada dia e em cada mês. Aviso opcional às 07:00 com as saídas previstas para o dia (em configurações > notificações). E o puxador do painel não cobre mais as janelas do app.
 
 ## Imagens, na ordem
 
@@ -41,7 +43,7 @@ Deixar o app do breno mais rápido de usar e mais fácil de entender: lançar mo
 
 **Justificativa de storage**
 
-Guardar, no navegador do usuário, as combinações de tags que ele cria, a moeda escolhida nas configurações e a resposta ao aviso da página nova (se já abriu a análise ou quantas vezes adiou). Com o aviso das saídas ligado, também a data, a descrição e o valor das saídas dos próximos 30 dias, só neste navegador. Fora isso, as movimentações não são guardadas.
+Guardar, no navegador do usuário, as combinações de tags que ele cria, a moeda escolhida nas configurações e a resposta ao aviso da página nova (se já abriu a análise ou quantas vezes adiou). Com o aviso das saídas ligado, também a data, a descrição e o valor das saídas dos próximos 30 dias, só neste navegador. Também os cenários de simulação que ele cria no horizonte, só neste navegador. Fora isso, as movimentações não são guardadas.
 
 **Justificativa de alarms**
 
@@ -57,10 +59,10 @@ Mostrar esse aviso. Só é pedida quando o usuário liga a opção em configura�
 
 **Justificativa de permissão do host**
 
-A extensão só funciona nas telas do app do breno: adiciona botões, opções e o número de parcelas digitável ao formulário de lançamento, combinações à lista de tags, busca e ajuste de largura ao painel de movimentações, a escolha de moeda às configurações e a página "análise" ao menu. O script tag-ids.js roda no contexto da página apenas para ler o identificador de cada tag, para que as combinações sobrevivam a renomeações. A análise lê as tags, as movimentações e a previsão de diário do usuário na API do próprio app (api.appdobreno.com.br), com a sessão já aberta no navegador. São só leituras, e os cálculos são feitos no navegador. A extensão não roda em nenhum outro site e não envia dados a nenhum outro servidor.
+A extensão só funciona nas telas do app do breno: adiciona botões, opções e o número de parcelas digitável ao formulário de lançamento, combinações à lista de tags, busca e ajuste de largura ao painel de movimentações, a escolha de moeda às configurações, as simulações ao horizonte de saldos e a página "análise" ao menu. O script tag-ids.js roda no contexto da página apenas para ler o identificador de cada tag, para que as combinações sobrevivam a renomeações. A análise lê as tags, as movimentações e a previsão de diário do usuário na API do próprio app (api.appdobreno.com.br), com a sessão já aberta no navegador. As simulações leem os saldos por dia, as tags, os cartões e a previsão de diário na mesma API. São só leituras, e os cálculos são feitos no navegador. A única gravação é criar no app uma movimentação simulada, quando o usuário clica em "criar no app" e confirma. A extensão não roda em nenhum outro site e não envia dados a nenhum outro servidor.
 
 **Uso de dados:** marcar informações financeiras e de pagamento, informações de autenticação e conteúdo do site. As três declarações finais continuam marcadas.
 
 ## Instruções de teste (até 500 caracteres)
 
-Runs only on web.appdobreno.com.br, a paid personal finance app, so no test account can be provided. Demo video: https://cap.so/s/7hh11sypdxghzm0. New: "análise" in the side menu reads the user's own tags and entries from the app's API (read only, existing session) and draws charts locally; nothing is sent elsewhere. Add form: save and add another, typed installments. Tags: saved combinations. Day panel: search, resize. Settings: currency symbol. See screenshots.
+Runs only on web.appdobreno.com.br, a paid personal finance app, so no test account can be provided. Demo video: https://cap.so/s/7hh11sypdxghzm0. New: "análise" in the side menu reads the user's own tags and entries from the app's API (read only, existing session) and draws charts locally; nothing is sent elsewhere. Add form: save and add another, typed installments. Tags: saved combinations. Day panel: search, resize. Settings: currency symbol. Horizonte: what-if scenarios. See screenshots.

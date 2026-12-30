@@ -1,6 +1,6 @@
 # Atalhos para o app do breno
 
-Extensão para Chrome e Firefox que acelera o lançamento de movimentações no [app do breno](https://web.appdobreno.com.br). Quase tudo nela só muda o comportamento das telas no seu navegador. A exceção é a **análise**, que lê suas tags, suas movimentações e a previsão de diário do próprio app, com a sua sessão, para montar a análise. Nada é gravado no app sem um clique seu e nada é enviado para fora.
+Extensão para Chrome e Firefox que acelera o lançamento de movimentações no [app do breno](https://web.appdobreno.com.br). Quase tudo nela só muda o comportamento das telas no seu navegador. As exceções são a **análise**, que lê suas tags, suas movimentações e a previsão de diário do próprio app, com a sua sessão, e as **simulações**, que leem os saldos, as tags e os cartões e só criam uma movimentação no app quando você confirma. Nada é gravado no app sem um clique seu e nada é enviado para fora.
 
 > Extensão **não oficial**, sem vínculo com o app do breno ou com a Escola do Breno.
 
@@ -64,6 +64,21 @@ Análise de tag:
 - Considera o que estava lançado na última vez em que você abriu o app neste navegador. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora. Com o computador dormindo, bloqueado ou parado às 07:00, o aviso espera você voltar.
 - Dia sem saída não gera aviso. Depois de 3 dias sem abrir o app, o aviso diz a data da última leitura.
 
+**7. simulações** (`simulations.js`)
+- No horizonte, a lista no topo troca entre **atual**, que é o app como ele é, e até 3 cenários seus. Abrir ou recarregar o app volta sempre para "atual".
+- Em um cenário, clicar em um dia abre a janela daquele dia: o saldo atual, o saldo no cenário e de onde vem a diferença (movimentações do dia, de dias anteriores ou impacto da previsão do diário).
+- **Movimentações:** uma de cada vez, quantas você quiser, com tipo, valor, descrição, tags e repetição. As repetições são as do app: mensal, semanal, diária ou parcelado, com ou sem fim. Apagar pede confirmação e, em uma repetição, pergunta como o app: somente esta, esta e as próximas ou todas. Editar vale para todas as vezes. A edição abre em uma janela própria, onde dá para mudar também o dia, dentro do horizonte. Enter adiciona ou salva. Tudo é salvo na hora; fechar com uma movimentação começada pede confirmação.
+- **Previsão do diário:** mude o valor por dia só daquele mês e só no cenário. Apagar o campo volta para o valor do app. Vale nos dias que ainda faltam, como no app, e o título do mês mostra o novo valor.
+- A tabela mostra os saldos simulados, com as cores do app. O dia com simulação ganha uma borda e a quantidade; tracejada quando é só repetição.
+- A última linha é a **diferença do atual**: quanto o saldo do fim de cada mês fica acima ou abaixo do que está no app. Ela acumula os meses anteriores; passe o mouse para ver a parte de cada um.
+- **Gasto com cartão:** escolha um dos seus cartões do app e a data passa a ser o vencimento da fatura, calculado pelo fechamento, como no app. Dá para trocar a fatura. O gasto sai do saldo nesse dia; sem cartão, no dia clicado.
+- Movimentações em que todas as tags estão como "ignorar" no saldo do app também não contam aqui.
+- **No topo do cenário:** o menor saldo e quantos dias ficam no vermelho, de hoje em diante, do atual para o cenário (em janela estreita, só o número do cenário). Vermelho é abaixo de zero. O "i" mostra os dois valores. Um cenário vazio não tem essas etiquetas.
+- **Sincronizar:** a seta circular lê os saldos de novo e mostra ao lado a hora da última leitura, se houver espaço. Serve para quando você lançou algo em outra aba ou no celular.
+- **Criar no app:** o ícone laranja de cada movimentação simulada a cria de verdade, com as repetições, depois de confirmar. As vezes que você apagou não são criadas; para isso, a repetição pode ir ao app em mais de um trecho. "criar todas no app" faz o mesmo com as do dia e "criar tudo no app", ao lado de "limpar tudo", com o cenário inteiro. Cada uma sai do cenário assim que o app confirma; se uma falhar, a criação para ali e as restantes continuam simuladas. Para editar ou apagar depois, volte para "atual" ou vá em saldos. A previsão do diário não vai para o app.
+- **limpar tudo** esvazia o cenário. Renomear, exportar e excluir ficam na lista de cenários, ao lado de cada um.
+- **exportar** salva o cenário escolhido em um arquivo, onde você escolher. **importar**, na lista de cenários, traz um ou vários arquivos de volta, inclusive em outro computador, até o limite de 3.
+
 ## Instalação
 
 **Pela Chrome Web Store:** [instale aqui](https://chromewebstore.google.com/detail/fbjobahiaeheodljjjfkmaanhmppddnj).
@@ -89,6 +104,7 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 
 - A análise busca suas tags, suas movimentações e a previsão de diário em `api.appdobreno.com.br`, a mesma API que o app usa, com a sessão que o app já guarda no seu navegador. Os dados ficam só na memória da aba do app, até você recarregá-la ou fechá-la. Ao reabrir a análise, ela lê tudo de novo por trás para conferir se há novidades. Nada é gravado no app.
 - Grupos, datas destacadas e preferências da análise ficam no armazenamento local da extensão, neste navegador. Não sincronizam entre dispositivos. Grupos, datas destacadas, tag escolhida e tags fora do diário médio são separados por conta do app: duas pessoas no mesmo navegador não veem as escolhas uma da outra.
+- Os cenários das simulações ficam no armazenamento local da extensão, neste navegador, separados por conta do app. Remover a extensão os apaga: exporte antes. O arquivo exportado é seu e tem as descrições, os valores e as tags que você simulou.
 - As combinações ficam no armazenamento do Chrome (`chrome.storage.sync`, chave `adbBundles`), com o nome e o identificador de cada tag. Acompanham o seu perfil do Chrome, não a sua conta no app.
 - Seus dados não são enviados para lugar nenhum além do próprio app. Detalhes em [PRIVACY.md](PRIVACY.md).
 - Trocar de instalação manual para a da Chrome Web Store (ou mover a pasta da instalação manual) começa com a lista de combinações vazia: o Chrome guarda os dados por instalação.
@@ -112,6 +128,7 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
 | `notifications.js`, `background.js`, `notify-permission.*` | o aviso das saídas do dia: a opção e a cópia local, o alarme das 07:00 e o pedido de permissão |
 | `columns.js` | nos saldos, as tooltips dos títulos das colunas, dos valores e dos dias, o botão de colapsar ou expandir tudo e a borda esquerda fixa ao colapsar ou expandir |
+| `simulations.js` | no horizonte, os cenários, a janela do dia, a linha da diferença, exportar e importar, e "criar no app" (o único pedido da extensão que grava no app) |
 | `toast-close.js` | o X que fecha os avisos do app |
 | `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
 | `whats-new.js` | aviso de que o menu tem a página "análise" e de que ela vem da extensão. Aparece até 3 vezes, em dias diferentes, até a pessoa abrir a análise |

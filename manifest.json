@@ -32,6 +32,7 @@
         "side-panel.js",
         "toast-close.js",
         "columns.js",
+        "simulations.js",
         "currency.js",
         "notifications.js",
         "tag-analysis.js",

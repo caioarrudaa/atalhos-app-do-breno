@@ -126,8 +126,8 @@
   }
   st.textContent = `
     #${ALL_ID} { margin-left: auto; flex: 0 0 auto; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid rgba(128,128,128,0.35); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
-    #${ALL_ID}:hover { background: rgba(128,128,128,0.15); }
+      border: 1px solid rgba(128,128,128,0.35); border-radius: 50%; background: transparent; color: var(--color-text-muted, #6C7179); cursor: pointer; }
+    #${ALL_ID}:hover { background: rgba(128,128,128,0.15); color: var(--color-text-primary, inherit); }
     #${ALL_ID}:focus-visible { outline: 2px solid rgb(255, 89, 23); outline-offset: 2px; }
     @media (max-width: 479px) { #${ALL_ID} { display: none; } }`;
   let due = 0;
