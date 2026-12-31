@@ -80,7 +80,8 @@
     save: svg(path('M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7zm-6 .670 2.590-2.580L17 11.500l-5 5-5-5 1.410-1.410L11 12.670V3h2z'), 20),
     open: svg(path('M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7zM11 6.830 8.410 9.410 7 8l5-5 5 5-1.410 1.410L13 6.830V16h-2z'), 20),
   };
-  const typeIcon = (t, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="${TYPES[t].d}" fill="${TYPES[t].color}"/></svg>`;
+  // 16 is the size the app draws them at. The glyph is a hole in the shape: the disc behind keeps it from taking the colour of a hover
+  const typeIcon = (t, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--color-bg-surface)"/><path fill-rule="evenodd" clip-rule="evenodd" d="${TYPES[t].d}" fill="${TYPES[t].color}"/></svg>`;
 
   // the app's icon for the daily forecast: the diário with a dotted edge
   const FORECAST_ICON = '<svg width="20" height="20" viewBox="0 0 16 16" fill="#EC4899" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C9.1025 7.98277e-08 10.1388 0.208334 11.1084 0.625C12.0779 1.04166 12.9271 1.61464 13.6562 2.34375C14.3853 3.07282 14.9583 3.92303 15.375 4.89453C15.7917 5.8662 16 6.90504 16 8.00977C16 9.11431 15.7916 10.1491 15.375 11.1143C14.9583 12.0795 14.3854 12.9271 13.6562 13.6562C12.9271 14.3854 12.0779 14.9583 11.1084 15.375C10.1388 15.7917 9.1025 16 8 16V14.5C9.80556 14.5 11.3406 13.8684 12.6045 12.6045C13.8684 11.3406 14.5 9.80556 14.5 8C14.5 6.19444 13.8684 4.6594 12.6045 3.39551C11.3406 2.13162 9.80555 1.5 8 1.5V0Z M5.49805 13.75C5.77705 13.7501 6.0137 13.8464 6.20801 14.0391C6.40245 14.2318 6.5 14.4686 6.5 14.748C6.49992 15.0271 6.40356 15.2637 6.21094 15.458C6.01816 15.6525 5.7814 15.75 5.50195 15.75C5.22295 15.7499 4.9863 15.6536 4.79199 15.4609C4.59755 15.2682 4.5 15.0314 4.5 14.752C4.50008 14.4729 4.59644 14.2363 4.78906 14.042C4.98184 13.8475 5.2186 13.75 5.49805 13.75Z M1.99805 10.75C2.27705 10.7501 2.5137 10.8464 2.70801 11.0391C2.90245 11.2318 3 11.4686 3 11.748C2.99992 12.0271 2.90356 12.2637 2.71094 12.458C2.51816 12.6525 2.2814 12.75 2.00195 12.75C1.72295 12.7499 1.4863 12.6536 1.29199 12.4609C1.09755 12.2682 1 12.0314 1 11.752C1.00008 11.4729 1.09644 11.2363 1.28906 11.042C1.48184 10.8475 1.7186 10.75 1.99805 10.75Z M8 4C10.2091 4 12 5.79086 12 8C12 10.2091 10.2091 12 8 12H5V4H8ZM7 10H8C9.10457 10 10 9.10457 10 8C10 6.89543 9.10457 6 8 6H7V10Z M0.998047 7C1.27705 7.00008 1.5137 7.09644 1.70801 7.28906C1.90245 7.48184 2 7.7186 2 7.99805C1.99992 8.27705 1.90356 8.5137 1.71094 8.70801C1.51816 8.90245 1.2814 9 1.00195 9C0.722947 8.99992 0.486298 8.90356 0.291992 8.71094C0.0975477 8.51816 2.44298e-08 8.2814 0 8.00195C7.80651e-05 7.72295 0.0964354 7.4863 0.289062 7.29199C0.48184 7.09755 0.718602 7 0.998047 7Z M1.99805 3.25C2.27705 3.25008 2.5137 3.34644 2.70801 3.53906C2.90245 3.73184 3 3.9686 3 4.24805C2.99992 4.52705 2.90356 4.7637 2.71094 4.95801C2.51816 5.15245 2.2814 5.25 2.00195 5.25C1.72295 5.24992 1.4863 5.15356 1.29199 4.96094C1.09755 4.76816 1 4.5314 1 4.25195C1.00008 3.97295 1.09644 3.7363 1.28906 3.54199C1.48184 3.34755 1.7186 3.25 1.99805 3.25Z M5.49805 0.25C5.77705 0.250078 6.0137 0.346436 6.20801 0.539062C6.40245 0.73184 6.5 0.968602 6.5 1.24805C6.49992 1.52705 6.40356 1.7637 6.21094 1.95801C6.01816 2.15245 5.7814 2.25 5.50195 2.25C5.22295 2.24992 4.9863 2.15356 4.79199 1.96094C4.59755 1.76816 4.5 1.5314 4.5 1.25195C4.50008 0.972948 4.59644 0.736298 4.78906 0.541992C4.98184 0.347548 5.2186 0.25 5.49805 0.25Z"/></svg>';
@@ -348,6 +349,7 @@
     for (const it of sc.itens) for (const o of timesOf(it, cells[0].day, cells.at(-1).day)) by.set(o.day, [...(by.get(o.day) || []), o]);
     const now = today();
     let moved = 0; // by the movements up to here
+    let count = 0; // how many of them
     let daily = 0; // by the changed forecast up to here
     const months = new Map();
     sums = new Map();
@@ -358,13 +360,15 @@
       // the app takes the forecast out of the days from tomorrow on
       const spared = day > now ? cents(forecast - dailyOf(sc, k)) : 0;
       const before = moved;
+      const earlier = count;
       moved = cents(moved + own);
+      count += items.filter((o) => effect(o.item)).length;
       daily = cents(daily + spared);
       const r = real.get(day);
       if (r === undefined) continue;
       const total = cents(moved + daily);
       const sim = cents(r + total);
-      sums.set(day, { real: r, sim, items, own, before, daily });
+      sums.set(day, { real: r, sim, items, own, before, earlier, daily });
       const m = months.get(k) || { month: k, own: 0, daily: sc.diario?.[k] };
       Object.assign(m, { own: cents(m.own + own + spared), total, real: r, sim });
       months.set(k, m);
@@ -432,7 +436,8 @@
       ...s.items.map(({ item, n }) => `• ${item.descricao || TYPES[item.tipo].label}: ${signedValue(item, symbol)}${item.rep ? ` (${repeatText(item, n)})` : ''}`)].join('\n'));
   });
   // where the difference of a day comes from
-  const reasons = (s) => [['Simuladas neste dia', s.own], ['Simuladas em dias anteriores', s.before], ['Impacto da previsão do diário', s.daily]].filter(([, v]) => v);
+  // movements that cancel each other out still count: their line says 0
+  const reasons = (s) => [['Simuladas neste dia', s.own, s.items.length], ['Simuladas em dias anteriores', s.before, s.earlier], ['Impacto da previsão do diário', s.daily, s.daily]].filter(([, , any]) => any);
   // in a scenario, a click on a day is ours: the app's panel does not open
   document.addEventListener('click', (e) => {
     const b = current() && e.target.closest?.(`${TABLE} ${CELL}`);
@@ -462,6 +467,12 @@
   }
   let infoOf = null;
   function closeInfo() { infoOf = null; document.getElementById('adb-s-tip')?.remove(); }
+  const GAP_INFO = [
+    'o saldo neste cenário menos o saldo atual, no fim deste dia.',
+    ['simuladas neste dia', 'o balanço das movimentações deste cenário que acontecem neste dia: tudo que entra menos tudo que sai.'],
+    ['simuladas em dias anteriores', 'o balanço de todas as movimentações deste cenário que acontecem antes deste dia. entre parênteses, quantas são.'],
+    ['impacto da previsão do diário', 'quanto você gasta a mais ou a menos por ter mudado a previsão do diário neste cenário, somando todos os dias até este.'],
+  ];
   const DELTA_INFO = [
 'quanto cada mês termina diferente do que está no app.',
     { key: [['up', 'acima do atual', 'sobra mais do que no app'], ['down', 'abaixo do atual', 'sobra menos do que no app'], ['same', 'igual ao atual', 'nada muda até o fim do mês']] },
@@ -482,6 +493,7 @@
     const i = layers.indexOf(layer);
     if (i < 0) return;
     layers.splice(i, 1);
+    closeInfo();
     layer.node.remove();
     if (layer.opener?.isConnected) layer.opener.focus({ preventScroll: true });
   }
@@ -490,8 +502,8 @@
     const top = layers.at(-1);
     if (!top) { if (e.key === 'Escape' && menuOpen) { e.stopPropagation(); closeMenu(true); } return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); top.close(); }
-    if (e.key === 'Tab') {
-      const all = [...top.node.querySelectorAll('button, input')].filter((n) => !n.disabled && n.offsetParent);
+    if (e.key === 'Tab' && !top.node.querySelector('[data-adb-confirm]')) { // that one keeps its own Tab
+      const all = [...(top.node.querySelector('#adb-bundle-editor') || top.node).querySelectorAll('button, input, [tabindex="0"]')].filter((n) => !n.disabled && n.offsetParent);
       const i = all.indexOf(document.activeElement);
       if (i < 0 || (e.shiftKey ? i === 0 : i === all.length - 1)) { e.preventDefault(); all.at(e.shiftKey ? -1 : 0)?.focus(); }
     }
@@ -515,6 +527,10 @@
   }
   const primary = (label, color, on) => { const b = h('button', { class: 'adb-s-main', on: { click: on } }, label); if (color) b.style.setProperty('--c', color); return b; };
   const plain = (label, on) => h('button', { class: 'adb-s-plain', on: { click: on } }, label);
+
+  const lead = (...kids) => h('p', { class: 'adb-s-lead' }, ...kids);
+  const points = (...list) => h('ul', { class: 'adb-s-points' }, ...list.filter(Boolean).map((x) => h('li', {}, ...[].concat(x))));
+  const fact = (k, v) => [`${k}: `, h('b', {}, v)];
 
   // run may return a promise that fails: the window stays, with the message
   function confirm({ title, text, yes, no: stay, busy = yes, color, danger, also = [], run }) {
@@ -757,7 +773,7 @@
   function askClear() {
     const sc = current();
     if (!sc) return;
-    confirm({ title: 'limpar tudo', text: `tudo o que foi simulado em "${sc.nome}" será apagado (${contentOf(sc)}). o cenário continua, vazio, e nada muda no app.`, yes: 'limpar tudo', danger: true,
+    confirm({ title: 'limpar tudo', text: [lead(`será apagado de "${sc.nome}"`), points(...contentOf(sc).split(' · ')), lead('ao limpar'), points('o cenário continua, vazio', 'nada muda no app')], yes: 'limpar tudo', danger: true,
       run: () => { sc.itens = []; sc.diario = {}; save(); paint(); toast('cenário limpo'); } });
   }
   function askDelete(sc) {
@@ -814,18 +830,26 @@
     if (!real || !tags) return toast('espere os saldos do cenário carregarem'); // without the tags it would create them bare
     const todo = [...items].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
     const total = todo.length;
-    const later = `após essa ação, para editar ou apagar ${total === 1 ? 'a movimentação' : 'as movimentações'}, volte para "atual" e abra o dia, ou vá em saldos.`;
     const [one] = todo;
     const t = TYPES[one.tipo];
     const rows = new Map(todo.map((it) => [it.id, h('li', {}, h('i', { html: typeIcon(it.tipo, 16) }),
       h('span', {}, h('b', {}, it.descricao || TYPES[it.tipo].label), h('small', {}, [dayLabel(it.data), repeatText(it)].filter(Boolean).join(' · '))), h('b', {}, signedValue(it)))]));
-    const many = Object.keys(sc.diario || {}).length && !day ? ' a previsão do diário simulada não vai para o app e continua no cenário.' : '';
+    const recap = h('ul', { class: 'adb-s-recap', tabindex: '0', 'aria-label': 'movimentações que serão criadas' }, ...rows.values());
+    const single = total === 1;
+    const after = [lead('ao criar'), points(
+      single ? 'passa a valer de verdade no app' : 'passam a valer de verdade no app',
+      single ? 'sai da simulação' : 'saem da simulação',
+      Object.keys(sc.diario || {}).length && !day && 'a previsão do diário simulada não vai para o app e continua no cenário',
+      'para editar ou apagar depois, volte para "atual" e abra o dia, ou vá em saldos')];
     confirm({
       title: total === 1 ? 'criar no app?' : day ? 'criar todas no app?' : 'criar tudo no app?',
       yes: total === 1 ? `criar ${t.label}` : `criar ${total} movimentações`, busy: 'criando...', color: '#FF5917',
       text: total === 1
-        ? [`"${one.descricao || t.label}", ${money(one.valor)}${one.rep ? ` ${repeatText(one)}, a partir de` : ', em'} ${dayLabel(one.data)}, passa a valer de verdade e sai da simulação.${many}`, later]
-        : [`${day ? `as ${total} movimentações simuladas em ${dayLabel(day)}` : `as ${total} movimentações de "${sc.nome}"`} passam a valer de verdade e saem da simulação.${many}`, h('ul', { class: 'adb-s-recap', tabindex: '0', 'aria-label': 'movimentações que serão criadas' }, ...rows.values()), later],
+        ? [lead(h('i', { html: typeIcon(one.tipo) }), one.descricao || t.label), points(
+          fact('valor', money(one.valor)),
+          one.rep && (one.rep.tipo === 'installments' ? fact('parcelas', repeatText(one).replace(/^em (\d+) parcelas/, '$1')) : fact('repetição', repeatText(one))),
+          fact(one.rep ? 'a partir de' : 'data', dayLabel(one.data))), ...after]
+        : [lead(day ? `${total} movimentações simuladas em ${dayLabel(day)}` : `${total} movimentações de "${sc.nome}"`), h('div', { class: 'adb-s-recapped' }, recap), ...after],
       run: async (progress) => {
         let made = 0;
         let part = false; // some of the times of the one that failed are already there
@@ -858,6 +882,8 @@
         toast(old ? 'criado no app. não deu para atualizar os saldos: recarregue a página' : pending.length > 1 || pending[0]?.rep ? 'movimentações criadas no app' : 'movimentação criada no app');
       },
     });
+    // a scrollbar that takes room takes it from the margin, not from the text
+    recap.style.paddingRight = `calc(var(--out) - ${recap.offsetWidth - recap.clientWidth}px)`;
   }
 
   // ---------- export and import ----------
@@ -1011,10 +1037,12 @@
   // ---------- a movement ----------
   let cardUsed = null; // the last card chosen here, for the next movement
   const noteOf = (it) => (ignored(it) ? 'as tags escolhidas não contam no saldo do dia' : '');
-  // The rows of the app's own form, in its order. editing: the movement to change, or none for a new one.
+  // The fields of the app's own form. editing: the movement to change, in the app's order, or none for a new one,
+  // in two lines: what it is (type, name, value), then how it repeats, its tags, card and bill.
   // The button and the error go wherever the window has its foot
   function movementForm({ sc, day, editing = null, done }) {
     let draft;
+    let lastField = null; // the field last written in
     let bought = day; // the day of the movement, or of the purchase when a card moves it to its bill
     const row = (html, label, on) => h('button', { class: 'adb-s-row', 'aria-label': label, on: { click: on } }, h('i', { html }), h('span'), h('i', { html: I.right }));
     const amount = h('input', { inputmode: 'decimal', autocomplete: 'off', placeholder: '0,00', maxlength: 14, 'aria-label': 'valor' });
@@ -1023,6 +1051,7 @@
       if (v !== draft.tipo) setCard(v === 'Cartao' ? lastCard() : null);
       draft.tipo = v;
       refresh();
+      (lastField?.offsetParent ? lastField : desc).focus({ preventScroll: true }); // back to where one was writing
     }));
     const desc = h('input', { maxlength: 80, autocomplete: 'off', 'aria-label': 'descrição' });
     const descRow = h('label', { class: 'adb-s-row' }, h('i', { html: I.write }), desc);
@@ -1036,7 +1065,7 @@
       refresh();
     }) } }, h('i', { html: I.calendar }), h('span'), h('small'), h('i', { html: I.right }));
     const dueRow = h('button', { class: 'adb-s-row', 'aria-label': 'vencimento', on: { click: () => pickDue(draft.data, cards?.find((c) => c.id === draft.cartao.id)?.vence, (v) => { draft.data = v; refresh(); }) } },
-      h('i', { html: I.calendar }), h('span', {}, 'vencimento da fatura'), h('small'), h('i', { html: I.right }));
+      h('i', { html: I.calendar }), h('span', {}, editing ? 'vencimento da fatura' : 'vencimento'), h('small'), h('i', { html: I.right }));
     const repeat = row(I.repeat, 'repetição', () => {
       const all = Object.entries(REPEATS).map(([value, x]) => ({ value, label: x.label, info: x.info }));
       if (draft.tipo === 'Cartao') all.unshift(all.pop()); // as the app does: a card is mostly for installments
@@ -1062,8 +1091,10 @@
     const each = h('p', { class: 'adb-s-note' });
     const formErr = h('p', { class: 'adb-s-err', role: 'alert' });
     const submit = primary('', '', () => send());
-    const node = h('div', { class: 'adb-s-form', role: 'group', 'aria-label': editing ? 'editar movimentação' : 'nova movimentação' }, editing ? null : h('h3', {}, 'nova movimentação'),
-      h('div', { class: 'adb-s-rows' }, amountRow, type, descRow, cardRow, dateRow, dueRow, repeat, until, timesRow, tagsRow), each, ...(editing ? [] : [formErr, submit]));
+    const node = h('div', { class: 'adb-s-form', role: 'group', 'aria-label': editing ? 'editar movimentação' : 'nova movimentação' }, editing ? null : h('h4', {}, 'nova movimentação'),
+      h('div', { class: 'adb-s-rows' }, ...(editing
+        ? [amountRow, type, descRow, cardRow, dateRow, dueRow, repeat, until, timesRow, tagsRow]
+        : [h('div', { class: 'adb-s-first' }, type, descRow, amountRow), h('div', { class: 'adb-s-second' }, repeat, until, timesRow, tagsRow, cardRow, dueRow)])), each, ...(editing ? [] : [formErr, submit]));
 
     // the card the app would suggest: the last one used, here or there
     const lastCard = () => {
@@ -1087,6 +1118,7 @@
     times.addEventListener('focus', () => times.select());
     times.addEventListener('input', () => { times.value = times.value.replace(/\D/g, ''); if (Number(times.value) >= MIN_TIMES) { draft.rep.vezes = Number(times.value); refresh(); } });
     times.addEventListener('blur', () => { if (draft?.rep?.vezes) times.value = String(draft.rep.vezes); });
+    node.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT') lastField = e.target; });
     // Enter adds, or saves
     node.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
@@ -1099,6 +1131,7 @@
     const original = editing && JSON.stringify(plainItem(editing, editing.valor)); // the same order of keys as build(): only the content counts
     const dirty = () => (editing ? JSON.stringify(build()) !== original : !!(draft.text || draft.descricao.trim() || draft.tags.length));
     function reset(tipo = 'Saida') {
+      lastField = null;
       bought = editing ? editing.cartao?.compra || editing.data : day;
       draft = editing ? { ...plainItem(editing, editing.valor), text: decimals.format(editing.valor), rep: editing.rep ? { ...editing.rep } : null } : { data: day, tipo, descricao: '', text: '', tags: [], rep: null };
       if (!editing && tipo === 'Cartao') setCard(lastCard());
@@ -1112,6 +1145,7 @@
       const set = (b, ...kids) => b.children[1].replaceChildren(...kids);
       type.firstChild.innerHTML = typeIcon(draft.tipo);
       set(type, t.label);
+      if (!editing) type.title = `tipo: ${t.label}`; // there only the icon shows
       desc.placeholder = t.label;
       const card = draft.tipo === 'Cartao';
       cardRow.hidden = !card;
@@ -1157,7 +1191,7 @@
       if (!sums.get(day)?.items.some((o) => o.item.id === it.id)) toast(`${editing ? 'salva' : 'adicionada'} em ${dayLabel(it.data)}${it.cartao ? ', no vencimento da fatura' : ''}`);
     }
     // far enough down to see the next fields too
-    const focus = (scroll = true) => { amount.focus({ preventScroll: true }); if (scroll) (node.offsetHeight <= node.closest('.adb-s-body').clientHeight ? node : descRow).scrollIntoView({ block: 'nearest' }); };
+    const focus = (scroll = true) => { (editing ? amount : desc).focus({ preventScroll: true }); if (scroll) (node.offsetHeight <= node.closest('.adb-s-body').clientHeight ? node : descRow.parentNode).scrollIntoView({ block: 'nearest' }); };
     // what was typed and not added is only lost on purpose
     const guard = (go) => (dirty() ? confirm({
       title: editing ? 'descartar alterações?' : 'descartar movimentação?', yes: 'descartar', no: 'continuar editando', danger: true, run: go,
@@ -1177,6 +1211,7 @@
   }
 
   // ---------- the day ----------
+  let hadOpen = false; // the app's movements showing: as left, from one day to the next, until the page is left
   function openDay(day, opener) {
     const sc = current();
     if (!sc) return;
@@ -1190,11 +1225,12 @@
     w.card.classList.add('adb-s-day');
     const sum = h('div', { class: 'adb-s-sum' });
     const why = h('dl', { class: 'adb-s-why' });
-    const result = h('dl');
+    // made once: the list around it is drawn again at each change
     const list = h('ul', { class: 'adb-s-list' });
     const had = h('div', { class: 'adb-s-had' });
     const createAll = h('button', { class: 'adb-s-create', title: 'Criar no app todas as movimentações simuladas neste dia', on: { click: () => create(items().map((o) => o.item)) } }, h('i', { html: I.create }), 'criar todas no app');
-    const title = h('div', { class: 'adb-s-title' }, h('h3', {}, 'simulação'), createAll);
+    const title = h('div', { class: 'adb-s-title' }, h('h4', {}, 'movimentações'), createAll);
+    const moves = h('div', { class: 'adb-s-moves' }, title, h('div', { class: 'adb-s-sheetlike' }, list));
 
     // ----- the daily forecast of this month, only in this scenario -----
     let timer = 0;
@@ -1231,22 +1267,25 @@
       const chip = (label, n) => { const c = h('span', { class: 'adb-s-chip' }, h('small', {}, label), h('b', {}, money(n))); c.style.background = `var(--color-balance-${tone(n)})`; return c; };
       sum.replaceChildren(chip('saldo atual', s.real), h('i', { html: I.arrow }), chip('saldo neste cenário', s.sim));
       const all = reasons(s);
-      why.replaceChildren(h('dt', {}, 'diferença entre os saldos'), h('dd', {}, signed(cents(s.sim - s.real))), ...all.flatMap(([k, v]) => {
+      // the "i" explains only the lines on screen
+      const [gap, ...parts] = GAP_INFO;
+      const gapInfo = info('diferença entre os saldos', [gap, ...parts.filter(([name]) => all.some(([k]) => k.toLowerCase() === name))]);
+      why.replaceChildren(h('dt', {}, 'diferença entre os saldos', gapInfo), h('dd', {}, signed(cents(s.sim - s.real))), ...all.flatMap(([k, v]) => {
         const past = k.includes('anteriores') ? [...sums].filter(([d]) => d < day).flatMap(([d, x]) => x.items.filter((o) => effect(o.item)).map((o) => `${dayLabel(d)}: ${o.item.descricao || TYPES[o.item.tipo].label}, ${signedValue(o.item, symbol)}`)) : [];
         const tip = k.startsWith('Impacto') ? `Diferença para o diário previsto no app, somada até ${dayLabel(day)}` : past.length ? past.slice(-12).join('\n') + (past.length > 12 ? `\ne mais ${past.length - 12} antes` : '') : undefined;
-        // the usual case, one movement, is told right there
-        const more = past.length === 1 ? ` (${past[0].split(':')[0]})` : past.length ? ` (${past.length})` : '';
+        const more = past.length ? ` (${past.length})` : '';
         return [h('dt', { title: tip }, k.toLowerCase() + more), h('dd', { title: tip }, signed(v))];
       }));
-      why.hidden = !all.length;
+      why.parentNode.hidden = !all.length;
       dailyApp.textContent = `diário previsto no app: ${money(forecast)}`;
       const now = items();
+      moves.hidden = !now.length;
       createAll.hidden = now.length < 2; // for a single one there is its own icon
       list.replaceChildren(...now.map(drawRow));
       drawHad();
     }
 
-    // ----- the day by type: what is in the app, only to look at, and what this scenario adds -----
+    // ----- the day by type: only what is in the app, and only to look at. What the scenario adds is in the simulation -----
     const opened = new Set(); // the types with the app's movements showing
     const KINDS = [['Entrada', 'entradas'], ['Saida', 'saídas'], ['Diario', 'diário'], ['Cartao', 'cartão de crédito'], ['Economia', 'economias']];
     function drawHad() {
@@ -1267,28 +1306,28 @@
         const mine = now.list?.filter((m) => m.tipo === tipo) || [];
         const extra = tipo === 'Diario' ? planned : 0;
         const app = cents(sign * (sum[tipo] + extra));
-        // another forecast in the scenario is a simulation too
-        const sim = cents(items().reduce((t, { item }) => t + (item.tipo === tipo ? effect(item) : 0), 0) - (tipo === 'Diario' && ahead ? dailyOf(sc, month) - forecast : 0));
-        return { tipo, label, sign, mine, extra, app, sim };
+        return { tipo, label, sign, mine, extra, app };
       });
-      const add = (k) => cents(cols.reduce((t, c) => t + c[k], 0));
       const focused = had.contains(document.activeElement) && document.activeElement.dataset.type;
       const again = now.error && h('p', { class: 'adb-s-again', role: 'status' }, `${now.error}. `, h('button', { on: { click: () => { entered.delete(day); drawHad(); form.focus(false); } } }, 'tentar de novo'));
-      had.replaceChildren(h('div', { class: 'adb-s-type adb-s-cols' }, h('h3', {}, 'movimentações deste dia'), h('span', {}, 'no app'), h('span', {}, 'simulado'), h('span', {}, 'total')), ...cols.flatMap(({ tipo, label, sign, mine, extra, app, sim }) => {
-        const line = (name, v, more = []) => h('li', {}, h('div', { class: 'adb-s-what' }, h('span', {}, name), ...more), h('span', {}, signed(sign * v)));
-        const lines = [...(extra ? [line('previsão do diário', extra)] : []), ...mine.map((m) => {
+      // closed, the line still tells what is inside: the total of each type that has any
+      const some = cols.filter((c) => c.app);
+      const peek = hadOpen ? h('small', {}, 'no app') : h('span', { class: 'adb-s-peek' }, ...(some.length ? some.map((c) => h('span', { title: c.label }, h('i', { html: typeIcon(c.tipo, 14) }), signed(c.app))) : ['nada no app']));
+      const top = h('h3', {}, h('button', { class: 'adb-s-type adb-s-cols', 'data-type': 'dia', title: hadOpen ? 'Recolher' : 'Expandir', 'aria-expanded': String(hadOpen), on: { click: () => { hadOpen = !hadOpen; drawHad(); } } }, h('span', {}, 'movimentações deste dia'), peek, h('i', { class: 'adb-s-turn', html: I.down })));
+      had.replaceChildren(top, ...(hadOpen ? cols : []).map(({ tipo, label, sign, mine, extra, app }) => {
+        const line = (name, v, more = [], html) => h('li', {}, h('div', { class: 'adb-s-what' }, h('span', {}, html ? h('i', { html }) : null, name), ...more), h('span', {}, signed(sign * v)));
+        const lines = [...(extra ? [line('previsão do diário', extra, [], FORECAST_ICON)] : []), ...mine.map((m) => {
           const chips = known(m).map((x) => { const c = h('em', {}, x.nome); c.style.background = tagColor(x.cor); return c; });
           return line(m.descricao || TYPES[tipo].label, m.valor, [chips.length ? h('span', { class: 'adb-s-chips' }, ...chips) : null, noteOf(m) ? h('small', {}, noteOf(m)) : null].filter(Boolean));
         })];
         if (sum[tipo] && !now.list && !now.error) lines.push(h('li', {}, h('small', { role: 'status' }, 'carregando...')));
         const on = lines.length > 0 && opened.has(tipo);
         const sub = [extra ? 'previsão' : '', mine.length ? countOf(mine.length) : ''].filter(Boolean).join(' + ');
-        const cells = [h('i', { html: typeIcon(tipo) }), h('span', {}, label, sub ? h('small', {}, sub) : null), h('span', { 'data-zero': app ? undefined : '' }, signed(app)), h('span', { 'data-zero': sim ? undefined : '' }, sim ? signed(sim) : '–'), h('b', { 'data-zero': cents(app + sim) ? undefined : '' }, signed(cents(app + sim)))];
-        return [lines.length ? h('button', { class: 'adb-s-type', 'data-type': tipo, 'aria-expanded': String(on), on: { click: () => { if (!opened.delete(tipo)) opened.add(tipo); drawHad(); } } }, ...cells, h('i', { class: 'adb-s-turn', html: I.down })) : h('div', { class: 'adb-s-type', 'data-type': tipo }, ...cells),
-          on ? h('ul', { class: 'adb-s-detail', 'data-of': tipo }, ...lines) : null].filter(Boolean);
-      }), again || '');
+        const cells = [h('i', { html: typeIcon(tipo) }), h('span', {}, label, sub ? h('small', {}, sub) : null), h('b', { 'data-zero': app ? undefined : '' }, signed(app))];
+        return h('div', { class: 'adb-s-group' }, lines.length ? h('button', { class: 'adb-s-type', 'data-type': tipo, 'aria-expanded': String(on), on: { click: () => { if (!opened.delete(tipo)) opened.add(tipo); drawHad(); } } }, ...cells, h('i', { class: 'adb-s-turn', html: I.down })) : h('div', { class: 'adb-s-type', 'data-type': tipo }, ...cells),
+          on ? h('ul', { class: 'adb-s-detail', 'data-of': tipo }, ...lines) : null);
+      }), (hadOpen && again) || '');
       if (focused) had.querySelector(`button[data-type="${focused}"]`)?.focus({ preventScroll: true });
-      result.replaceChildren(...[['resultado do dia', cents(add('app') + add('sim'))], ['no app', add('app')], ['simulado', add('sim')]].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, signed(v))]));
     }
 
     function drawRow({ item, n }) {
@@ -1321,7 +1360,7 @@
 
     // the balances stay on top, out of the scroll: they answer to each change. Then the day, the simulation and what comes out of it
     w.card.insertBefore(sum, w.body);
-    w.body.append(had, h('section', { class: 'adb-s-mine' }, title, h('div', { class: 'adb-s-sheetlike' }, dailyBox, list), form.node), h('section', { class: 'adb-s-res' }, result, why));
+    w.body.append(had, h('section', { class: 'adb-s-sim' }, h('h3', {}, 'simulação'), h('div', { class: 'adb-s-mine' }, h('div', { class: 'adb-s-sheetlike' }, dailyBox), moves, form.node)), h('section', { class: 'adb-s-res' }, why));
     w.foot.remove(); // the button is of the new movement, not of the whole window
     draw();
     form.focus(false); // the numbers of the day stay in sight
@@ -1403,20 +1442,25 @@
     const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const chosen = new Set(known(r).map((t) => t.id));
     const sorted = [...tags.values()].sort((a, b) => chosen.has(b.id) - chosen.has(a.id) || a.nome.localeCompare(b.nome, 'pt-BR'));
-    const box = h('div', { class: 'adb-s-scroll' });
+    // Named and marked as the app's own picker, so that bundles.js adds the combinations here too
+    const say = (t) => `${chosen.has(t.id) ? 'Remover' : 'Selecionar'} tag ${t.nome}`;
+    const rows = sorted.map((t) => {
+      const mark = h('i', { class: 'adb-s-flag' });
+      mark.style.background = tagColor(t.cor);
+      const b = h('button', { class: 'adb-s-opt', 'data-adb-id': t.id, 'aria-label': say(t), 'aria-pressed': String(chosen.has(t.id)), on: { click: () => {
+        if (!chosen.delete(t.id)) chosen.add(t.id);
+        b.setAttribute('aria-pressed', String(chosen.has(t.id)));
+        b.setAttribute('aria-label', say(t));
+      } } }, mark, h('span', {}, h('b', {}, t.nome)), h('i', { class: 'adb-s-box', html: I.check }));
+      return b;
+    });
+    const none = h('p', { class: 'adb-s-none' }, tags.size ? 'nenhuma tag encontrada' : 'nenhuma tag criada');
+    const box = h('div', { class: 'adb-s-scroll' }, ...rows, none);
     const input = h('input', { placeholder: 'filtrar tags', autocomplete: 'off', 'aria-label': 'Filtrar tags da simulação' });
     const draw = () => {
       const q = norm(input.value.trim());
-      const hits = sorted.filter((t) => norm(t.nome).includes(q));
-      box.replaceChildren(...(hits.length ? hits.map((t) => {
-        const mark = h('i', { class: 'adb-s-flag' });
-        mark.style.background = tagColor(t.cor);
-        const b = h('button', { class: 'adb-s-opt', 'aria-pressed': String(chosen.has(t.id)), on: { click: () => {
-          if (!chosen.delete(t.id)) chosen.add(t.id);
-          b.setAttribute('aria-pressed', String(chosen.has(t.id)));
-        } } }, mark, h('span', {}, h('b', {}, t.nome)), h('i', { class: 'adb-s-box', html: I.check }));
-        return b;
-      }) : [h('p', { class: 'adb-s-none' }, tags.size ? 'nenhuma tag encontrada' : 'nenhuma tag criada')]));
+      sorted.forEach((t, k) => { rows[k].hidden = !norm(t.nome).includes(q); });
+      none.hidden = rows.some((b) => !b.hidden);
     };
     const ok = primary('salvar', '', () => {
       r.tags = sorted.filter((t) => chosen.has(t.id)).map((t) => ({ id: t.id, nome: t.nome }));
@@ -1424,8 +1468,13 @@
       onSave();
     });
     input.addEventListener('input', draw);
-    const layer = sheet(h('div', { class: 'adb-s-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tags da simulação' }, h('div', { class: 'adb-s-cap' }, 'tags'),
+    const layer = sheet(h('div', { class: 'adb-s-sheet adb-s-tags', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Selecionar tags' }, h('div', { class: 'adb-s-cap' }, 'tags'),
       h('label', { class: 'adb-s-find' }, h('i', { html: I.search }), input), box, h('div', { class: 'adb-s-end' }, ok)));
+    // over the tags, "gerir combinações" and its "apagar": one step back at a time
+    layer.close = () => {
+      const back = layer.node.querySelector('[data-adb-confirm] [aria-label="fechar"]') || layer.node.querySelector('#adb-bundle-editor [aria-label="voltar"]');
+      if (back) back.click(); else dropLayer(layer);
+    };
     draw();
     input.focus();
   }
@@ -1463,7 +1512,7 @@ header:has(> #${BAR}) > :last-child { grid-area: 1 / 3; }
 .adb-s-fact b[data-is="red"] { color: #E62D2D; }
 .adb-s-info { display: inline-flex; flex-shrink: 0; margin-left: 4px; border-radius: 50%; color: var(--color-text-muted); cursor: help; }
 .adb-s-info:hover, .adb-s-info:focus-visible { color: var(--color-text-primary); }
-#adb-s-tip { position: fixed; z-index: 60; box-sizing: border-box; width: min(320px, calc(100vw - 16px)); padding: 14px 16px; border: 1px solid var(--border-hairline); border-radius: 12px; background: var(--color-bg-surface); color: var(--color-text-primary); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); font-size: 13px; line-height: 18px; font-weight: 500; pointer-events: none; }
+#adb-s-tip { position: fixed; z-index: 95; box-sizing: border-box; width: min(380px, calc(100vw - 16px)); text-wrap: pretty; padding: 14px 16px; border: 1px solid var(--border-hairline); border-radius: 12px; background: var(--color-bg-surface); color: var(--color-text-primary); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); font-size: 13px; line-height: 18px; font-weight: 500; pointer-events: none; }
 #adb-s-tip > b { font-size: 14px; }
 #adb-s-tip p { margin: 10px 0 0; }
 #adb-s-tip strong { display: block; }
@@ -1559,41 +1608,45 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-chip b { font-size: 16px; line-height: 24px; font-weight: 700; }
 [data-adb-sim-ui] [hidden] { display: none; }
 .adb-s-day .adb-s-what small:empty { display: none; }
-.adb-s-res dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin: 0; font-size: 14px; line-height: 20px; }
+.adb-s-res dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 0; margin: 0; font-size: 14px; line-height: 20px; }
 .adb-s-res dl dd { font-weight: 500; }
 .adb-s-res dl :is(dt, dd):nth-child(-n+2) { margin-bottom: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--border-hairline); color: var(--color-text-primary); font-size: 16px; line-height: 24px; font-weight: 700; }
 .adb-s-res dl dt { color: var(--color-text-muted); }
-.adb-s-res dl dd { margin: 0; text-align: right; }
+.adb-s-res .adb-s-info { margin-left: 6px; vertical-align: -3px; }
+.adb-s-res .adb-s-info svg { width: 16px; height: 16px; }
+.adb-s-res dl dd { margin: 0; padding-left: 16px; text-align: right; }
 .adb-s-day { max-width: 1000px; }
 .adb-s-day > .adb-s-head { border-bottom: 0; padding-bottom: 12px; }
 .adb-s-day > .adb-s-sum { align-items: center; padding: 0 32px 16px; border-bottom: 1px solid var(--border-hairline); }
 .adb-s-sum > i { display: flex; }
 .adb-s-sum > i svg { width: 20px; height: 20px; }
-.adb-s-day > .adb-s-body { display: grid; gap: 28px; padding-top: 20px; }
+.adb-s-day > .adb-s-body { display: grid; gap: 20px; padding-top: 16px; }
 .adb-s-day > .adb-s-body > * { min-width: 0; }
-.adb-s-type { width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) 120px 120px 128px 20px; align-items: center; gap: 0 8px; min-height: 44px; padding: 4px 0; border: 0; border-top: 1px solid var(--border-hairline); background: none; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; }
-button.adb-s-type { cursor: pointer; }
+.adb-s-type { box-sizing: border-box; width: calc(100% + 24px); display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 20px; align-items: center; gap: 0 8px; min-height: 40px; margin: 0 -12px; padding: 4px 12px; border: 0; border-radius: 8px; background: none; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; }
+button.adb-s-type { cursor: pointer; transition: background 160ms ease; }
 button.adb-s-type:hover { background: var(--color-bg-subtle); }
+.adb-s-group { border-top: 1px solid var(--border-hairline); }
 .adb-s-type > i { display: flex; }
-.adb-s-type > i + span { font-size: 16px; line-height: 24px; text-align: left; }
+.adb-s-type > i + span { text-align: left; }
 .adb-s-type small { margin-left: 8px; color: var(--color-text-muted); }
-.adb-s-type > :nth-child(n+3) { white-space: nowrap; }
-.adb-s-type:not(.adb-s-cols) > :nth-child(4):not([data-zero]) { color: #C8420B; font-weight: 700; }
-.adb-s-day .adb-s-type b { font-size: 16px; line-height: 24px; }
-.adb-s-type > [data-zero] { color: var(--color-text-muted); font-weight: 500; }
-.adb-s-day .adb-s-type b[data-zero] { font-weight: 500; }
-.adb-s-cols { min-height: 32px; border-top: 0; }
-.adb-s-cols > h3 { grid-column: 1 / 3; text-align: left; }
-.adb-s-day .adb-s-cols > span { color: var(--color-text-muted); font-size: 12px; line-height: 16px; font-weight: 500; }
+.adb-s-type > b { white-space: nowrap; }
+.adb-s-day .adb-s-type > [data-zero] { color: var(--color-text-muted); font-weight: 500; }
+.adb-s-had .adb-s-cols { grid-template-columns: auto minmax(0, 1fr) 20px; gap: 4px 12px; min-height: 32px; }
+.adb-s-cols[aria-expanded="false"] { min-height: 44px; border: 1px solid var(--border-hairline); padding: 4px 11px; }
+.adb-s-peek { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; color: var(--color-text-muted); font-size: 13px; line-height: 18px; }
+.adb-s-peek > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.adb-s-peek i { display: flex; }
+.adb-s-had > h3 { font-weight: 500; }
+.adb-s-cols > span:first-child { font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; text-align: left; }
 .adb-s-turn { color: var(--color-text-muted); transition: transform 160ms ease; }
 [aria-expanded="true"] > .adb-s-turn { transform: rotate(180deg); }
 .adb-s-mine { padding: 16px; border-radius: 24px; background: var(--color-bg-subtle); }
 .adb-s-sheetlike { padding: 0 16px; border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--color-bg-surface); }
-.adb-s-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 32px; }
 [data-adb-sim-ui] .adb-s-again { margin: 0; padding: 8px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; line-height: 20px; color: var(--color-text-muted); }
 .adb-s-again button { padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
-.adb-s-detail { margin: 0 28px 12px; padding: 8px 16px; border-radius: 8px; background: var(--color-bg-subtle); list-style: none; font-size: 14px; line-height: 20px; font-weight: 500; }
-.adb-s-detail li { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; color: var(--color-text-muted); }
+.adb-s-detail { margin: 0; padding: 0 28px 8px 24px; list-style: none; font-size: 13px; line-height: 20px; font-weight: 500; }
+.adb-s-detail li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; color: var(--color-text-muted); }
+.adb-s-detail .adb-s-what:has(.adb-s-chips) { flex-flow: row wrap; align-items: center; gap: 4px 8px; }
 .adb-s-detail li > span { flex-shrink: 0; white-space: nowrap; }
 .adb-s-daily { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .adb-s-daily > div { flex: 1; min-width: 0; }
@@ -1603,21 +1656,20 @@ button.adb-s-type:hover { background: var(--color-bg-subtle); }
 .adb-s-day small { font-size: 12px; line-height: 16px; font-weight: 500; }
 .adb-s-daily small, .adb-s-what small { color: var(--color-text-muted); }
 .adb-s-day .adb-s-chip b { font-size: 16px; line-height: 24px; }
-.adb-s-day h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; }
+.adb-s-day h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; }
 .adb-s-list { margin: 0; padding: 0; list-style: none; }
 .adb-s-list > li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-hairline); }
 .adb-s-list > li[aria-current] { opacity: .5; }
 .adb-s-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .adb-s-side { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
-.adb-s-list .adb-s-side { margin: -6px 0; }
+.adb-s-list .adb-s-side { margin: -4px 0; }
 .adb-s-side > div { display: flex; align-items: center; }
 .adb-s-chips { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
-.adb-s-chips em { max-width: 160px; padding: 2px 8px; overflow: hidden; border-radius: 4px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-style: normal; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.adb-s-day .adb-s-form { scroll-margin-bottom: 24px; margin-top: 12px; }
+.adb-s-chips em { box-sizing: border-box; max-width: 100%; padding: 2px 8px; overflow: hidden; border-radius: 4px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-style: normal; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.adb-s-day .adb-s-form { scroll-margin-bottom: 24px; margin-top: 16px; }
 .adb-s-day .adb-s-form .adb-s-rows { background: var(--color-bg-surface); }
 .adb-s-day .adb-s-form .adb-s-main { width: 100%; margin-top: 12px; }
 .adb-s-day > .adb-s-body { padding-bottom: 24px; }
-.adb-s-day .adb-s-form h3 { margin: 0 0 8px; font-size: 14px; line-height: 20px; letter-spacing: 0; }
 [data-adb-sim-ui] .adb-s-form p { margin: 8px 0 0; }
 .adb-s-rows { overflow: hidden; border: 1px solid var(--border-hairline); border-radius: 16px; }
 .adb-s-row { box-sizing: border-box; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--border-hairline); background: none; color: var(--color-text-primary); font-size: 16px; line-height: 24px; font-weight: 500; text-align: left; }
@@ -1659,15 +1711,29 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
 .adb-s-money input { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; line-height: 20px; font-weight: 700; text-align: right; }
 .adb-s-money input:disabled { opacity: .5; }
 .adb-s-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
-.adb-s-mine > .adb-s-title { margin-bottom: 12px; }
-.adb-s-mine .adb-s-list > li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 12px; border-top: 1px solid var(--border-hairline); border-bottom: 0; }
+.adb-s-sim > h3 { margin-bottom: 12px; }
+.adb-s-moves { margin-top: 16px; }
+.adb-s-moves > .adb-s-title { margin-bottom: 8px; }
+.adb-s-day h4 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; }
+.adb-s-day .adb-s-form > h4 { margin-bottom: 8px; }
+.adb-s-detail .adb-s-what > span > i { display: inline-flex; margin-right: 6px; vertical-align: -2px; }
+.adb-s-detail .adb-s-what > span > i svg { width: 14px; height: 14px; }
+.adb-s-mine .adb-s-list > li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 2px 8px; border-top: 1px solid var(--border-hairline); border-bottom: 0; }
+.adb-s-mine .adb-s-list > li:first-child { border-top: 0; }
 .adb-s-mine .adb-s-list .adb-s-what { display: contents; }
 .adb-s-mine .adb-s-list .adb-s-what > :not(b) { grid-column: 2 / -1; }
 .adb-s-mine .adb-s-list .adb-s-what > b { overflow-wrap: anywhere; }
-.adb-s-day .adb-s-list b { font-size: 16px; line-height: 24px; }
+.adb-s-day .adb-s-list b { font-size: 14px; line-height: 24px; }
 .adb-s-list > li > i { height: 24px; align-items: center; }
 .adb-s-mine .adb-s-list .adb-s-side { grid-area: 1 / 3; }
-.adb-s-recap { max-height: 216px; margin: 8px 0; padding: 0; overflow-y: auto; list-style: none; border: solid var(--border-hairline); border-width: 1px 0; font-size: 14px; line-height: 20px; }
+.adb-s-body > .adb-s-lead { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-weight: 700; }
+.adb-s-lead > i { display: flex; flex-shrink: 0; }
+.adb-s-points { margin: 0 0 16px; padding: 0 0 0 20px; list-style: disc; font-size: 14px; line-height: 20px; font-weight: 500; overflow-wrap: anywhere; }
+.adb-s-points li { margin: 4px 0; padding: 0; }
+.adb-s-points li::marker { color: var(--color-text-muted); }
+.adb-s-points b { font-weight: 700; }
+.adb-s-recapped { --out: 24px; margin: 8px 0 16px; border: solid var(--border-hairline); border-width: 1px 0; }
+.adb-s-recap { max-height: 216px; margin: 0 calc(-1 * var(--out)) 0 0; padding: 0 var(--out) 0 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; font-size: 14px; line-height: 20px; }
 .adb-s-recap li { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
 .adb-s-recap li + li { border-top: 1px solid var(--border-hairline); }
 .adb-s-recap i { display: flex; flex-shrink: 0; }
@@ -1678,12 +1744,15 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
 .adb-s-icon.adb-s-orange { color: #FF5917; }
 .adb-s-create i { display: flex; }
 .adb-s-create svg { width: 16px; height: 16px; }
-.adb-s-create { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; height: 30px; padding: 0 14px; border: 2px solid #FF5917; border-radius: 999px; background: none; color: #FF5917; font-size: 14px; line-height: 20px; font-weight: 700; cursor: pointer; }
-.adb-s-create:hover { background: rgba(255, 89, 23, .1); }
+.adb-s-create { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; height: 30px; padding: 0 14px; border: 2px solid #FF5917; border-radius: 999px; background: var(--color-bg-surface); color: #FF5917; font-size: 14px; line-height: 20px; font-weight: 700; cursor: pointer; }
+.adb-s-create:hover { background: color-mix(in srgb, #FF5917 10%, var(--color-bg-surface)); }
 .adb-s-create:disabled { opacity: .35; cursor: not-allowed; background: none; }
 .adb-s-sheet { width: min(100%, 368px); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; overflow: hidden; }
 .adb-s-sheet .adb-s-opt { flex-shrink: 0; }
 .adb-s-scroll { min-height: 0; max-height: 320px; overflow-y: auto; }
+.adb-s-tags .adb-s-scroll { max-height: 440px; }
+.adb-s-tags:has(#adb-bundle-editor) { height: min(560px, calc(100dvh - 48px)); }
+.adb-s-tags [hidden] { display: none; }
 .adb-s-find { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border-hairline); }
 .adb-s-find input { flex: 1; min-width: 0; height: 24px; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; font-weight: 500; }
 .adb-s-flag { width: 20px; height: 16px; border-radius: 3px 0 0 3px; clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%); }
@@ -1696,28 +1765,41 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
 .adb-s-facts[data-tight] .adb-s-fact .adb-s-was { display: none; }
 @media (max-width: 1200px) { .adb-s-facts { display: none; } }
 @media (max-width: 1100px) { header:has(> #${BAR}) { gap: 8px; } .adb-s-pill { min-width: 150px; } }
-/* the app's own form, lying down: the same fields and icons, side by side. What only some need (card, bill, end, times) goes to a second line */
-@media (min-width: 901px) {
-  .adb-s-day .adb-s-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
-  .adb-s-day .adb-s-form > * { grid-column: 1 / -1; }
-  .adb-s-day .adb-s-form > .adb-s-rows { grid-area: 2 / 1; display: flex; flex-wrap: wrap; }
-  .adb-s-day .adb-s-form > .adb-s-main { grid-area: 2 / 2; align-self: start; width: auto; min-height: 54px; margin: 0; border-radius: 16px; }
-  .adb-s-day .adb-s-rows > * { order: 2; width: auto; flex: 0 0 auto; border-bottom: 0; border-right: 1px solid var(--border-hairline); font-size: 14px; }
-  .adb-s-day .adb-s-rows > :is([aria-label="tipo"], [aria-label="repetição"], [aria-label="tags"], label) { order: 0; }
-  .adb-s-day .adb-s-rows > [aria-label="tags"] { border-right: 0; }
-  .adb-s-day .adb-s-rows > .adb-s-value { flex: 0 0 172px; }
-  .adb-s-day .adb-s-rows > label:not(.adb-s-value) { flex: 1 1 110px; }
-  .adb-s-day .adb-s-rows > * { padding: 12px; }
-  .adb-s-day .adb-s-rows > label:focus-within { box-shadow: inset 0 -2px 0 var(--color-text-primary); }
-  .adb-s-day .adb-s-rows input { font-size: 14px; }
-  .adb-s-day .adb-s-rows > .adb-s-value :is(span, input) { font-size: 18px; }
-  .adb-s-day .adb-s-rows > button > i:last-child { display: none; }
-  .adb-s-day .adb-s-rows::after { content: ""; order: 1; flex: 0 0 100%; border-top: 1px solid var(--border-hairline); margin-bottom: -1px; }
-  .adb-s-day .adb-s-rows > [aria-label="tags"]:has(.adb-s-chips) { order: 3; flex: 1 1 200px; }
+/* the new movement, in two lines: type, name and value; then repetition, tags, card and bill */
+.adb-s-day .adb-s-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; }
+.adb-s-day .adb-s-form > * { grid-column: 1 / -1; }
+.adb-s-day .adb-s-form > .adb-s-note { grid-area: 3 / 1; margin-top: 12px; }
+.adb-s-day .adb-s-form > .adb-s-err { grid-row: 4; }
+.adb-s-day .adb-s-form > .adb-s-main { grid-area: 3 / 2; width: auto; min-width: 160px; margin-top: 12px; }
+.adb-s-first, .adb-s-second { display: flex; }
+.adb-s-first { border-bottom: 1px solid var(--border-hairline); }
+.adb-s-second { flex-wrap: wrap; margin: 0 -1px -1px 0; }
+.adb-s-day .adb-s-rows .adb-s-row { width: auto; min-height: 48px; flex: 0 0 auto; padding: 8px 12px; border: 0; font-size: 14px; line-height: 20px; }
+.adb-s-day .adb-s-first > .adb-s-row + .adb-s-row { border-left: 1px solid var(--border-hairline); }
+.adb-s-day .adb-s-second > .adb-s-row { flex: 1 1 auto; border: solid var(--border-hairline); border-width: 0 1px 1px 0; }
+.adb-s-day .adb-s-first > button.adb-s-row { width: 48px; justify-content: center; }
+.adb-s-first > [aria-label="tipo"] > :not(:first-child), .adb-s-first > label > i { display: none; }
+.adb-s-day .adb-s-first > label.adb-s-row { flex: 1 1 0; min-width: 0; }
+.adb-s-day .adb-s-first > label.adb-s-value { flex: 0 0 168px; }
+.adb-s-first > label:focus-within { box-shadow: inset 0 -2px 0 var(--color-text-primary); }
+.adb-s-day .adb-s-first input, .adb-s-day .adb-s-first > .adb-s-value > span { height: 24px; font-size: 14px; line-height: 24px; }
+.adb-s-day .adb-s-first > .adb-s-value input { font-size: 16px; text-align: right; }
+.adb-s-second svg { width: 20px; height: 20px; }
+.adb-s-second .adb-s-row > i { width: 20px; }
+@media (max-width: 900px) { .adb-s-day { max-width: 600px; } }
+/* a 13 or 14 inch screen: less air, same text, so that the whole day fits */
+@media (max-height: 900px) and (min-width: 901px) {
+  .adb-s-day > .adb-s-head { padding-top: 14px; padding-bottom: 10px; }
+  .adb-s-day > .adb-s-sum { padding-bottom: 12px; }
+  .adb-s-day > .adb-s-body { gap: 14px; padding-top: 12px; padding-bottom: 16px; }
+  .adb-s-sim > h3 { margin-bottom: 8px; }
+  .adb-s-mine { padding: 12px; }
+  .adb-s-moves, .adb-s-day .adb-s-form { margin-top: 12px; }
+  .adb-s-daily, .adb-s-mine .adb-s-list > li { padding: 8px 0; }
+  .adb-s-day .adb-s-rows .adb-s-row { min-height: 44px; }
 }
-@media (max-width: 900px) { .adb-s-day { max-width: 600px; } .adb-s-type { grid-template-columns: 20px minmax(0, 1fr) 92px 92px 108px 20px; gap: 0 6px; } .adb-s-type small { display: block; margin: 0; } .adb-s-day h3 { font-size: 16px; } }
-@media (max-width: 600px) { .adb-s-type { grid-template-columns: 20px minmax(0, 1fr) 72px 76px 80px 16px; gap: 0 4px; font-size: 12px; } .adb-s-type small { display: none; } .adb-s-type > i + span, .adb-s-day .adb-s-type b { font-size: 13px; line-height: 18px; } .adb-s-detail { margin-left: 0; margin-right: 0; } .adb-s-day h3 { font-size: 16px; } .adb-s-mine { padding: 12px; } }
-@media (max-width: 479px) { .adb-s-head, .adb-s-body, .adb-s-foot { padding-left: 16px; padding-right: 16px; } .adb-s-shade { padding: 8px; } .adb-s-day > .adb-s-sum { padding-left: 16px; padding-right: 16px; } .adb-s-side { flex-direction: column; align-items: flex-end; } }
+@media (max-width: 600px) { .adb-s-cols[aria-expanded="false"] { padding-block: 10px; } .adb-s-peek { grid-area: 2 / 1 / auto / -1; justify-content: flex-start; } .adb-s-detail { padding-left: 0; } .adb-s-mine { padding: 12px; } .adb-s-day .adb-s-first > label.adb-s-value { flex-basis: 128px; } .adb-s-day .adb-s-second > .adb-s-row { flex-basis: 100%; } .adb-s-day .adb-s-form > .adb-s-main { grid-area: 4 / 1 / auto / -1; } .adb-s-day .adb-s-form > .adb-s-note { grid-column: 1 / -1; } .adb-s-day .adb-s-form > .adb-s-err { grid-row: 5; } }
+@media (max-width: 479px) { .adb-s-head, .adb-s-body, .adb-s-foot { padding-left: 16px; padding-right: 16px; } .adb-s-shade { padding: 8px; } .adb-s-recapped { --out: 12px; } .adb-s-day > .adb-s-sum { padding-left: 16px; padding-right: 16px; } .adb-s-side { flex-direction: column; align-items: flex-end; } }
 `;
   document.head.append(st);
 
@@ -1729,6 +1811,7 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
   let due = 0;
   function tick() {
     due = 0;
+    if (!location.pathname.startsWith('/saldos/horizonte')) hadOpen = false;
     if (infoOf && !infoOf.isConnected) closeInfo();
     if (who() !== owner) { ready = false; readStore(); return; }
     paint();

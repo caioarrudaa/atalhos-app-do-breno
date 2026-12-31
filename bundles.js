@@ -1,7 +1,8 @@
 // app do breno: tag bundles
 // A "combinações" section at the top of the tags picker. One click selects
 // exactly that set of tags (clearing any others) and saves. Searching also
-// filters the bundles. The pencil opens an editor inside the same modal to
+// filters the bundles. The simulation's tags window (simulations.js) is named
+// like the app's, so it gets the same section. The pencil opens an editor inside the same modal to
 // add and delete bundles, using existing tags only. Bundles are kept in
 // chrome.storage.sync, so they follow the Chrome profile. A new install starts
 // with no bundles: every user's tags are their own.
@@ -19,8 +20,10 @@
   const CHECK_ON = 'rgb(255, 89, 23)'; // the app's ticked checkbox
   const RED = 'rgb(230, 45, 45)'; // the app's apagar red
   const RED_BORDER = 'var(--color-border-error, #eda79c)';
-  const LINE = '1px solid rgba(0, 0, 0, 0.15)';
-  const GREY = '#6c7179';
+  const LINE = '1px solid var(--border-hairline, rgba(0, 0, 0, 0.15))';
+  const GREY = 'var(--color-text-muted, #6c7179)';
+  const INK = 'var(--color-text-primary, #1d1f23)'; // the app's variables, so both themes follow
+  const SURFACE = 'var(--color-bg-surface, #fff)';
 
   let bundles = [];
   const toEntry = (t) => (typeof t === 'string' ? { id: null, name: t } : { id: t.id || null, name: t.name });
@@ -151,7 +154,13 @@
   let checkSize = null; // the tag checkbox, so "+" matches its size
   let rowPad = { l: '16px', r: '16px' };
 
+  let learnedFrom = null;
   function learn(picker, rows) {
+    if (learnedFrom !== picker) {
+      // the app's picker and the simulation's have different boxes
+      learnedFrom = picker;
+      checkTpl.on = checkTpl.off = checkSize = null;
+    }
     for (const r of rows) {
       const [icon, label, check] = [...r.children];
       if (icon && label) parts.set(norm(rowName(r)), { name: rowName(r), icon, label });
@@ -160,7 +169,8 @@
         normById.set(r.dataset.adbId, norm(rowName(r)));
       }
       if (check) {
-        if (r.getAttribute('aria-pressed') === 'true') checkTpl.on = check.cloneNode(true);
+        // the simulation's own box only looks ticked inside its row: square() paints it
+        if (r.getAttribute('aria-pressed') === 'true' && !check.matches('.adb-s-box')) checkTpl.on = check.cloneNode(true);
         else checkTpl.off = check.cloneNode(true);
       }
       if (check && !checkSize) {
@@ -274,9 +284,9 @@
       fontWeight: '600',
       textTransform: 'uppercase',
       letterSpacing: '0.04em',
-      color: '#6b7280',
-      background: '#f7f7f7',
-      borderBottom: '1px solid #e5e5e5',
+      color: GREY,
+      background: `color-mix(in srgb, ${INK} 4%, ${SURFACE})`,
+      borderBottom: '1px solid var(--border-hairline, #e5e5e5)',
     });
     h.appendChild(el('span', null, { textContent: text }));
     return h;
@@ -417,6 +427,9 @@
 
   const createLabel = (q) => (q.trim() ? `criar nova tag "${q.trim()}"` : 'criar nova tag');
 
+  // Only the app's picker creates tags, not the simulation's.
+  const canCreate = (picker) => !!picker.querySelector('[aria-label="Nova tag"]');
+
   // Open the app's own "nova tag" with the name filled in and the cursor in it.
   function openNovaTag(picker, name) {
     const n = picker.querySelector('[aria-label="Nova tag"]');
@@ -459,6 +472,7 @@
 
   // Empty state for the app's own tag search, same as in the editor.
   function pickerEmpty(picker, section, show) {
+    if (!canCreate(picker)) return; // the simulation's picker has its own
     const list = section.parentElement;
     let box = picker.querySelector('#adb-picker-empty');
     if (!show) {
@@ -498,7 +512,7 @@
     box.appendChild(el('div', null, { textContent: 'nenhuma tag encontrada' }));
     const create = el('button', {
       background: 'none', border: '0', padding: '0', cursor: 'pointer', font: 'inherit',
-      fontSize: '15px', fontWeight: '700', color: '#1d1f23', textDecoration: 'underline',
+      fontSize: '15px', fontWeight: '700', color: INK, textDecoration: 'underline',
     }, { type: 'button', textContent: createLabel(typed) });
     create.addEventListener('click', (e) => {
       stop(e);
@@ -598,7 +612,7 @@
     });
     const card = el('div', {
       width: '100%',
-      background: '#fff',
+      background: SURFACE,
       borderRadius: '16px',
       padding: '24px',
       boxSizing: 'border-box',
@@ -607,16 +621,16 @@
     });
     const head = el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' });
     head.appendChild(
-      el('div', { fontSize: '22px', fontWeight: '700', color: '#1d1f23' }, { textContent: 'apagar combinação' })
+      el('div', { fontSize: '22px', fontWeight: '700', color: INK }, { textContent: 'apagar combinação' })
     );
     const x = iconButton(CLOSE, 'fechar');
-    x.style.color = '#1d1f23';
+    x.style.color = INK;
     head.appendChild(x);
     const which = el('div', { margin: '16px 0 4px', display: 'flex', minWidth: '0' });
     which.appendChild(namesLine(bundle, true));
     const text = el(
       'div',
-      { color: '#4b5058', fontSize: '15px', margin: '8px 0 20px' },
+      { color: GREY, fontSize: '15px', margin: '8px 0 20px' },
       { textContent: 'essa ação não poderá ser desfeita.' }
     );
     const yes = el(
@@ -626,7 +640,7 @@
         padding: '12px',
         borderRadius: '999px',
         border: `2px solid ${RED_BORDER}`,
-        background: '#fff',
+        background: SURFACE,
         color: RED,
         font: 'inherit',
         fontSize: '16px',
@@ -649,7 +663,7 @@
         padding: '10px',
         border: '0',
         background: 'none',
-        color: '#1d1f23',
+        color: INK,
         font: 'inherit',
         fontSize: '16px',
         fontWeight: '700',
@@ -717,7 +731,7 @@
         position: 'absolute',
         inset: '0',
         zIndex: '20',
-        background: '#fff',
+        background: SURFACE,
         display: 'flex',
         flexDirection: 'column',
         borderRadius: 'inherit',
@@ -740,7 +754,7 @@
       borderBottom: LINE,
     });
     const back = iconButton(BACK, 'voltar');
-    Object.assign(back.style, { marginLeft: '-6px', color: '#1d1f23' });
+    Object.assign(back.style, { marginLeft: '-6px', color: INK });
     back.addEventListener('click', (e) => {
       stop(e);
       hideTip();
@@ -763,7 +777,7 @@
 
     const body = el('div', { flex: '1 1 auto', overflowY: 'auto', minHeight: '0', position: 'relative' });
 
-    const foot = el('div', { flex: '0 0 auto', padding: '12px 16px 16px', borderTop: '1px solid #e5e5e5' });
+    const foot = el('div', { flex: '0 0 auto', padding: '12px 16px 16px', borderTop: '1px solid var(--border-hairline, #e5e5e5)' });
     const primary = el('button', { width: '100%' }, { type: 'button' });
     if (save) primary.className = save.className;
     primary.addEventListener('click', async (e) => {
@@ -820,7 +834,7 @@
       body.appendChild(header('suas combinações'));
       if (!draft.length) {
         body.appendChild(
-          el('div', { padding: `14px ${rowPad.l}`, color: '#6b7280', fontSize: '14px' }, {
+          el('div', { padding: `14px ${rowPad.l}`, color: GREY, fontSize: '14px' }, {
             textContent: 'nenhuma combinação ainda',
           })
         );
@@ -847,7 +861,7 @@
 
       // Builder block: header, preview and filter stay pinned while the tag
       // list scrolls (sticky to the top and to the bottom of the view).
-      const pinned = el('div', { position: 'sticky', top: '0', zIndex: '2', background: '#fff' });
+      const pinned = el('div', { position: 'sticky', top: '0', zIndex: '2', background: SURFACE });
       const bh = header('nova combinação');
       const preview = el('div', {
         display: 'flex',
@@ -855,8 +869,8 @@
         minHeight: '48px',
         boxSizing: 'border-box',
         padding: `8px ${rowPad.r} 8px ${rowPad.l}`,
-        borderBottom: '1px solid #e5e5e5',
-        color: '#6b7280',
+        borderBottom: '1px solid var(--border-hairline, #e5e5e5)',
+        color: GREY,
         fontSize: '14px',
       });
       if (picked.length) preview.appendChild(namesLine(picked));
@@ -915,7 +929,7 @@
             font: 'inherit',
             fontSize: '15px',
             fontWeight: '700',
-            color: '#1d1f23',
+            color: INK,
             textDecoration: 'underline',
           },
           { type: 'button', textContent: createLabel(query) }
@@ -929,7 +943,7 @@
           refresh();
           openNovaTag(picker, name);
         });
-        box.appendChild(create);
+        if (canCreate(picker)) box.appendChild(create);
         return box;
       }
 
@@ -956,7 +970,7 @@
           if (top < body.scrollTop || r.offsetTop + r.offsetHeight > body.scrollTop + body.clientHeight - pinned.offsetHeight)
             body.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
           r.style.transition = 'background-color 1.2s';
-          r.style.backgroundColor = '#fff3ec';
+          r.style.backgroundColor = `color-mix(in srgb, ${CHECK_ON} 10%, ${SURFACE})`;
           setTimeout(() => (r.style.backgroundColor = ''), 900);
         }
         return;
