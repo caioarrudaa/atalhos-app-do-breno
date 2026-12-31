@@ -1,0 +1,83 @@
+/* app do breno: a scenario on paper, A4 landscape. The font and the colours come from page.css, always the light theme */
+@page { size: A4 landscape; margin: 8mm 10mm; }
+html, body { background: #fff; font-size: 12px; line-height: 16px; font-weight: 500; }
+body main { box-sizing: border-box; width: 277mm; max-width: none; margin: 24px auto; padding: 0; }
+@media print { body main { margin: 0; } }
+.wait { padding: 48px 0; color: var(--muted); font-size: 16px; line-height: 24px; text-align: center; }
+h1, h2, p, table, ul { margin: 0; padding: 0; }
+b, strong { font-weight: 700; }
+
+.mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+.mast small { display: block; color: var(--accent); font-size: 12px; font-weight: 700; }
+h1 { font-size: 20px; line-height: 24px; font-weight: 700; overflow-wrap: anywhere; }
+.mast > div { flex: 1; min-width: 0; max-width: none; }
+.mast p { flex: none; max-width: none; color: var(--muted); text-align: right; }
+.says { margin: 8px 0; font-size: 14px; line-height: 19px; text-wrap: pretty; }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; gap: 10px; }
+.cards > div { padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.cards h2 { color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 700; }
+.cards strong { display: block; margin: 3px 0 1px; font-size: 20px; line-height: 25px; white-space: nowrap; }
+.cards p { color: var(--muted); }
+.red { color: #C11F1F; }
+.green { color: #3B753B; }
+.from { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin-top: 2px; font-size: 11px; line-height: 14px; }
+.from > :nth-child(even) { text-align: right; white-space: nowrap; }
+.from > .sum { margin-top: 1px; padding-top: 2px; border-top: 1px solid var(--line); font-weight: 700; }
+
+.part { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 8px 0 4px; font-size: 13px; line-height: 18px; font-weight: 700; break-after: avoid; }
+.part span { color: var(--muted); font-size: 12px; font-weight: 500; }
+.part .legend { display: block; margin: 0; }
+.legend i { display: inline-block; width: 18px; margin: 0 5px 0 14px; border-top: 2.5px solid var(--accent); vertical-align: 3px; }
+.legend i.was { border-top: 2px dashed #6C7179; }
+.chart { margin: 0; display: block; width: 100%; height: auto; }
+.chart text { font-family: "DM Sans", system-ui, sans-serif; font-size: 11px; font-weight: 500; fill: #6C7179; }
+.chart .strong { font-weight: 700; fill: #1D1F23; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font-weight: 700; text-align: left; }
+.months { table-layout: fixed; font-size: 11px; }
+.months th:first-child { width: 112px; }
+.months :is(td, thead th:not(:first-child)) { padding: 4px 6px; text-align: right; white-space: nowrap; }
+.months th { padding: 4px 0; }
+.months thead { border-bottom: 1px solid var(--text); }
+.months td[data-tone] { border: 1px solid #fff; }
+[data-tone=red] { background: #F26D70; } [data-tone=rose] { background: #F8BEBF; } [data-tone=sand] { background: #FCE9B5; } [data-tone=mint] { background: #95FDB8; } [data-tone=green] { background: #96D87D; }
+.months.big { font-size: 9px; }
+.months .dif td { font-weight: 700; }
+
+.next { margin-top: 0; break-before: page; }
+
+/* the horizonte: it has to fit under the summary, on the first page */
+.grid { table-layout: fixed; font-size: 10px; line-height: 13px; }
+.grid th { padding: 2px 0; background: #1D1F23; color: #fff; text-align: center; }
+.grid em, .keys em { padding: 0 4px; border-radius: 99px; background: #EC4899; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; }
+.grid tbody td { height: 14px; padding: 0 6px 0 0; border-bottom: 1px solid rgba(255, 255, 255, .7); text-align: right; white-space: nowrap; }
+.grid col.d { width: 20px; }
+.grid tbody .d { padding: 0; background: #F4F4F5; color: #6C7179; text-align: center; }
+.grid tbody .end { background: #DCDDDF; }
+.grid tbody .now { background: #1D1F23; color: #fff; font-weight: 700; }
+.grid .sim { position: relative; outline: 1.5px solid #1D1F23; outline-offset: -1.5px; font-weight: 700; }
+.grid .long { padding-right: 4px; font-size: 8px; letter-spacing: -.2px; }
+.grid .again { outline-style: dashed; outline-width: 1px; outline-offset: -1px; }
+.grid i { position: absolute; left: 3px; top: 1.5px; min-width: 11px; height: 11px; box-sizing: border-box; padding: 0 2px; border-radius: 99px; background: #1D1F23; color: #fff; font-size: 8px; line-height: 11px; font-style: normal; text-align: center; }
+.grid tfoot td { padding: 2px 6px 0 0; text-align: right; line-height: 12px; }
+.grid tfoot small { display: block; min-height: 10px; color: var(--muted); font-size: 8px; line-height: 10px; white-space: nowrap; }
+.part .keys { display: flex; gap: 14px; font-size: 11px; }
+.keys span { display: flex; align-items: center; gap: 5px; }
+.key { width: 18px; height: 10px; box-sizing: border-box; border: 1.5px solid #1D1F23; }
+.key.again { border: 1px dashed #1D1F23; }
+.items thead { display: table-header-group; }
+.items thead th { padding: 6px 8px; border-bottom: 1px solid var(--text); }
+.items td { padding: 5px 8px; border-bottom: 1px solid var(--line2); vertical-align: top; }
+.items tr { break-inside: avoid; }
+.items .n { text-align: right; white-space: nowrap; }
+.items .kind { white-space: nowrap; }
+.items .kind svg { margin-right: 6px; vertical-align: -3px; }
+.items .what { overflow-wrap: anywhere; }
+.items .soft { color: var(--muted); }
+.items em { display: inline-block; margin: 0 4px 2px 0; padding: 0 7px; border-radius: 4px; font-size: 11px; font-style: normal; font-weight: 700; }
+.items .total td { border-top: 1px solid var(--text); border-bottom: 0; font-weight: 700; }
+.chart + .part, .months + section > .part { margin-top: 14px; }
+.credit { margin-top: 10px; break-before: avoid; color: var(--dim); font-size: 11px; text-align: center; }
+.credit a { color: var(--accent); font-weight: 700; text-decoration: none; }

@@ -149,8 +149,9 @@ function download(blob, name) {
 function exportMenu(id, { pdf, data, title }) {
   const b = document.getElementById(id), menu = document.createElement('div');
   menu.className = 'expmenu'; menu.id = id + 'Menu';
-  menu.innerHTML = [['pdf', 'PDF', 'como está na tela', '#E62D2D', '<path d="M8.500 12.500h7M8.500 16h4.500"/>'], ['xlsx', 'Excel', 'para editar ou enviar a uma IA', '#529952', '<path d="M8 11.500h8v6.500H8zM12 11.500V18M8 14.750h8"/>'], ['csv', 'CSV', 'só as movimentações', 'var(--muted)', '<path d="M8.500 12.500h.01M12 12.500h.01M15.500 12.500h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01" stroke-width="2.200"/>']]
-    .map(([k, n, d, c, mark]) => `<button data-exp="${k}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" style="stroke:${c}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/>${mark}</svg><div><b>${n}</b><span>${d}</span></div></button>`).join('');
+  menu.innerHTML = [['pdf', 'PDF', 'como está na tela'], ['xlsx', 'Excel', 'para editar ou enviar a uma IA'], ['csv', 'CSV', 'só as movimentações']]
+    .map(([k, n, d]) => `<button data-exp="${k}">${EXPORT_ICONS[k]}<div><b>${n}</b><span>${d}</span></div></button>`).join('');
+  b.insertAdjacentHTML('afterbegin', EXPORT_ICONS.export);
   b.after(menu); b.setAttribute('aria-controls', menu.id);
   const show = on => { menu.classList.toggle('show', on); b.setAttribute('aria-expanded', on); };
   show(false);

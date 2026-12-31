@@ -28,11 +28,11 @@
 
   // the app's movement types: its names, icons and colours
   const TYPES = {
-    Entrada: { label: 'entrada', color: '#529952', d: 'M8 0C12.4183 3.69692e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C3.69692e-07 3.58172 3.58172 3.86258e-07 8 0ZM6 8.55469V5H4V12H11V10H7.45703L12.2676 5.17285L10.8398 3.75293L6 8.55469Z' },
-    Saida: { label: 'saída', color: '#E62D2D', d: 'M8 0C12.4183 -3.86258e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C-3.86258e-07 3.58172 3.58172 3.86258e-07 8 0ZM5 4V6H8.54297L3.73242 10.8271L5.16016 12.2471L10 7.44531V11H12V4H5Z' },
-    Diario: { label: 'diário', color: '#EC4899', d: 'M8 6L8.2041 6.01074C9.21278 6.113 10 6.96435 10 8C10 9.10457 9.10457 10 8 10H7V6H8ZM8 0C12.4183 -3.86258e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C6.44552e-07 3.58172 3.58172 3.86258e-07 8 0ZM5 4V12H8L8.20605 11.9951C10.3194 11.8879 12 10.14 12 8C12 5.79086 10.2091 4 8 4H5Z' },
-    Economia: { label: 'economia', color: '#84CC16', d: 'M8 0C12.4183 0 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0ZM5 4V12H11V10H7V9H10V7H7V6H11V4H5Z' },
-    Cartao: { label: 'gasto com cartão', color: '#7C3AED', d: 'M8 0C12.4183 7.39383e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 7.72516e-07 12.4183 0 8C7.39384e-07 3.58172 3.58172 7.72516e-07 8 0ZM8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12H10V10H8C6.89543 10 6 9.10457 6 8C6 6.89543 6.89543 6 8 6H10V4H8Z' },
+    Entrada: { label: 'entrada', ...TYPE_ICONS.Entrada },
+    Saida: { label: 'saída', ...TYPE_ICONS.Saida },
+    Diario: { label: 'diário', ...TYPE_ICONS.Diario },
+    Economia: { label: 'economia', ...TYPE_ICONS.Economia },
+    Cartao: { label: 'gasto com cartão', ...TYPE_ICONS.Cartao },
   };
   const TAG_COLORS = ['gray', 'blue', 'yellow', 'green', 'red', 'purple', 'pink', 'brown']; // the app's codes, 1 to 8
   const tagColor = (cor) => `var(--color-tag-${TAG_COLORS[(cor || 1) - 1] || 'gray'})`;
@@ -78,8 +78,6 @@
     until: svg(path('M19 3h-1V1h-2v2H8V1H6v2H5c-1.100 0-2 .900-2 2v14c0 1.100.900 2 2 2h14c1.100 0 2-.900 2-2V5c0-1.100-.900-2-2-2m0 16H5V9h14zM5 7V5h14v2zm5.560 10.460 5.930-5.930-1.060-1.060-4.870 4.870-2.110-2.110-1.060 1.060z')),
     hash: svg(path('m20.500 10 .500-2h-4l1-4h-2l-1 4h-4l1-4h-2L9 8H5l-.500 2h4l-1 4h-4L3 16h4l-1 4h2l1-4h4l-1 4h2l1-4h4l.500-2h-4l1-4zm-7 4h-4l1-4h4z')),
     label: svg(path('M17.630 5.840C17.270 5.330 16.670 5 16 5L5 5.010C3.900 5.010 3 5.900 3 7v10c0 1.100.900 1.990 2 1.990L16 19c.670 0 1.270-.330 1.630-.840L22 12zM16 17H5V7h11l3.550 5z')),
-    save: svg(path('M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7zm-6 .670 2.590-2.580L17 11.500l-5 5-5-5 1.410-1.410L11 12.670V3h2z'), 20),
-    open: svg(path('M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7zM11 6.830 8.410 9.410 7 8l5-5 5 5-1.410 1.410L13 6.830V16h-2z'), 20),
   };
   // 16 is the size the app draws them at. The glyph is a hole in the shape: the disc behind keeps it from taking the colour of a hover
   const typeIcon = (t, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--color-bg-surface)"/><path fill-rule="evenodd" clip-rule="evenodd" d="${TYPES[t].d}" fill="${TYPES[t].color}"/></svg>`;
@@ -503,7 +501,7 @@
   const closeAll = () => { while (layers.length) dropLayer(layers.at(-1)); closeMenu(); };
   document.addEventListener('keydown', (e) => {
     const top = layers.at(-1);
-    if (!top) { if (e.key === 'Escape' && menuOpen) { e.stopPropagation(); closeMenu(true); } return; }
+    if (!top) { if (e.key === 'Escape' && menuOpen) { e.stopPropagation(); if (popOf()) closePop(true); else closeMenu(true); } return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); top.close(); }
     if (e.key === 'Tab' && !top.node.querySelector('[data-adb-confirm]')) { // that one keeps its own Tab
       const all = [...(top.node.querySelector('#adb-bundle-editor') || top.node).querySelectorAll('button, input, [tabindex="0"]')].filter((n) => !n.disabled && n.offsetParent);
@@ -570,7 +568,7 @@
   function closeMenu(focus) {
     if (!menuOpen) return;
     menuOpen = false;
-    document.querySelectorAll(`#${BAR} .adb-s-menu, #${BAR} .adb-s-out`).forEach((n) => n.remove());
+    document.querySelectorAll(`#${BAR} .adb-s-menu, #${BAR} .adb-s-out, #${BAR} .adb-s-pop`).forEach((n) => n.remove());
     const pill = document.querySelector(`#${BAR} .adb-s-pill`);
     if (pill) { pill.setAttribute('aria-expanded', 'false'); if (focus) pill.focus(); }
   }
@@ -688,6 +686,33 @@
     document.querySelector('.adb-s-sync')?.removeAttribute('data-busy');
   }
 
+  // over the list, next to the button, as the app's own "..." menus. The list stays open behind it
+  const popOf = () => document.querySelector(`#${BAR} .adb-s-pop`);
+  function closePop(focus) {
+    const pop = popOf();
+    if (!pop) return;
+    pop.remove();
+    const button = document.querySelector(`#${BAR} .adb-s-line [aria-expanded]`);
+    button?.removeAttribute('aria-expanded');
+    if (focus) button?.focus();
+  }
+  function exportMenu(sc, button) {
+    const again = button.hasAttribute('aria-expanded');
+    closePop();
+    if (again) return; // a second click only closes it
+    const item = (kind, label, info, run) => h('button', { class: 'adb-s-act', role: 'menuitem', on: { click: () => { closeMenu(true); run(sc); } } }, h('i', { html: EXPORT_ICONS[kind] }), h('span', {}, h('b', {}, label), h('small', {}, info)));
+    const pop = h('div', { class: 'adb-s-pop', role: 'menu', 'aria-label': 'exportar cenário' },
+      item('pdf', 'PDF', 'para ler e compartilhar', exportPdf), item('xlsx', 'Excel', 'para importar de novo', exportXlsx));
+    const bar = document.getElementById(BAR);
+    bar.append(pop);
+    const at = button.getBoundingClientRect(), from = bar.getBoundingClientRect();
+    pop.style.top = `${at.bottom + 4 - from.top}px`;
+    pop.style.left = `${Math.max(8, Math.min(at.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 8)) - from.left}px`;
+    button.setAttribute('aria-expanded', 'true');
+    pop.querySelector('button').focus();
+  }
+  document.addEventListener('pointerdown', (e) => { if (popOf() && !e.target.closest('.adb-s-pop, .adb-s-line [aria-expanded]')) closePop(); }, true);
+
   function openMenu() {
     menuOpen = true;
     const bar = document.getElementById(BAR);
@@ -699,7 +724,7 @@
       const act = (html, name, run, cls) => icon(html, name, () => { closeMenu(true); run(sc); }, cls);
       return h('div', { class: 'adb-s-line' },
         h('button', { class: 'adb-s-opt', 'aria-current': on ? 'true' : undefined, on: { click: () => { closeMenu(); show(sc?.id ?? null); } } }, h('i', { class: 'adb-s-kind', 'data-of': sc ? 'scenario' : 'actual', html: sc ? I.scenario : I.actual }), h('span', {}, h('b', {}, label, on ? h('i', { class: 'adb-s-tick', html: I.check }) : null), h('small', {}, sub))),
-        ...(sc ? [act(I.pencil, 'Renomear cenário', askName), act(I.save, 'Exportar cenário', exportOne), act(I.trash, 'Excluir cenário', askDelete, 'adb-s-del')] : []));
+        ...(sc ? [act(I.pencil, 'Renomear cenário', askName), icon(EXPORT_ICONS.export, 'Exportar cenário', (e) => exportMenu(sc, e.currentTarget)), act(I.trash, 'Excluir cenário', askDelete, 'adb-s-del')] : []));
     };
     const full = scenarios.length >= MAX;
     const act = (html, label, on) => h('button', { class: 'adb-s-act', disabled: full, on: { click: () => { closeMenu(true); on(); } } }, h('i', { html }), label);
@@ -707,7 +732,7 @@
     const menu = h('div', { class: 'adb-s-menu', role: 'group', 'aria-label': 'Cenários' },
       row('atual', 'o que está lançado no app', null),
       ...scenarios.map((s) => { const n = outside(s); return row(s.nome, contentOf(s) + (n ? ` · ${n} fora do horizonte` : ''), s); }),
-      h('div', { class: 'adb-s-acts' }, act(I.plus, 'novo cenário', () => askName(null)), act(I.open, 'importar cenário', pickFile),
+      h('div', { class: 'adb-s-acts' }, act(I.plus, 'novo cenário', () => askName(null)), act(EXPORT_ICONS.import, 'importar cenário', pickFile),
         full ? h('small', {}, `limite de ${MAX} cenários: exclua um para criar ou importar outro`) : null));
     bar.append(h('div', { class: 'adb-s-out', on: { click: () => closeMenu() } }), menu);
     bar.querySelector('.adb-s-pill').setAttribute('aria-expanded', 'true');
@@ -715,7 +740,7 @@
   }
   document.addEventListener('keydown', (e) => {
     if (!menuOpen || !/^Arrow(Up|Down)$/.test(e.key)) return;
-    const all = [...document.querySelectorAll(`#${BAR} .adb-s-opt`)];
+    const all = [...document.querySelectorAll(popOf() ? `#${BAR} .adb-s-pop button` : `#${BAR} .adb-s-opt`)];
     e.preventDefault();
     all.at((all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1)) % all.length)?.focus();
   });
@@ -925,19 +950,58 @@
       { name: 'dados', hidden: true, widths: [100], rows: data.match(/[^]{1,30000}/g).map((x) => [x]) }, // a cell holds 32.767 characters
     ];
   }
-  async function buildFile(sc, now) {
-    let why = '';
+  // the sums of any scenario, on screen or not. What it says is why they could not be made
+  async function measure(sc) {
     try {
       if (!real) await load();
       const cells = readCells();
       if (!cells.length) throw fail('espere o horizonte carregar');
       calculate(cells, sc);
-    } catch (e) { why = e.message; }
+      return '';
+    } catch (e) { return e.message; }
+  }
+  async function buildFile(sc, now) {
+    const why = await measure(sc);
     const sheets = sheetsOf(sc, now, why);
     paint(); // the sums go back to what is on screen
     return { file: await makeXlsx(sheets, symbol), why };
   }
-  async function exportOne(sc) {
+  // ----- PDF: a page of the extension, scenario.html, draws it and opens the browser's print -----
+  // Only data goes there, by the extension's own messages: nothing is stored
+  function printData(sc) {
+    const days = [...sums];
+    const list = [...sc.itens].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0)).map((it) => {
+      const times = timesOf(it, days[0][0], days.at(-1)[0]).length;
+      return { data: it.data, tipo: it.tipo, nome: it.descricao || TYPES[it.tipo].label, cartao: it.cartao?.nome || '', repete: repeatText(it).replace('R$', () => symbol),
+        tags: it.tags.map((t) => tags?.get(t.id) || t).map((t) => ({ nome: t.nome, cor: t.cor || 1 })), valor: it.tipo === 'Entrada' ? share(it) : -share(it), vezes: times, total: cents(times * effect(it)), fora: ignored(it) };
+    });
+    return {
+      nome: sc.nome, hoje: today(), simbolo: symbol, previsao: forecast, facts, itens: list,
+      tipos: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, { label: t.label, color: t.color, d: t.d }])),
+      // the whole horizonte, as the table shows it: [day, balance, tone, how many simulated, only repetitions]
+      grade: days.map(([d, s]) => [d, short(s.sim), tone(s.sim), s.items.length, s.items.every((o) => o.n > 1)]),
+      deltas: shown.map((m) => [m.month, m.total, short(m.total), m.daily]),
+      dias: days.filter(([d]) => d >= facts.from).map(([d, s]) => [d, s.real, s.sim]),
+      meses: shown.filter((m) => m.month >= facts.from.slice(0, 7)).map((m) => ({ mes: m.month, real: m.real, sim: m.sim, dif: m.total, diario: m.daily, tom: [tone(m.real), tone(m.sim)] })),
+      diario: days.at(-1)[1].daily, // what the changed forecasts add up to
+    };
+  }
+  async function exportPdf(sc) {
+    if (isEmpty(sc)) return toast('este cenário está vazio: simule algo antes de exportar o PDF');
+    const id = uid();
+    const tab = window.open(chrome.runtime.getURL(`tag-analysis/scenario.html#${id}`), '_blank'); // at once: later, the browser would block it
+    if (!tab) return toast('o navegador bloqueou a aba do PDF. libere os pop-ups deste site e tente de novo');
+    const why = await measure(sc);
+    const data = why || !facts ? { erro: why || 'sem saldos para mostrar' } : printData(sc);
+    paint(); // the sums go back to what is on screen
+    for (let i = 0; i < 40; i++) { // until the page is there to answer
+      const r = await chrome.runtime.sendMessage({ type: 'adb-sim-print', id, data }).catch(() => null);
+      if (r?.ok) return;
+      await new Promise((ok) => setTimeout(ok, 250));
+    }
+    toast('não deu para montar o PDF. tente de novo');
+  }
+  async function exportXlsx(sc) {
     const now = today();
     const name = sc.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cenario';
     const filename = `app-do-breno-${name}-${now}.xlsx`;
@@ -1051,7 +1115,7 @@
     const row = (html, label, on) => h('button', { class: 'adb-s-row', 'aria-label': label, on: { click: on } }, h('i', { html }), h('span'), h('i', { html: chevron }));
     const amount = h('input', { inputmode: 'decimal', autocomplete: 'off', placeholder: '0,00', maxlength: 14, 'aria-label': 'valor' });
     const amountRow = h('label', { class: 'adb-s-row adb-s-value' }, h('i', { html: I.money }), h('span', {}, 'R$'), amount);
-    const type = row('', 'tipo', () => pick('tipo', Object.entries(TYPES).map(([value, t]) => ({ value, label: t.label, html: typeIcon(value) })), draft.tipo, (v) => {
+    const type = row('', 'tipo', () => pick('mudar para', Object.entries(TYPES).map(([value, t]) => ({ value, label: t.label, html: typeIcon(value) })), draft.tipo, (v) => {
       if (v !== draft.tipo) setCard(v === 'Cartao' ? lastCard() : null);
       draft.tipo = v;
       refresh();
@@ -1149,8 +1213,7 @@
       const set = (b, ...kids) => b.children[1].replaceChildren(...kids);
       type.firstChild.innerHTML = typeIcon(draft.tipo);
       set(type, t.label);
-      if (!editing) type.title = `tipo: ${t.label}`; // there only the icon shows
-      desc.placeholder = t.label;
+      desc.placeholder = 'descrição';
       const card = draft.tipo === 'Cartao';
       cardRow.hidden = !card;
       set(cardRow, draft.cartao ? draft.cartao.nome : h('span', { class: 'adb-s-hint' }, 'escolha um cartão'));
@@ -1383,7 +1446,7 @@
       ...options.map((o) => h('button', { class: 'adb-s-opt', role: 'option', 'aria-selected': String(o.value === value), on: { click: () => { layer.close(); on(o.value); } } },
         o.html ? h('i', { html: o.html }) : null, h('span', {}, h('b', {}, o.label), o.info ? h('small', {}, o.info) : null), o.value === value ? h('i', { html: I.check }) : null)));
     const layer = sheet(card);
-    card.querySelector('[aria-selected="true"]').focus();
+    (card.querySelector('[aria-selected="true"]') || card.querySelector('button')).focus();
   }
   function pickCard(value, on) {
     const none = { value: '', label: 'sem cartão' };
@@ -1550,7 +1613,11 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 [data-adb-sim-ui] .adb-s-edit .adb-s-row:focus-visible { border-radius: 8px; outline-offset: 2px; }
 .adb-s-out { position: fixed; inset: 0; z-index: 40; }
 .adb-s-menu { position: absolute; z-index: 41; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 80px); overflow: hidden auto; }
-.adb-s-menu, .adb-s-sheet, .adb-s-card { border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--color-bg-surface); color: var(--color-text-primary); box-shadow: 0 0 16px var(--shadow-soft); }
+.adb-s-pop { position: absolute; z-index: 42; width: 216px; padding: 4px; }
+.adb-s-pop .adb-s-act { min-height: 48px; }
+.adb-s-pop .adb-s-act span { display: flex; flex-direction: column; }
+.adb-s-pop .adb-s-act small { color: var(--color-text-muted); font-size: 12px; line-height: 16px; font-weight: 500; }
+.adb-s-menu, .adb-s-pop, .adb-s-sheet, .adb-s-card { border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--color-bg-surface); color: var(--color-text-primary); box-shadow: 0 0 16px var(--shadow-soft); }
 .adb-s-cap { min-height: 44px; display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-hairline); color: var(--color-text-muted); font-size: 14px; line-height: 20px; font-weight: 700; text-transform: lowercase; }
 .adb-s-line { display: flex; align-items: center; padding-right: 8px; border-bottom: 1px solid var(--border-hairline); }
 .adb-s-line > .adb-s-opt { flex: 1; width: auto; min-width: 0; border: 0; }
@@ -1624,7 +1691,8 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-res .adb-s-info { margin-left: 6px; vertical-align: -3px; }
 .adb-s-res .adb-s-info svg { width: 16px; height: 16px; }
 .adb-s-res dl dd { margin: 0; padding-left: 16px; text-align: right; }
-.adb-s-day { max-width: 1000px; }
+/* it grows with the movements up to the height of a day with two of them; from there on, it scrolls */
+.adb-s-day { max-width: 1000px; max-height: min(920px, calc(100dvh - 32px)); }
 .adb-s-day > .adb-s-head { border-bottom: 0; padding-bottom: 12px; }
 .adb-s-day > .adb-s-sum { align-items: center; padding: 0 32px 16px; border-bottom: 1px solid var(--border-hairline); }
 .adb-s-sum > i { display: flex; }
@@ -1800,8 +1868,13 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
 .adb-s-day .adb-s-rows .adb-s-row { width: auto; min-height: 48px; flex: 0 0 auto; padding: 8px 12px; border: 0; font-size: 14px; line-height: 20px; }
 .adb-s-day .adb-s-first > .adb-s-row + .adb-s-row { border-left: 1px solid var(--border-hairline); }
 .adb-s-day .adb-s-second > .adb-s-row { flex: 1 1 auto; border: solid var(--border-hairline); border-width: 0 1px 1px 0; }
-.adb-s-day .adb-s-first > button.adb-s-row { width: 48px; justify-content: center; }
-.adb-s-first > [aria-label="tipo"] > :not(:first-child), .adb-s-first > label > i { display: none; }
+/* type, name and value, each with its icon, as in the app's form. The type opens a list, and says so with a chevron */
+.adb-s-day .adb-s-first > button.adb-s-row { gap: 8px; padding-right: 8px; white-space: nowrap; }
+.adb-s-first > button svg { display: block; }
+.adb-s-first > button > i { width: auto; }
+.adb-s-first > .adb-s-value > i { display: none; }
+.adb-s-first > label > i { width: 20px; }
+.adb-s-first > label > i svg { width: 20px; height: 20px; }
 .adb-s-day .adb-s-first > label.adb-s-row { flex: 1 1 0; min-width: 0; }
 .adb-s-day .adb-s-first > label.adb-s-value { flex: 0 0 168px; }
 .adb-s-first > label:focus-within { box-shadow: inset 0 -2px 0 var(--color-text-primary); }
@@ -1822,7 +1895,7 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
   .adb-s-daily, .adb-s-mine .adb-s-list > li { padding: 8px 0; }
   .adb-s-day .adb-s-rows .adb-s-row { min-height: 44px; }
 }
-@media (max-width: 600px) { .adb-s-cols[aria-expanded="false"] { padding-block: 10px; } .adb-s-peek { grid-area: 2 / 1 / auto / -1; justify-content: flex-start; } .adb-s-detail { padding-left: 0; } .adb-s-mine { padding: 12px; } .adb-s-day .adb-s-first > label.adb-s-value { flex-basis: 128px; } .adb-s-day .adb-s-second > .adb-s-row { flex-basis: 100%; } .adb-s-day .adb-s-form > .adb-s-main { grid-area: 4 / 1 / auto / -1; } .adb-s-day .adb-s-form > .adb-s-note { grid-column: 1 / -1; } .adb-s-day .adb-s-form > .adb-s-err { grid-row: 5; } }
+@media (max-width: 600px) { .adb-s-cols[aria-expanded="false"] { padding-block: 10px; } .adb-s-peek { grid-area: 2 / 1 / auto / -1; justify-content: flex-start; } .adb-s-detail { padding-left: 0; } .adb-s-mine { padding: 12px; } .adb-s-first { flex-wrap: wrap; } .adb-s-day .adb-s-first > button.adb-s-row { flex: 1 0 100%; border-bottom: 1px solid var(--border-hairline); } .adb-s-day .adb-s-first > button.adb-s-row + .adb-s-row { border-left: 0; } .adb-s-day .adb-s-first > label.adb-s-value { flex-basis: 128px; } .adb-s-day .adb-s-second > .adb-s-row { flex-basis: 100%; } .adb-s-day .adb-s-form > .adb-s-main { grid-area: 4 / 1 / auto / -1; } .adb-s-day .adb-s-form > .adb-s-note { grid-column: 1 / -1; } .adb-s-day .adb-s-form > .adb-s-err { grid-row: 5; } }
 @media (max-width: 479px) { .adb-s-head, .adb-s-body, .adb-s-foot { padding-left: 16px; padding-right: 16px; } .adb-s-edit :is(.adb-s-body, .adb-s-foot) { padding-left: 16px; padding-right: 16px; } .adb-s-day > .adb-s-body > section { margin: 0 -16px; padding-left: 16px; padding-right: 16px; } .adb-s-shade { padding: 8px; } .adb-s-recapped { --out: 12px; } .adb-s-day > .adb-s-sum { padding-left: 16px; padding-right: 16px; } .adb-s-side { flex-direction: column; align-items: flex-end; } }
 `;
   document.head.append(st);

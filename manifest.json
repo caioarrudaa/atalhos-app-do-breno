@@ -33,6 +33,7 @@
         "toast-close.js",
         "columns.js",
         "tag-analysis/xlsx.js",
+        "tag-analysis/icons.js",
         "simulations.js",
         "currency.js",
         "notifications.js",

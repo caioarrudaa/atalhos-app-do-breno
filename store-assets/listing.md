@@ -21,7 +21,7 @@ Lance vários gastos seguidos. "Salvar e adicionar outro" já abre o próximo la
 
 Leia tudo sem esforço. Arraste a borda e deixe o painel até duas vezes mais largo, com títulos e tags inteiros.
 
-Simule antes de decidir. No horizonte, crie até 3 cenários, adicione movimentações que ainda não existem, mude a previsão de diário de um mês e veja como cada mês fica. Gostou? Crie no app sem digitar de novo.
+Simule antes de decidir. No horizonte, crie até 3 cenários, adicione movimentações que ainda não existem, mude a previsão de diário de um mês e veja como cada mês fica. Gostou? Crie no app sem digitar de novo. Quer decidir em conjunto? Exporte o cenário em PDF, com o resumo e o horizonte inteiro em uma página.
 
 Use a sua moeda. Mora fora do Brasil? Escolha real (R$), dólar ($), euro (€) ou libra (£). Só o símbolo muda na tela, nenhum valor é convertido.
 
@@ -29,7 +29,7 @@ Extensão não oficial, sem relação com o app do breno. A análise e as simula
 
 ## O que há de novo na 1.17.0
 
-Simulações no horizonte: até 3 cenários, com o efeito em cada dia e em cada mês. Aviso opcional com as saídas previstas para o dia, no horário que você escolher (em configurações > notificações). E o puxador do painel não cobre mais as janelas do app.
+Simulações no horizonte: até 3 cenários, com o efeito em cada dia e em cada mês, para exportar em PDF ou Excel. Dois avisos opcionais, cada um no horário que você escolher (em configurações > notificações): as saídas previstas para o dia e um lembrete para adicionar o diário. E o puxador do painel não cobre mais as janelas do app.
 
 ## Imagens, na ordem
 
@@ -43,11 +43,11 @@ Deixar o app do breno mais rápido de usar e mais fácil de entender: lançar mo
 
 **Justificativa de storage**
 
-Guardar, no navegador do usuário, as combinações de tags que ele cria, a moeda escolhida nas configurações e a resposta ao aviso da página nova (se já abriu a análise ou quantas vezes adiou). Com o aviso das saídas ligado, também a data, a descrição e o valor das saídas dos próximos 30 dias, só neste navegador. Também os cenários de simulação que ele cria no horizonte, só neste navegador. Fora isso, as movimentações não são guardadas.
+Guardar, no navegador do usuário, as combinações de tags que ele cria, a moeda escolhida nas configurações e a resposta ao aviso da página nova (se já abriu a análise ou quantas vezes adiou). Com o aviso das saídas ligado, também a data, a descrição e o valor das saídas dos próximos 30 dias, só neste navegador. Também se cada aviso está ligado e o seu horário. Também os cenários de simulação que ele cria no horizonte, só neste navegador. Fora isso, as movimentações não são guardadas.
 
 **Justificativa de alarms**
 
-Tocar uma vez por dia, no horário escolhido pelo usuário, o aviso opcional das saídas previstas.
+Tocar uma vez por dia, no horário escolhido pelo usuário, cada um dos dois avisos opcionais: as saídas previstas e o lembrete para adicionar o diário.
 
 **Justificativa de idle**
 
@@ -55,7 +55,7 @@ Saber se o computador está em uso no momento do aviso. Se estiver dormindo, blo
 
 **Justificativa de notifications (opcional)**
 
-Mostrar esse aviso. Só é pedida quando o usuário liga a opção em configurações.
+Mostrar esses dois avisos. Só é pedida quando o usuário liga um deles em configurações.
 
 **Justificativa de permissão do host**
 
