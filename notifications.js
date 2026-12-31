@@ -102,7 +102,7 @@
     const when = document.createElement('label');
     when.dataset.when = '';
     Object.assign(when.style, { alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 16px', borderTop: '1px solid rgba(128,128,128,0.25)', fontSize: '16px', fontWeight: '700' });
-    when.textContent = 'horário';
+    when.textContent = 'horário da notificação';
     const pick = document.createElement('input');
     Object.assign(pick, { type: 'text', inputMode: 'numeric', maxLength: 5, autocomplete: 'off', placeholder: '00:00' });
     Object.assign(pick.style, { width: '48px', padding: '0', border: '0', outline: 'none', background: 'transparent', color: 'inherit', font: 'inherit', fontSize: '15px', textAlign: 'center' });
