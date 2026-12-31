@@ -61,8 +61,10 @@ Análise de tag:
 - **Por tags:** quebra o custo pelas outras tags das mesmas movimentações. Cada grupo vira uma seção.
 
 **6. saídas do dia** (`notifications.js` e `background.js`)
-- Em configurações, "notificações" liga um aviso diário às 07:00 com as saídas previstas para hoje. Começa desligado e pede a permissão de notificações na hora de ligar.
-- Considera o que estava lançado na última vez em que você abriu o app neste navegador. O navegador precisa estar aberto; se abrir depois das 07:00, o aviso chega na hora. Com o computador dormindo, bloqueado ou parado às 07:00, o aviso espera você voltar.
+- Em configurações, "notificações" liga um aviso diário com as saídas previstas para hoje, no horário que você digitar (07:00 no começo). Começa desligado e pede a permissão de notificações na hora de ligar.
+- Considera o que estava lançado na última vez em que você abriu o app neste navegador. O navegador precisa estar aberto; se abrir depois do horário, o aviso chega logo. Com o computador dormindo, bloqueado ou parado no horário, o aviso espera você voltar e aparece cerca de 10 segundos depois.
+- Com o modo foco ou não perturbe ligado, o sistema não mostra o aviso na tela: ele fica guardado nas notificações do sistema (Windows e macOS). A extensão não tem como saber disso. Para ver na tela, libere o navegador nas configurações do modo foco.
+- Ao mudar o horário: se o novo ainda não passou, o aviso chega hoje; se já passou, amanhã.
 - Dia sem saída não gera aviso. Depois de 3 dias sem abrir o app, o aviso diz a data da última leitura.
 
 **7. simulações** (`simulations.js`)
@@ -128,7 +130,7 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 | `save-and-add.js` | salvar e adicionar outro |
 | `installments.js` | número de parcelas digitável, pelos botões - e + do próprio app |
 | `bundles.js` | combinações, gerir combinações, estados vazios, dicas, confirmação de apagar |
-| `notifications.js`, `background.js`, `notify-permission.*` | o aviso das saídas do dia: a opção e a cópia local, o alarme das 07:00 e o pedido de permissão |
+| `notifications.js`, `background.js`, `notify-permission.*` | o aviso das saídas do dia: a opção e a cópia local, o horário, o alarme e o pedido de permissão |
 | `columns.js` | nos saldos, as tooltips dos títulos das colunas, dos valores e dos dias, o botão de colapsar ou expandir tudo e a borda esquerda fixa ao colapsar ou expandir |
 | `simulations.js` | no horizonte, os cenários, a janela do dia, a linha da diferença, exportar e importar, e "criar no app" (o único pedido da extensão que grava no app) |
 | `toast-close.js` | o X que fecha os avisos do app |

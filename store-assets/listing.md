@@ -29,7 +29,7 @@ Extensão não oficial, sem relação com o app do breno. A análise e as simula
 
 ## O que há de novo na 1.17.0
 
-Simulações no horizonte: até 3 cenários, com o efeito em cada dia e em cada mês. Aviso opcional às 07:00 com as saídas previstas para o dia (em configurações > notificações). E o puxador do painel não cobre mais as janelas do app.
+Simulações no horizonte: até 3 cenários, com o efeito em cada dia e em cada mês. Aviso opcional com as saídas previstas para o dia, no horário que você escolher (em configurações > notificações). E o puxador do painel não cobre mais as janelas do app.
 
 ## Imagens, na ordem
 
@@ -47,11 +47,11 @@ Guardar, no navegador do usuário, as combinações de tags que ele cria, a moed
 
 **Justificativa de alarms**
 
-Tocar uma vez por dia, às 07:00, o aviso opcional das saídas previstas.
+Tocar uma vez por dia, no horário escolhido pelo usuário, o aviso opcional das saídas previstas.
 
 **Justificativa de idle**
 
-Saber se o computador está em uso no momento do aviso. Se estiver dormindo, bloqueado ou parado às 07:00, o aviso espera a pessoa voltar. O estado não é guardado nem enviado.
+Saber se o computador está em uso no momento do aviso. Se estiver dormindo, bloqueado ou parado nessa hora, o aviso espera a pessoa voltar. O estado não é guardado nem enviado.
 
 **Justificativa de notifications (opcional)**
 
