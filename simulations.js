@@ -6,7 +6,7 @@
 // balances, marks the days that have something and ends in a row with how far
 // each month is from the real balance.
 //
-// The exact balances, the tags and the cards come from the app's own API, with the session
+// The exact balances, the totals and movements of a day, the tags and the cards come from the app's own API, with the session
 // the app keeps in this browser. One request writes: "criar no app", for one
 // movement at a time, after a confirmation. The scenarios are kept in
 // chrome.storage.local, apart for each account.
@@ -180,6 +180,8 @@
   let ready = false; // the scenarios of this account were read
   let view = null; // the scenario on screen, by id; null is "atual". Only in memory: opening the app always shows the real balances
   let real = null; // Map day -> balance in the app
+  let totals = new Map(); // day -> what is already in the app, by type: { Entrada, Saida, Diario, Cartao, Economia }
+  let entered = new Map(); // day -> { list } or { error } or, while it is read, {}: the movements behind those totals
   let forecast = 0; // the app's daily forecast, a day
   let tags = null; // Map id -> { id, nome, cor, conta }
   let cards = null; // the credit cards: [{ id, nome, fecha, vence }]. null: could not be read
@@ -233,6 +235,8 @@
       if (loading !== mine) return loading; // a newer one is on its way
       if (who() !== me) throw fail('a conta mudou durante a leitura');
       real = new Map(b.itens.map((x) => [String(x.data).slice(0, 10), Number(x.saldo) || 0]));
+      totals = new Map(b.itens.map((x) => [String(x.data).slice(0, 10), { Entrada: Number(x.totalEntradas) || 0, Saida: Number(x.totalSaidas) || 0, Diario: Number(x.totalDiarios) || 0, Cartao: Number(x.totalCartoes) || 0, Economia: Number(x.totalEconomias) || 0 }]));
+      entered = new Map();
       forecast = Number(c?.previsaoDiario) || 0;
       tags = new Map(t.itens.map((x) => [x.id, { id: x.id, nome: x.nome, cor: x.cor, conta: x.contaSaldoDia !== false }]));
       cards = Array.isArray(k?.itens) ? k.itens.map((x) => ({ id: x.id, nome: String(x.nome), fecha: Number(x.diaFechamento) || 1, vence: Number(x.diaVencimento) || 1 })) : null;
@@ -240,6 +244,17 @@
       paint();
     })();
     return mine;
+  }
+  // what is in the app on a day. Read only, and only when the window of that day opens
+  async function readDay(day) {
+    const list = [];
+    for (let n = 0; n < 50; n++) {
+      const page = (await ask(`/movimentacoes?dataInicio=${day}&dataFim=${day}&limit=100&offset=${n * 100}`))?.itens;
+      if (!Array.isArray(page)) throw fail('o app do breno respondeu algo que a extensão não entende');
+      list.push(...page);
+      if (page.length < 100) break;
+    }
+    return list.filter((m) => Object.hasOwn(TYPES, m.tipo)).map((m) => ({ tipo: m.tipo, descricao: String(m.descricao || ''), valor: Number(m.valor) || 0, tags: (m.tags || []).map((t) => ({ id: t.id, nome: t.nome })) }));
   }
   let reloadTimer = 0;
   const reloadSoon = (ms = 800) => { clearTimeout(reloadTimer); reloadTimer = setTimeout(() => view && load().catch(() => {}), ms); };
@@ -417,7 +432,7 @@
       ...s.items.map(({ item, n }) => `• ${item.descricao || TYPES[item.tipo].label}: ${signedValue(item, symbol)}${item.rep ? ` (${repeatText(item, n)})` : ''}`)].join('\n'));
   });
   // where the difference of a day comes from
-  const reasons = (s) => [['Movimentações deste dia', s.own], ['Movimentações de dias anteriores', s.before], ['Impacto da previsão do diário', s.daily]].filter(([, v]) => v);
+  const reasons = (s) => [['Simuladas neste dia', s.own], ['Simuladas em dias anteriores', s.before], ['Impacto da previsão do diário', s.daily]].filter(([, v]) => v);
   // in a scenario, a click on a day is ours: the app's panel does not open
   document.addEventListener('click', (e) => {
     const b = current() && e.target.closest?.(`${TABLE} ${CELL}`);
@@ -847,19 +862,66 @@
 
   // ---------- export and import ----------
   const FORMAT = 'atalhos-app-do-breno/cenarios';
+  const LETTER = { Entrada: 'E', Saida: 'S', Diario: 'D', Economia: 'X', Cartao: 'C' }; // the types, as xlsx.js calls them
+  const longDate = (iso) => iso.split('-').reverse().join('/');
+  // A spreadsheet to read: "resumo" and "movimentações". The scenario itself goes in a third sheet, hidden,
+  // and that is the one "importar" reads. why: the balances could not be read, so they stay out
+  function sheetsOf(sc, now, why) {
+    const c = (v, s) => ({ v, s });
+    const head = (first, ...rest) => [c(first, 'head'), ...rest.map((v) => c(v, 'headr'))];
+    const m = (v) => c(v, 'money');
+    const rows = [[c(sc.nome, 'title')], [c(`cenário simulado no horizonte, exportado em ${longDate(now)}. nada daqui está lançado no app`, 'sub')],
+      [c('⚠ o que você mudar nesta planilha não muda o cenário: ele volta como foi exportado.', 'call')], []];
+    if (why) rows.push([c(`sem os saldos, que não puderam ser lidos: ${why}`, 'sub')], []);
+    if (!why && facts) {
+      const { real: a, sim: b } = facts;
+      rows.push(head(`de ${longDate(facts.from)} a ${longDate(facts.to)}`, 'atual', 'neste cenário', 'diferença'),
+        [c('menor saldo', 'name'), m(a.min), m(b.min), m(cents(b.min - a.min))],
+        [c('dia do menor saldo', 'name'), c(a.day, 'dater'), c(b.day, 'dater'), c('', 'text')],
+        [c('dias no vermelho', 'name'), c(a.red, 'int'), c(b.red, 'int'), c(b.red - a.red, 'int')], []);
+    }
+    if (!why) rows.push(head('saldo no fim do mês', 'atual', 'neste cenário', 'diferença', 'previsão do diário, por dia'),
+      ...shown.map((x) => [c(`${x.month}-01`, 'month'), m(x.real), m(x.sim), c(x.total, 'big'), c(x.daily ?? forecast, x.daily === undefined ? 'money' : 'big')]), []);
+    else if (Object.keys(sc.diario || {}).length) rows.push(head('mês', 'previsão do diário, por dia'), ...Object.entries(sc.diario).sort().map(([k, v]) => [c(`${k}-01`, 'month'), m(v)]), []);
+    rows.push([c('para abrir este cenário de novo: no horizonte, clique em "importar cenário" e escolha este arquivo.', 'sub')]);
+    const names = (it) => it.tags.map((t) => tags?.get(t.id)?.nome || t.nome).join('; ');
+    const list = [...sc.itens].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
+    const data = JSON.stringify({ formato: FORMAT, versao: 1, exportado: now, cenarios: [sc] }).replace(/[_\u007f-\uffff]/g, (x) => '\\u' + x.charCodeAt(0).toString(16).padStart(4, '0')); // plain ASCII: no program changes it on the way
+    return [
+      { name: 'resumo', tall: true, merge: 'A3:E3', widths: [34, 20, 20, 20, 28], rows },
+      ...(list.length ? [{ name: 'movimentações', table: true, tipo: 'B', widths: [14, 20, 38, 16, 44, 34, 20, 16], rows: [
+        ['data', 'tipo', 'descrição', 'valor', 'repetição', 'tags', 'cartão', 'data da compra'].map((v) => c(v, v === 'valor' ? 'headr' : 'head')),
+        ...list.map((it) => [c(it.data, 'date'), c(TYPES[it.tipo].label, 'tipo' + LETTER[it.tipo]), it.descricao, c(it.valor, 'big'), c((repeatText(it) || 'não repete').replace('R$', () => symbol), 'soft'), names(it), it.cartao?.nome || '', c(it.cartao?.compra || '', 'date')]),
+      ] }] : []),
+      { name: 'dados', hidden: true, widths: [100], rows: data.match(/[^]{1,30000}/g).map((x) => [x]) }, // a cell holds 32.767 characters
+    ];
+  }
+  async function buildFile(sc, now) {
+    let why = '';
+    try {
+      if (!real) await load();
+      const cells = readCells();
+      if (!cells.length) throw fail('espere o horizonte carregar');
+      calculate(cells, sc);
+    } catch (e) { why = e.message; }
+    const sheets = sheetsOf(sc, now, why);
+    paint(); // the sums go back to what is on screen
+    return { file: await makeXlsx(sheets, symbol), why };
+  }
   async function exportOne(sc) {
     const now = today();
-    const file = new Blob([JSON.stringify({ formato: FORMAT, versao: 1, exportado: now, cenarios: [sc] }, null, 2)], { type: 'application/json' });
     const name = sc.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cenario';
-    const filename = `app-do-breno-${name}-${now}.json`;
-    // the browser asks where, and tells when it is saved
+    const filename = `app-do-breno-${name}-${now}.xlsx`;
+    const partly = (why) => `cenário exportado sem os saldos: ${why}`;
+    // the browser asks where, and tells when it is saved. It only asks right after a click, so the file is made later
     if (window.showSaveFilePicker) {
       try {
-        const place = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'Cenário', accept: { 'application/json': ['.json'] } }] });
+        const place = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'Planilha do Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] });
+        const { file, why } = await buildFile(sc, now);
         const out = await place.createWritable();
         await out.write(file);
         await out.close();
-        toast('cenário exportado');
+        toast(why ? partly(why) : 'cenário exportado');
       } catch (e) {
         // cancelled, or its window was already open
         if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') toast('não deu para salvar o arquivo. tente de novo');
@@ -867,12 +929,16 @@
       return;
     }
     // Firefox does not tell, so neither do we: its own download notice is enough
-    const a = h('a', { href: URL.createObjectURL(file), download: filename });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    try {
+      const { file, why } = await buildFile(sc, now);
+      const a = h('a', { href: URL.createObjectURL(file), download: filename });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      if (why) toast(partly(why));
+    } catch { toast('não deu para criar o arquivo. tente de novo'); }
   }
   function pickFile() {
-    const input = h('input', { type: 'file', accept: '.json,application/json', multiple: '' });
+    const input = h('input', { type: 'file', accept: '.xlsx,.json', multiple: '' });
     input.addEventListener('change', async () => {
       try { await importFiles([...input.files]); } catch (err) { toast(err.message); }
     });
@@ -880,6 +946,12 @@
   }
   const isDay = (v) => typeof v === 'string' && /^20\d\d-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
   const repOk = (r) => !r || (Object.hasOwn(REPEATS, r.tipo) && (r.vezes ? Number.isInteger(r.vezes) && r.vezes >= MIN_TIMES && r.vezes <= MAX_TIMES : r.tipo !== 'installments'));
+  // the scenario inside a file: in the hidden sheet of a spreadsheet, or the whole file, as the first exports were
+  async function scenarioIn(file) {
+    const bytes = await bytesOf(file);
+    if (bytes[0] !== 80 || bytes[1] !== 75) return new TextDecoder().decode(bytes); // "PK": a zip
+    try { return (await readXlsx(bytes)).map((cells) => cells.join('')).find((x) => x.startsWith('{')) || ''; } catch { return ''; }
+  }
   // The file may have been edited by hand, or not be ours: only what makes sense comes in
   function readFile(text) {
     let f;
@@ -906,7 +978,7 @@
     if (!files.length) return;
     if (files.some((f) => f.size > 5e6)) throw fail('esse arquivo é grande demais para ser de cenários');
     const read = [];
-    for (const f of files) read.push(readFile(await f.text()));
+    for (const f of files) read.push(readFile(await scenarioIn(f)));
     const list = read.flatMap((x) => x.list).filter((s, i, all) => all.findIndex((o) => o.id === s.id) === i);
     const lost = read.reduce((n, x) => n + x.lost, 0);
     if (!real) await load();
@@ -1063,7 +1135,8 @@
       each.textContent = [
         draft.cartao ? `compra de ${dayLabel(draft.cartao.compra)}. sai do saldo no vencimento da fatura, ${dayLabel(draft.data)}` : card ? `sem cartão, sai do saldo em ${dayLabel(draft.data)}` : '',
         editing?.rep ? 'a mudança vale para todas as vezes' : '', editing?.rep && draft.rep?.tipo === editing.rep.tipo && (editing.rep.sem || editing.rep.fim) ? 'as que você apagou continuam apagadas' : '', noteOf(draft)].filter(Boolean).join('. ');
-      submit.textContent = editing ? 'salvar alterações' : `adicionar ${t.label}`;
+      submit.textContent = editing ? 'salvar alterações' : 'adicionar'; // the colour and the field next to it say the type
+      if (!editing) submit.setAttribute('aria-label', `adicionar ${t.label}`);
       submit.style.setProperty('--c', t.color);
     }
 
@@ -1084,7 +1157,7 @@
       if (!sums.get(day)?.items.some((o) => o.item.id === it.id)) toast(`${editing ? 'salva' : 'adicionada'} em ${dayLabel(it.data)}${it.cartao ? ', no vencimento da fatura' : ''}`);
     }
     // far enough down to see the next fields too
-    const focus = () => { amount.focus({ preventScroll: true }); (node.offsetHeight <= node.closest('.adb-s-body').clientHeight ? node : descRow).scrollIntoView({ block: 'nearest' }); };
+    const focus = (scroll = true) => { amount.focus({ preventScroll: true }); if (scroll) (node.offsetHeight <= node.closest('.adb-s-body').clientHeight ? node : descRow).scrollIntoView({ block: 'nearest' }); };
     // what was typed and not added is only lost on purpose
     const guard = (go) => (dirty() ? confirm({
       title: editing ? 'descartar alterações?' : 'descartar movimentação?', yes: 'descartar', no: 'continuar editando', danger: true, run: go,
@@ -1117,9 +1190,11 @@
     w.card.classList.add('adb-s-day');
     const sum = h('div', { class: 'adb-s-sum' });
     const why = h('dl', { class: 'adb-s-why' });
+    const result = h('dl');
     const list = h('ul', { class: 'adb-s-list' });
+    const had = h('div', { class: 'adb-s-had' });
     const createAll = h('button', { class: 'adb-s-create', title: 'Criar no app todas as movimentações simuladas neste dia', on: { click: () => create(items().map((o) => o.item)) } }, h('i', { html: I.create }), 'criar todas no app');
-    const title = h('div', { class: 'adb-s-title' }, h('h3', {}, 'simuladas neste dia'), createAll);
+    const title = h('div', { class: 'adb-s-title' }, h('h3', {}, 'simulação'), createAll);
 
     // ----- the daily forecast of this month, only in this scenario -----
     let timer = 0;
@@ -1154,9 +1229,9 @@
       const s = sums.get(day);
       if (!s) return;
       const chip = (label, n) => { const c = h('span', { class: 'adb-s-chip' }, h('small', {}, label), h('b', {}, money(n))); c.style.background = `var(--color-balance-${tone(n)})`; return c; };
-      sum.replaceChildren(chip('saldo atual', s.real), chip('saldo neste cenário', s.sim));
+      sum.replaceChildren(chip('saldo atual', s.real), h('i', { html: I.arrow }), chip('saldo neste cenário', s.sim));
       const all = reasons(s);
-      why.replaceChildren(...all.flatMap(([k, v]) => {
+      why.replaceChildren(h('dt', {}, 'diferença entre os saldos'), h('dd', {}, signed(cents(s.sim - s.real))), ...all.flatMap(([k, v]) => {
         const past = k.includes('anteriores') ? [...sums].filter(([d]) => d < day).flatMap(([d, x]) => x.items.filter((o) => effect(o.item)).map((o) => `${dayLabel(d)}: ${o.item.descricao || TYPES[o.item.tipo].label}, ${signedValue(o.item, symbol)}`)) : [];
         const tip = k.startsWith('Impacto') ? `Diferença para o diário previsto no app, somada até ${dayLabel(day)}` : past.length ? past.slice(-12).join('\n') + (past.length > 12 ? `\ne mais ${past.length - 12} antes` : '') : undefined;
         // the usual case, one movement, is told right there
@@ -1166,9 +1241,54 @@
       why.hidden = !all.length;
       dailyApp.textContent = `diário previsto no app: ${money(forecast)}`;
       const now = items();
-      title.hidden = !now.length;
       createAll.hidden = now.length < 2; // for a single one there is its own icon
       list.replaceChildren(...now.map(drawRow));
+      drawHad();
+    }
+
+    // ----- the day by type: what is in the app, only to look at, and what this scenario adds -----
+    const opened = new Set(); // the types with the app's movements showing
+    const KINDS = [['Entrada', 'entradas'], ['Saida', 'saídas'], ['Diario', 'diário'], ['Cartao', 'cartão de crédito'], ['Economia', 'economias']];
+    function drawHad() {
+      const sum = totals.get(day);
+      had.hidden = !sum;
+      if (!sum) return;
+      let now = entered.get(day);
+      if (!now) {
+        now = {};
+        entered.set(day, now);
+        const mine = now;
+        readDay(day).then((all) => { mine.list = all; }, (e) => { mine.error = e.message; }).then(() => { if (layers.includes(w.layer) && entered.get(day) === mine) drawHad(); });
+      }
+      const ahead = day > today(); // as the app: the forecast adds to what was entered, from tomorrow on
+      const planned = ahead ? forecast : 0;
+      const cols = KINDS.map(([tipo, label]) => {
+        const sign = tipo === 'Entrada' ? 1 : -1;
+        const mine = now.list?.filter((m) => m.tipo === tipo) || [];
+        const extra = tipo === 'Diario' ? planned : 0;
+        const app = cents(sign * (sum[tipo] + extra));
+        // another forecast in the scenario is a simulation too
+        const sim = cents(items().reduce((t, { item }) => t + (item.tipo === tipo ? effect(item) : 0), 0) - (tipo === 'Diario' && ahead ? dailyOf(sc, month) - forecast : 0));
+        return { tipo, label, sign, mine, extra, app, sim };
+      });
+      const add = (k) => cents(cols.reduce((t, c) => t + c[k], 0));
+      const focused = had.contains(document.activeElement) && document.activeElement.dataset.type;
+      const again = now.error && h('p', { class: 'adb-s-again', role: 'status' }, `${now.error}. `, h('button', { on: { click: () => { entered.delete(day); drawHad(); form.focus(false); } } }, 'tentar de novo'));
+      had.replaceChildren(h('div', { class: 'adb-s-type adb-s-cols' }, h('h3', {}, 'movimentações deste dia'), h('span', {}, 'no app'), h('span', {}, 'simulado'), h('span', {}, 'total')), ...cols.flatMap(({ tipo, label, sign, mine, extra, app, sim }) => {
+        const line = (name, v, more = []) => h('li', {}, h('div', { class: 'adb-s-what' }, h('span', {}, name), ...more), h('span', {}, signed(sign * v)));
+        const lines = [...(extra ? [line('previsão do diário', extra)] : []), ...mine.map((m) => {
+          const chips = known(m).map((x) => { const c = h('em', {}, x.nome); c.style.background = tagColor(x.cor); return c; });
+          return line(m.descricao || TYPES[tipo].label, m.valor, [chips.length ? h('span', { class: 'adb-s-chips' }, ...chips) : null, noteOf(m) ? h('small', {}, noteOf(m)) : null].filter(Boolean));
+        })];
+        if (sum[tipo] && !now.list && !now.error) lines.push(h('li', {}, h('small', { role: 'status' }, 'carregando...')));
+        const on = lines.length > 0 && opened.has(tipo);
+        const sub = [extra ? 'previsão' : '', mine.length ? countOf(mine.length) : ''].filter(Boolean).join(' + ');
+        const cells = [h('i', { html: typeIcon(tipo) }), h('span', {}, label, sub ? h('small', {}, sub) : null), h('span', { 'data-zero': app ? undefined : '' }, signed(app)), h('span', { 'data-zero': sim ? undefined : '' }, sim ? signed(sim) : '–'), h('b', { 'data-zero': cents(app + sim) ? undefined : '' }, signed(cents(app + sim)))];
+        return [lines.length ? h('button', { class: 'adb-s-type', 'data-type': tipo, 'aria-expanded': String(on), on: { click: () => { if (!opened.delete(tipo)) opened.add(tipo); drawHad(); } } }, ...cells, h('i', { class: 'adb-s-turn', html: I.down })) : h('div', { class: 'adb-s-type', 'data-type': tipo }, ...cells),
+          on ? h('ul', { class: 'adb-s-detail', 'data-of': tipo }, ...lines) : null].filter(Boolean);
+      }), again || '');
+      if (focused) had.querySelector(`button[data-type="${focused}"]`)?.focus({ preventScroll: true });
+      result.replaceChildren(...[['resultado do dia', cents(add('app') + add('sim'))], ['no app', add('app')], ['simulado', add('sim')]].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, signed(v))]));
     }
 
     function drawRow({ item, n }) {
@@ -1199,10 +1319,12 @@
     // the movement being written stays in the form
     const create = (list) => askCreate(sc, list, { day, done: draw });
 
-    w.body.append(sum, why, dailyBox, title, list, form.node);
+    // the balances stay on top, out of the scroll: they answer to each change. Then the day, the simulation and what comes out of it
+    w.card.insertBefore(sum, w.body);
+    w.body.append(had, h('section', { class: 'adb-s-mine' }, title, h('div', { class: 'adb-s-sheetlike' }, dailyBox, list), form.node), h('section', { class: 'adb-s-res' }, result, why));
     w.foot.remove(); // the button is of the new movement, not of the whole window
     draw();
-    form.focus();
+    form.focus(false); // the numbers of the day stay in sight
   }
 
   // ---------- pickers, over the day's window ----------
@@ -1361,7 +1483,7 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-stamp[hidden] { display: none; }
 .adb-s-sync[data-busy] svg { animation: adb-s-turn .8s linear infinite; }
 @keyframes adb-s-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .adb-s-sync[data-busy] svg { animation: none; opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .adb-s-turn { transition: none; } .adb-s-sync[data-busy] svg { animation: none; opacity: .4; } }
 #${BAR} :is(button, input), #${TOOLS} button, [data-adb-sim-ui] :is(button, input) { font-family: inherit; letter-spacing: 0; }
 .adb-s-pill { min-width: clamp(200px, 14vw, 250px); height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px 0 14px; border: 2px solid var(--color-border-subtle); border-radius: 999px; background: var(--color-bg-surface); color: var(--color-text-primary); cursor: pointer; }
 .adb-s-pill strong { font-size: 16px; line-height: 20px; font-weight: 700; white-space: nowrap; text-transform: none; }
@@ -1437,10 +1559,43 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-chip b { font-size: 16px; line-height: 24px; font-weight: 700; }
 [data-adb-sim-ui] [hidden] { display: none; }
 .adb-s-day .adb-s-what small:empty { display: none; }
-.adb-s-why { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin: 8px 0 0; font-size: 14px; line-height: 20px; }
-.adb-s-why dt { color: var(--color-text-muted); }
-.adb-s-why dd { margin: 0; font-weight: 700; text-align: right; }
-.adb-s-daily { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 0; border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline); }
+.adb-s-res dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin: 0; font-size: 14px; line-height: 20px; }
+.adb-s-res dl dd { font-weight: 500; }
+.adb-s-res dl :is(dt, dd):nth-child(-n+2) { margin-bottom: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--border-hairline); color: var(--color-text-primary); font-size: 16px; line-height: 24px; font-weight: 700; }
+.adb-s-res dl dt { color: var(--color-text-muted); }
+.adb-s-res dl dd { margin: 0; text-align: right; }
+.adb-s-day { max-width: 1000px; }
+.adb-s-day > .adb-s-head { border-bottom: 0; padding-bottom: 12px; }
+.adb-s-day > .adb-s-sum { align-items: center; padding: 0 32px 16px; border-bottom: 1px solid var(--border-hairline); }
+.adb-s-sum > i { display: flex; }
+.adb-s-sum > i svg { width: 20px; height: 20px; }
+.adb-s-day > .adb-s-body { display: grid; gap: 28px; padding-top: 20px; }
+.adb-s-day > .adb-s-body > * { min-width: 0; }
+.adb-s-type { width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) 120px 120px 128px 20px; align-items: center; gap: 0 8px; min-height: 44px; padding: 4px 0; border: 0; border-top: 1px solid var(--border-hairline); background: none; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; }
+button.adb-s-type { cursor: pointer; }
+button.adb-s-type:hover { background: var(--color-bg-subtle); }
+.adb-s-type > i { display: flex; }
+.adb-s-type > i + span { font-size: 16px; line-height: 24px; text-align: left; }
+.adb-s-type small { margin-left: 8px; color: var(--color-text-muted); }
+.adb-s-type > :nth-child(n+3) { white-space: nowrap; }
+.adb-s-type:not(.adb-s-cols) > :nth-child(4):not([data-zero]) { color: #C8420B; font-weight: 700; }
+.adb-s-day .adb-s-type b { font-size: 16px; line-height: 24px; }
+.adb-s-type > [data-zero] { color: var(--color-text-muted); font-weight: 500; }
+.adb-s-day .adb-s-type b[data-zero] { font-weight: 500; }
+.adb-s-cols { min-height: 32px; border-top: 0; }
+.adb-s-cols > h3 { grid-column: 1 / 3; text-align: left; }
+.adb-s-day .adb-s-cols > span { color: var(--color-text-muted); font-size: 12px; line-height: 16px; font-weight: 500; }
+.adb-s-turn { color: var(--color-text-muted); transition: transform 160ms ease; }
+[aria-expanded="true"] > .adb-s-turn { transform: rotate(180deg); }
+.adb-s-mine { padding: 16px; border-radius: 24px; background: var(--color-bg-subtle); }
+.adb-s-sheetlike { padding: 0 16px; border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--color-bg-surface); }
+.adb-s-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 32px; }
+[data-adb-sim-ui] .adb-s-again { margin: 0; padding: 8px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; line-height: 20px; color: var(--color-text-muted); }
+.adb-s-again button { padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.adb-s-detail { margin: 0 28px 12px; padding: 8px 16px; border-radius: 8px; background: var(--color-bg-subtle); list-style: none; font-size: 14px; line-height: 20px; font-weight: 500; }
+.adb-s-detail li { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; color: var(--color-text-muted); }
+.adb-s-detail li > span { flex-shrink: 0; white-space: nowrap; }
+.adb-s-daily { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .adb-s-daily > div { flex: 1; min-width: 0; }
 .adb-s-daily > .adb-s-in { width: 136px; flex-shrink: 0; }
 .adb-s-day b { font-size: 14px; line-height: 20px; font-weight: 700; }
@@ -1448,20 +1603,21 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-day small { font-size: 12px; line-height: 16px; font-weight: 500; }
 .adb-s-daily small, .adb-s-what small { color: var(--color-text-muted); }
 .adb-s-day .adb-s-chip b { font-size: 16px; line-height: 24px; }
-.adb-s-day h3 { margin: 16px 0 0; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--color-text-muted); }
+.adb-s-day h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; }
 .adb-s-list { margin: 0; padding: 0; list-style: none; }
 .adb-s-list > li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-hairline); }
 .adb-s-list > li[aria-current] { opacity: .5; }
 .adb-s-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
-.adb-s-side { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.adb-s-side { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.adb-s-list .adb-s-side { margin: -6px 0; }
 .adb-s-side > div { display: flex; align-items: center; }
 .adb-s-chips { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .adb-s-chips em { max-width: 160px; padding: 2px 8px; overflow: hidden; border-radius: 4px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-style: normal; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.adb-s-day .adb-s-form { margin-top: 16px; scroll-margin-bottom: 24px; padding: 16px; border-radius: 24px; background: var(--color-bg-subtle); }
+.adb-s-day .adb-s-form { scroll-margin-bottom: 24px; margin-top: 12px; }
 .adb-s-day .adb-s-form .adb-s-rows { background: var(--color-bg-surface); }
 .adb-s-day .adb-s-form .adb-s-main { width: 100%; margin-top: 12px; }
 .adb-s-day > .adb-s-body { padding-bottom: 24px; }
-.adb-s-day .adb-s-form h3 { margin: 0 0 8px; color: var(--color-text-primary); }
+.adb-s-day .adb-s-form h3 { margin: 0 0 8px; font-size: 14px; line-height: 20px; letter-spacing: 0; }
 [data-adb-sim-ui] .adb-s-form p { margin: 8px 0 0; }
 .adb-s-rows { overflow: hidden; border: 1px solid var(--border-hairline); border-radius: 16px; }
 .adb-s-row { box-sizing: border-box; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--border-hairline); background: none; color: var(--color-text-primary); font-size: 16px; line-height: 24px; font-weight: 500; text-align: left; }
@@ -1502,8 +1658,15 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
 .adb-s-money > span { color: var(--color-text-muted); }
 .adb-s-money input { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; line-height: 20px; font-weight: 700; text-align: right; }
 .adb-s-money input:disabled { opacity: .5; }
-.adb-s-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; margin-top: 16px; }
-.adb-s-day .adb-s-title h3 { margin: 0; }
+.adb-s-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+.adb-s-mine > .adb-s-title { margin-bottom: 12px; }
+.adb-s-mine .adb-s-list > li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 12px; border-top: 1px solid var(--border-hairline); border-bottom: 0; }
+.adb-s-mine .adb-s-list .adb-s-what { display: contents; }
+.adb-s-mine .adb-s-list .adb-s-what > :not(b) { grid-column: 2 / -1; }
+.adb-s-mine .adb-s-list .adb-s-what > b { overflow-wrap: anywhere; }
+.adb-s-day .adb-s-list b { font-size: 16px; line-height: 24px; }
+.adb-s-list > li > i { height: 24px; align-items: center; }
+.adb-s-mine .adb-s-list .adb-s-side { grid-area: 1 / 3; }
 .adb-s-recap { max-height: 216px; margin: 8px 0; padding: 0; overflow-y: auto; list-style: none; border: solid var(--border-hairline); border-width: 1px 0; font-size: 14px; line-height: 20px; }
 .adb-s-recap li { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
 .adb-s-recap li + li { border-top: 1px solid var(--border-hairline); }
@@ -1533,7 +1696,28 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
 .adb-s-facts[data-tight] .adb-s-fact .adb-s-was { display: none; }
 @media (max-width: 1200px) { .adb-s-facts { display: none; } }
 @media (max-width: 1100px) { header:has(> #${BAR}) { gap: 8px; } .adb-s-pill { min-width: 150px; } }
-@media (max-width: 479px) { .adb-s-head, .adb-s-body, .adb-s-foot { padding-left: 16px; padding-right: 16px; } .adb-s-shade { padding: 8px; } }
+/* the app's own form, lying down: the same fields and icons, side by side. What only some need (card, bill, end, times) goes to a second line */
+@media (min-width: 901px) {
+  .adb-s-day .adb-s-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .adb-s-day .adb-s-form > * { grid-column: 1 / -1; }
+  .adb-s-day .adb-s-form > .adb-s-rows { grid-area: 2 / 1; display: flex; flex-wrap: wrap; }
+  .adb-s-day .adb-s-form > .adb-s-main { grid-area: 2 / 2; align-self: start; width: auto; min-height: 54px; margin: 0; border-radius: 16px; }
+  .adb-s-day .adb-s-rows > * { order: 2; width: auto; flex: 0 0 auto; border-bottom: 0; border-right: 1px solid var(--border-hairline); font-size: 14px; }
+  .adb-s-day .adb-s-rows > :is([aria-label="tipo"], [aria-label="repetição"], [aria-label="tags"], label) { order: 0; }
+  .adb-s-day .adb-s-rows > [aria-label="tags"] { border-right: 0; }
+  .adb-s-day .adb-s-rows > .adb-s-value { flex: 0 0 172px; }
+  .adb-s-day .adb-s-rows > label:not(.adb-s-value) { flex: 1 1 110px; }
+  .adb-s-day .adb-s-rows > * { padding: 12px; }
+  .adb-s-day .adb-s-rows > label:focus-within { box-shadow: inset 0 -2px 0 var(--color-text-primary); }
+  .adb-s-day .adb-s-rows input { font-size: 14px; }
+  .adb-s-day .adb-s-rows > .adb-s-value :is(span, input) { font-size: 18px; }
+  .adb-s-day .adb-s-rows > button > i:last-child { display: none; }
+  .adb-s-day .adb-s-rows::after { content: ""; order: 1; flex: 0 0 100%; border-top: 1px solid var(--border-hairline); margin-bottom: -1px; }
+  .adb-s-day .adb-s-rows > [aria-label="tags"]:has(.adb-s-chips) { order: 3; flex: 1 1 200px; }
+}
+@media (max-width: 900px) { .adb-s-day { max-width: 600px; } .adb-s-type { grid-template-columns: 20px minmax(0, 1fr) 92px 92px 108px 20px; gap: 0 6px; } .adb-s-type small { display: block; margin: 0; } .adb-s-day h3 { font-size: 16px; } }
+@media (max-width: 600px) { .adb-s-type { grid-template-columns: 20px minmax(0, 1fr) 72px 76px 80px 16px; gap: 0 4px; font-size: 12px; } .adb-s-type small { display: none; } .adb-s-type > i + span, .adb-s-day .adb-s-type b { font-size: 13px; line-height: 18px; } .adb-s-detail { margin-left: 0; margin-right: 0; } .adb-s-day h3 { font-size: 16px; } .adb-s-mine { padding: 12px; } }
+@media (max-width: 479px) { .adb-s-head, .adb-s-body, .adb-s-foot { padding-left: 16px; padding-right: 16px; } .adb-s-shade { padding: 8px; } .adb-s-day > .adb-s-sum { padding-left: 16px; padding-right: 16px; } .adb-s-side { flex-direction: column; align-items: flex-end; } }
 `;
   document.head.append(st);
 
