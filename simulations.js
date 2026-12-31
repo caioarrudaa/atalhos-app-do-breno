@@ -65,6 +65,7 @@
     sync: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg>',
     info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>',
     // the ones of the app's own form
+    downBig: svg(path('M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z')),
     right: svg(path('M10 6 8.590 7.410 13.170 12l-4.580 4.590L10 18l6-6z'), 20),
     before: svg('<polygon points="16,18.112 9.810,12 16,5.870 14.070,4 6,12 14.070,20"/>'),
     after: svg('<polygon points="8,18.112 14.187,12 8,5.870 9.924,4 17.980,12 9.924,20"/>'),
@@ -128,6 +129,8 @@
     return d ? decimals.format(Number(d) / 100) : '';
   }
   const amountOf = (text) => Number(text.replace(/\D/g, '')) / 100;
+  const LONG = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const monthLong = (iso) => `${LONG[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`;
   const monthLabel = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]}/${iso.slice(2, 4)}`;
   // today where the person is, as the app does
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -765,7 +768,7 @@
       toast('clique em um dia para simular movimentações');
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    w.body.append(input, err);
+    w.body.append(h('label', { class: 'adb-s-row' }, h('i', { html: I.write }), input), err);
     w.foot.append(primary(sc ? 'salvar' : 'criar cenário', '', go), plain('cancelar', () => w.layer.close()));
     input.focus();
     input.select();
@@ -1044,7 +1047,8 @@
     let draft;
     let lastField = null; // the field last written in
     let bought = day; // the day of the movement, or of the purchase when a card moves it to its bill
-    const row = (html, label, on) => h('button', { class: 'adb-s-row', 'aria-label': label, on: { click: on } }, h('i', { html }), h('span'), h('i', { html: I.right }));
+    const chevron = editing ? I.downBig : I.right;
+    const row = (html, label, on) => h('button', { class: 'adb-s-row', 'aria-label': label, on: { click: on } }, h('i', { html }), h('span'), h('i', { html: chevron }));
     const amount = h('input', { inputmode: 'decimal', autocomplete: 'off', placeholder: '0,00', maxlength: 14, 'aria-label': 'valor' });
     const amountRow = h('label', { class: 'adb-s-row adb-s-value' }, h('i', { html: I.money }), h('span', {}, 'R$'), amount);
     const type = row('', 'tipo', () => pick('tipo', Object.entries(TYPES).map(([value, t]) => ({ value, label: t.label, html: typeIcon(value) })), draft.tipo, (v) => {
@@ -1063,9 +1067,9 @@
       if (draft.cartao && !card) draft.cartao.compra = bought; // a card that is gone: its bill stays where it was
       else setCard(card);
       refresh();
-    }) } }, h('i', { html: I.calendar }), h('span'), h('small'), h('i', { html: I.right }));
+    }) } }, h('i', { html: I.calendar }), h('span'), h('small'), h('i', { html: chevron }));
     const dueRow = h('button', { class: 'adb-s-row', 'aria-label': 'vencimento', on: { click: () => pickDue(draft.data, cards?.find((c) => c.id === draft.cartao.id)?.vence, (v) => { draft.data = v; refresh(); }) } },
-      h('i', { html: I.calendar }), h('span', {}, editing ? 'vencimento da fatura' : 'vencimento'), h('small'), h('i', { html: I.right }));
+      h('i', { html: I.calendar }), h('span', {}, editing ? 'vencimento da fatura' : 'vencimento'), h('small'), h('i', { html: chevron }));
     const repeat = row(I.repeat, 'repetição', () => {
       const all = Object.entries(REPEATS).map(([value, x]) => ({ value, label: x.label, info: x.info }));
       if (draft.tipo === 'Cartao') all.unshift(all.pop()); // as the app does: a card is mostly for installments
@@ -1169,7 +1173,7 @@
       each.textContent = [
         draft.cartao ? `compra de ${dayLabel(draft.cartao.compra)}. sai do saldo no vencimento da fatura, ${dayLabel(draft.data)}` : card ? `sem cartão, sai do saldo em ${dayLabel(draft.data)}` : '',
         editing?.rep ? 'a mudança vale para todas as vezes' : '', editing?.rep && draft.rep?.tipo === editing.rep.tipo && (editing.rep.sem || editing.rep.fim) ? 'as que você apagou continuam apagadas' : '', noteOf(draft)].filter(Boolean).join('. ');
-      submit.textContent = editing ? 'salvar alterações' : 'adicionar'; // the colour and the field next to it say the type
+      submit.textContent = editing ? 'salvar edição' : 'adicionar'; // the colour and the field next to it say the type
       if (!editing) submit.setAttribute('aria-label', `adicionar ${t.label}`);
       submit.style.setProperty('--c', t.color);
     }
@@ -1204,6 +1208,7 @@
   // an edit has its own window, over the day's
   function openEdit(sc, day, item, done) {
     const w = win('editar movimentação', { small: true, sub: dayLabel(day), close: () => form.guard(() => dropLayer(w.layer)) });
+    w.card.classList.add('adb-s-edit');
     const form = movementForm({ sc, day, editing: item, done: (it) => { dropLayer(w.layer); done(it); } });
     w.body.append(form.node);
     w.foot.append(form.formErr, form.submit, plain('cancelar', () => w.layer.close()));
@@ -1220,7 +1225,7 @@
     const items = () => sums.get(day)?.items || [];
     const changed = () => { save(); paint(); draw(); };
 
-    const w = win(dayLabel(day), { opener, sub: sc.nome, close: () => form.guard(leave) });
+    const w = win(`${Number(day.slice(8))} de ${monthLong(day)}`, { opener, sub: sc.nome, close: () => form.guard(leave) });
     const leave = () => { clearTimeout(timer); save(); dropLayer(w.layer); };
     w.card.classList.add('adb-s-day');
     const sum = h('div', { class: 'adb-s-sum' });
@@ -1235,7 +1240,7 @@
     // ----- the daily forecast of this month, only in this scenario -----
     let timer = 0;
     const rest = [...sums.keys()].filter((d) => d.startsWith(month) && d > today()).length;
-    const daily = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 14, 'aria-label': `previsão do diário por dia em ${monthLabel(month)}`, placeholder: decimals.format(forecast), disabled: !rest });
+    const daily = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 14, 'aria-label': `previsão do diário por dia em ${monthLong(month)}`, placeholder: decimals.format(forecast), disabled: !rest });
     const dailyApp = h('span');
     // empty is the app's value, there in grey. A zero typed is a zero; deleting down to zero empties it
     daily.value = sc.diario?.[month] === undefined ? '' : decimals.format(sc.diario[month]);
@@ -1255,7 +1260,7 @@
     daily.addEventListener('focus', () => daily.select());
     daily.addEventListener('blur', () => { if (sc.diario?.[month] === undefined) daily.value = ''; });
     const dailyBox = h('div', { class: 'adb-s-daily' }, h('i', { html: FORECAST_ICON }),
-      h('div', {}, h('b', {}, `previsão do diário de ${monthLabel(month)}`), h('small', {}, rest ? `por dia, ${rest === 1 ? 'no dia que falta' : `nos ${rest} dias que faltam`} do mês. só neste cenário` : 'este mês não tem mais dias com previsão'), h('small', {}, dailyApp)),
+      h('div', {}, h('b', {}, `previsão do diário de ${monthLong(month)}`), h('small', {}, rest ? `por dia, ${rest === 1 ? 'no dia que falta' : `nos ${rest} dias que faltam`} do mês. só neste cenário` : 'este mês não tem mais dias com previsão'), h('small', {}, dailyApp)),
       h('label', { class: 'adb-s-in adb-s-money' }, h('span', {}, 'R$'), daily));
 
     const form = movementForm({ sc, day, done: () => draw() });
@@ -1313,7 +1318,7 @@
       // closed, the line still tells what is inside: the total of each type that has any
       const some = cols.filter((c) => c.app);
       const peek = hadOpen ? h('small', {}, 'no app') : h('span', { class: 'adb-s-peek' }, ...(some.length ? some.map((c) => h('span', { title: c.label }, h('i', { html: typeIcon(c.tipo, 14) }), signed(c.app))) : ['nada no app']));
-      const top = h('h3', {}, h('button', { class: 'adb-s-type adb-s-cols', 'data-type': 'dia', title: hadOpen ? 'Recolher' : 'Expandir', 'aria-expanded': String(hadOpen), on: { click: () => { hadOpen = !hadOpen; drawHad(); } } }, h('span', {}, 'movimentações deste dia'), peek, h('i', { class: 'adb-s-turn', html: I.down })));
+      const top = h('h3', {}, h('button', { class: 'adb-s-type adb-s-cols', 'data-type': 'dia', title: hadOpen ? 'Recolher' : 'Expandir', 'aria-expanded': String(hadOpen), on: { click: () => { hadOpen = !hadOpen; drawHad(); } } }, h('span', { class: 'adb-s-named' }, h('i', { html: I.actual }), 'movimentações deste dia'), peek, h('i', { class: 'adb-s-turn', html: I.down })));
       had.replaceChildren(top, ...(hadOpen ? cols : []).map(({ tipo, label, sign, mine, extra, app }) => {
         const line = (name, v, more = [], html) => h('li', {}, h('div', { class: 'adb-s-what' }, h('span', {}, html ? h('i', { html }) : null, name), ...more), h('span', {}, signed(sign * v)));
         const lines = [...(extra ? [line('previsão do diário', extra, [], FORECAST_ICON)] : []), ...mine.map((m) => {
@@ -1360,7 +1365,7 @@
 
     // the balances stay on top, out of the scroll: they answer to each change. Then the day, the simulation and what comes out of it
     w.card.insertBefore(sum, w.body);
-    w.body.append(had, h('section', { class: 'adb-s-sim' }, h('h3', {}, 'simulação'), h('div', { class: 'adb-s-mine' }, h('div', { class: 'adb-s-sheetlike' }, dailyBox), moves, form.node)), h('section', { class: 'adb-s-res' }, why));
+    w.body.append(had, h('section', { class: 'adb-s-sim' }, h('h3', { class: 'adb-s-named' }, h('i', { 'data-of': 'scenario', html: I.scenario }), 'simulação'), h('div', { class: 'adb-s-mine' }, h('div', { class: 'adb-s-sheetlike' }, dailyBox), moves, form.node)), h('section', { class: 'adb-s-res' }, why));
     w.foot.remove(); // the button is of the new movement, not of the whole window
     draw();
     form.focus(false); // the numbers of the day stay in sight
@@ -1390,7 +1395,6 @@
   }
   // which bill: only the month changes, the day is the card's
   // The app's own calendar: six weeks, with the days around the month. Only those of the horizon can be chosen
-  const LONG = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function pickDay(value, on) {
     const all = [...sums.keys()].sort();
     const inside = (m) => m >= all[0].slice(0, 7) && m <= all.at(-1).slice(0, 7);
@@ -1489,12 +1493,12 @@ ${TABLE} td[data-adb-items] { position: relative; box-shadow: inset 0 0 0 3px va
 ${TABLE} td[data-adb-items] button { font-weight: 700; }
 ${TABLE} td[data-adb-again] { box-shadow: none; outline: 2px dashed var(--color-text-primary); outline-offset: -2px; }
 ${TABLE} td[data-adb-again]::before { background: var(--color-bg-surface); color: var(--color-text-primary); }
-${TABLE} thead th[data-adb-daily]::after { content: attr(data-adb-daily); display: inline-block; margin-left: 6px; padding: 0 6px 0 21px; border-radius: 8px; background: #EC4899 url("data:image/svg+xml,${encodeURIComponent(FORECAST_ICON.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('#EC4899', '#fff'))}") 5px 50% / 12px no-repeat; color: #fff; font-size: 11px; line-height: 16px; font-weight: 700; text-transform: none; vertical-align: 1px; }
-${TABLE} td[data-adb-items]::before { content: attr(data-adb-items); position: absolute; z-index: 1; left: 8px; top: 50%; transform: translateY(-50%); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; pointer-events: none; }
+${TABLE} thead th[data-adb-daily]::after { content: attr(data-adb-daily); display: inline-block; margin-left: 6px; padding: 0 6px 0 21px; border-radius: 8px; background: #EC4899 url("data:image/svg+xml,${encodeURIComponent(FORECAST_ICON.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('#EC4899', '#fff'))}") 5px 50% / 12px no-repeat; color: #fff; font-size: 12px; line-height: 16px; font-weight: 700; text-transform: none; vertical-align: 1px; }
+${TABLE} td[data-adb-items]::before { content: attr(data-adb-items); position: absolute; z-index: 1; left: 8px; top: 50%; transform: translateY(-50%); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; pointer-events: none; }
 ${TABLE} tfoot[data-adb-delta] td { position: sticky; bottom: 0; z-index: 2; height: 48px; padding: 0 12px; border-top: 2px solid var(--color-text-primary); border-right: 1px solid var(--table-grid-line); background: var(--color-bg-surface); color: var(--color-text-primary); font-size: 14px; line-height: 20px; text-align: right; cursor: default; }
 ${TABLE} tfoot td[data-adb-sign="up"] { background: var(--color-balance-mint); }
 ${TABLE} tfoot td[data-adb-sign="down"] { background: var(--color-balance-rose); }
-${TABLE} tfoot small { display: block; font-size: 11px; line-height: 14px; font-weight: 500; white-space: nowrap; }
+${TABLE} tfoot small { display: block; font-size: 12px; line-height: 14px; font-weight: 500; white-space: nowrap; }
 ${TABLE} tfoot b { display: block; line-height: 18px; }
 ${TABLE} tfoot td[data-adb-sign="same"] { color: var(--color-text-muted); }
 ${TABLE} tfoot td[data-adb-sign="same"] b { font-size: 12px; font-weight: 500; }
@@ -1539,6 +1543,11 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-pill span { display: flex; color: var(--color-text-muted); }
 .adb-s-pill[data-on] { border-color: #FF5917; }
 #${BAR} :is(button, span):focus-visible, #${TOOLS} button:focus-visible, [data-adb-sim-ui] button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+#${BAR} > .adb-s-pill:focus-visible, .adb-s-facts .adb-s-info:focus-visible, #${TOOLS} button:focus-visible, [data-adb-sim-ui] :is(.adb-s-main, .adb-s-plain, .adb-s-x, .adb-s-create):focus-visible { outline-offset: 2px; }
+/* round, so that the corners of the box around them do not cut the ring */
+#${BAR} .adb-s-opt:focus-visible, [data-adb-sim-ui] :is(.adb-s-opt, .adb-s-row):focus-visible { border-radius: 15px; }
+[data-adb-sim-ui] .adb-s-second > .adb-s-row:focus-visible { border-color: transparent; border-radius: 16px; outline-offset: -3px; }
+[data-adb-sim-ui] .adb-s-edit .adb-s-row:focus-visible { border-radius: 8px; outline-offset: 2px; }
 .adb-s-out { position: fixed; inset: 0; z-index: 40; }
 .adb-s-menu { position: absolute; z-index: 41; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 80px); overflow: hidden auto; }
 .adb-s-menu, .adb-s-sheet, .adb-s-card { border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--color-bg-surface); color: var(--color-text-primary); box-shadow: 0 0 16px var(--shadow-soft); }
@@ -1582,7 +1591,7 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-card { width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; }
 .adb-s-small { max-width: 416px; }
 .adb-s-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 32px; border-bottom: 1px solid var(--border-hairline); }
-.adb-s-head h2 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+.adb-s-head h2 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: 0; }
 .adb-s-head p { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-muted); }
 .adb-s-x { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: -4px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .adb-s-body { min-height: 0; padding: 16px 32px; overflow-y: auto; }
@@ -1596,12 +1605,12 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-danger { border-color: var(--color-border-error); background: var(--color-bg-surface); color: #E62D2D; }
 .adb-s-danger:is(:hover, :focus-visible) { border-color: #E62D2D; filter: none; }
 .adb-s-main:disabled, .adb-s-plain:disabled { opacity: .72; cursor: not-allowed; }
-.adb-s-name { width: 100%; height: 48px; padding: 0; border: 0; border-bottom: 1px solid var(--border-hairline); background: none; color: inherit; font-size: 16px; font-weight: 500; }
+.adb-s-small .adb-s-body > .adb-s-row { padding: 12px 0; border-bottom: 1px solid var(--border-hairline); }
 [data-adb-sim-ui] input:focus { outline: 0; }
 [data-adb-sim-ui] input::placeholder { color: var(--color-text-muted); opacity: 1; }
-[data-adb-sim-ui] .adb-s-err { margin: 4px 0 0; color: var(--color-feedback-error); font-size: 14px; line-height: 20px; font-weight: 500; }
+[data-adb-sim-ui] .adb-s-err { margin: 4px 0 0; color: var(--color-feedback-error); font-size: 14px; line-height: 20px; font-weight: 700; }
 [data-adb-sim-ui] .adb-s-err:empty, .adb-s-note:empty { display: none; }
-.adb-s-note { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--color-text-muted); }
+.adb-s-note { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--color-text-muted); }
 .adb-s-sum { display: flex; gap: 8px; }
 .adb-s-chip { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 12px; border-radius: 8px; color: var(--color-text-primary); }
 .adb-s-chip small { font-size: 12px; line-height: 16px; font-weight: 500; }
@@ -1622,29 +1631,34 @@ ${TABLE} tfoot .adb-s-info { position: absolute; left: 8px; top: 50%; margin: -9
 .adb-s-sum > i svg { width: 20px; height: 20px; }
 .adb-s-day > .adb-s-body { display: grid; gap: 20px; padding-top: 16px; }
 .adb-s-day > .adb-s-body > * { min-width: 0; }
-.adb-s-type { box-sizing: border-box; width: calc(100% + 24px); display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 20px; align-items: center; gap: 0 8px; min-height: 40px; margin: 0 -12px; padding: 4px 12px; border: 0; border-radius: 8px; background: none; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; }
+.adb-s-type { box-sizing: border-box; width: calc(100% + 24px); display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 20px; align-items: center; gap: 0 8px; min-height: 40px; margin: 0 -12px; padding: 4px 12px; border: 0; border-radius: 8px; background: none; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; }
 button.adb-s-type { cursor: pointer; transition: background 160ms ease; }
 button.adb-s-type:hover { background: var(--color-bg-subtle); }
 .adb-s-group { border-top: 1px solid var(--border-hairline); }
-.adb-s-type > i { display: flex; }
+.adb-s-type > i { display: flex; justify-content: center; }
 .adb-s-type > i + span { text-align: left; }
 .adb-s-type small { margin-left: 8px; color: var(--color-text-muted); }
 .adb-s-type > b { white-space: nowrap; }
 .adb-s-day .adb-s-type > [data-zero] { color: var(--color-text-muted); font-weight: 500; }
 .adb-s-had .adb-s-cols { grid-template-columns: auto minmax(0, 1fr) 20px; gap: 4px 12px; min-height: 32px; }
-.adb-s-cols[aria-expanded="false"] { min-height: 44px; border: 1px solid var(--border-hairline); padding: 4px 11px; }
-.adb-s-peek { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; color: var(--color-text-muted); font-size: 13px; line-height: 18px; }
+.adb-s-peek { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; color: var(--color-text-muted); font-size: 14px; line-height: 20px; }
 .adb-s-peek > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .adb-s-peek i { display: flex; }
 .adb-s-had > h3 { font-weight: 500; }
 .adb-s-cols > span:first-child { font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; text-align: left; }
 .adb-s-turn { color: var(--color-text-muted); transition: transform 160ms ease; }
 [aria-expanded="true"] > .adb-s-turn { transform: rotate(180deg); }
-.adb-s-mine { padding: 16px; border-radius: 24px; background: var(--color-bg-subtle); }
+.adb-s-day > .adb-s-body > section { margin: 0 -32px; padding: 16px 32px 0; border-top: 1px solid var(--border-hairline); }
+.adb-s-named { display: flex; align-items: center; gap: 8px; }
+.adb-s-named > i { display: flex; flex-shrink: 0; color: var(--color-text-muted); }
+.adb-s-named > i[data-of="scenario"] { color: #FF5917; }
+/* closed, its hover is taller, over the space around it: nothing moves */
+.adb-s-cols[aria-expanded="false"] { min-height: 44px; margin-top: -6px; margin-bottom: -6px; }
+.adb-s-mine { padding: 16px; border-radius: 16px; background: var(--color-bg-subtle); }
 .adb-s-sheetlike { padding: 0 16px; border: 1px solid var(--border-hairline); border-radius: 16px; background: var(--color-bg-surface); }
 [data-adb-sim-ui] .adb-s-again { margin: 0; padding: 8px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; line-height: 20px; color: var(--color-text-muted); }
 .adb-s-again button { padding: 0; border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
-.adb-s-detail { margin: 0; padding: 0 28px 8px 24px; list-style: none; font-size: 13px; line-height: 20px; font-weight: 500; }
+.adb-s-detail { margin: 0; padding: 0 28px 8px; list-style: none; font-size: 14px; line-height: 20px; font-weight: 500; }
 .adb-s-detail li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; color: var(--color-text-muted); }
 .adb-s-detail .adb-s-what:has(.adb-s-chips) { flex-flow: row wrap; align-items: center; gap: 4px 8px; }
 .adb-s-detail li > span { flex-shrink: 0; white-space: nowrap; }
@@ -1683,6 +1697,13 @@ button.adb-s-row:hover { background: var(--color-bg-subtle); }
 .adb-s-row input { flex: 1; min-width: 0; width: 100%; height: 24px; padding: 0; border: 0; background: none; color: inherit; font-size: 16px; line-height: 24px; font-weight: 500; }
 .adb-s-value > span { flex: none; }
 .adb-s-value > span, .adb-s-value input { height: 32px; font-size: 24px; line-height: 32px; font-weight: 700; }
+/* editing: the app's own form, a line under each field */
+.adb-s-edit .adb-s-body { padding: 8px 32px 4px; }
+.adb-s-edit .adb-s-foot { padding: 12px 32px 32px; }
+.adb-s-edit .adb-s-rows { overflow: visible; border: 0; border-radius: 0; }
+.adb-s-edit .adb-s-row { min-height: 57px; padding: 16px 0; }
+.adb-s-edit button.adb-s-row:hover { background: none; }
+.adb-s-edit .adb-s-value > span, .adb-s-edit .adb-s-value input { height: 24px; font-size: 16px; line-height: 24px; font-weight: 500; }
 .adb-s-hint { color: var(--color-text-muted); }
 .adb-s-count { padding-right: 8px; }
 [data-adb-sim-ui] .adb-s-count input { flex: none; width: 40px; height: 28px; border: 1px solid var(--border-hairline); border-radius: 6px; font-weight: 700; text-align: center; }
@@ -1744,11 +1765,13 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
 .adb-s-icon.adb-s-orange { color: #FF5917; }
 .adb-s-create i { display: flex; }
 .adb-s-create svg { width: 16px; height: 16px; }
-.adb-s-create { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; height: 30px; padding: 0 14px; border: 2px solid #FF5917; border-radius: 999px; background: var(--color-bg-surface); color: #FF5917; font-size: 14px; line-height: 20px; font-weight: 700; cursor: pointer; }
-.adb-s-create:hover { background: color-mix(in srgb, #FF5917 10%, var(--color-bg-surface)); }
+.adb-s-create { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; height: 30px; padding: 0 14px; border: 2px solid #FF5917; border-radius: 999px; background: none; color: #FF5917; font-size: 14px; line-height: 20px; font-weight: 700; cursor: pointer; }
+.adb-s-create:hover { background: color-mix(in srgb, #FF5917 10%, transparent); }
 .adb-s-create:disabled { opacity: .35; cursor: not-allowed; background: none; }
 .adb-s-sheet { width: min(100%, 368px); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; overflow: hidden; }
-.adb-s-sheet .adb-s-opt { flex-shrink: 0; }
+.adb-s-sheet .adb-s-opt { flex-shrink: 0; padding: 16px; }
+.adb-s-sheet .adb-s-opt > span { gap: 4px; }
+.adb-s-sheet .adb-s-opt small { font-size: 14px; line-height: 20px; }
 .adb-s-scroll { min-height: 0; max-height: 320px; overflow-y: auto; }
 .adb-s-tags .adb-s-scroll { max-height: 440px; }
 .adb-s-tags:has(#adb-bundle-editor) { height: min(560px, calc(100dvh - 48px)); }
@@ -1792,6 +1815,7 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
   .adb-s-day > .adb-s-head { padding-top: 14px; padding-bottom: 10px; }
   .adb-s-day > .adb-s-sum { padding-bottom: 12px; }
   .adb-s-day > .adb-s-body { gap: 14px; padding-top: 12px; padding-bottom: 16px; }
+  .adb-s-day > .adb-s-body > section { padding-top: 12px; }
   .adb-s-sim > h3 { margin-bottom: 8px; }
   .adb-s-mine { padding: 12px; }
   .adb-s-moves, .adb-s-day .adb-s-form { margin-top: 12px; }
@@ -1799,7 +1823,7 @@ html:not([data-adb-keys]) [data-adb-sim-ui] button:focus-visible { outline: none
   .adb-s-day .adb-s-rows .adb-s-row { min-height: 44px; }
 }
 @media (max-width: 600px) { .adb-s-cols[aria-expanded="false"] { padding-block: 10px; } .adb-s-peek { grid-area: 2 / 1 / auto / -1; justify-content: flex-start; } .adb-s-detail { padding-left: 0; } .adb-s-mine { padding: 12px; } .adb-s-day .adb-s-first > label.adb-s-value { flex-basis: 128px; } .adb-s-day .adb-s-second > .adb-s-row { flex-basis: 100%; } .adb-s-day .adb-s-form > .adb-s-main { grid-area: 4 / 1 / auto / -1; } .adb-s-day .adb-s-form > .adb-s-note { grid-column: 1 / -1; } .adb-s-day .adb-s-form > .adb-s-err { grid-row: 5; } }
-@media (max-width: 479px) { .adb-s-head, .adb-s-body, .adb-s-foot { padding-left: 16px; padding-right: 16px; } .adb-s-shade { padding: 8px; } .adb-s-recapped { --out: 12px; } .adb-s-day > .adb-s-sum { padding-left: 16px; padding-right: 16px; } .adb-s-side { flex-direction: column; align-items: flex-end; } }
+@media (max-width: 479px) { .adb-s-head, .adb-s-body, .adb-s-foot { padding-left: 16px; padding-right: 16px; } .adb-s-edit :is(.adb-s-body, .adb-s-foot) { padding-left: 16px; padding-right: 16px; } .adb-s-day > .adb-s-body > section { margin: 0 -16px; padding-left: 16px; padding-right: 16px; } .adb-s-shade { padding: 8px; } .adb-s-recapped { --out: 12px; } .adb-s-day > .adb-s-sum { padding-left: 16px; padding-right: 16px; } .adb-s-side { flex-direction: column; align-items: flex-end; } }
 `;
   document.head.append(st);
 
