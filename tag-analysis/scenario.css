@@ -4,6 +4,11 @@
 html, body { background: #fff; font-size: 12px; line-height: 16px; font-weight: 500; }
 body main { box-sizing: border-box; width: 277mm; max-width: none; margin: 24px auto; padding: 0; }
 @media print { body main { margin: 0; } }
+/* Firefox: no margins, so it does not write its own header and footer there (see page.css) */
+@supports (-moz-appearance: none) {
+  @page { margin-top: 0; margin-bottom: 0; }
+  @media print { body main { padding: 9mm 0 8mm; box-decoration-break: clone; } }
+}
 .wait { padding: 48px 0; color: var(--muted); font-size: 16px; line-height: 24px; text-align: center; }
 h1, h2, p, table, ul { margin: 0; padding: 0; }
 b, strong { font-weight: 700; }

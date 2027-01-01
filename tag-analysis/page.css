@@ -301,6 +301,14 @@
     .card, .chartbox, .row, .mv, .period { break-inside: avoid; }
     h2.sec { break-after: avoid; }
   }
+  /* Firefox writes its own header and footer (the extension's address, "1 of 3") in the page margins, and a page cannot turn
+     them off. Without margins they are not drawn: the same space goes inside the content, on every page */
+  @supports (-moz-appearance: none) {
+    @media print {
+      @page { margin-top: 0; margin-bottom: 0; }
+      .printpage main { padding: 14.6mm 0; box-decoration-break: clone; } /* 12mm after the zoom */
+    }
+  }
 
   /* a message at the foot of the page (notice in shared.js) */
   .notice { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(800px, calc(100vw - 32px)); padding: 12px 12px 12px 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.35); }

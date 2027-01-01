@@ -12,4 +12,5 @@ O que faz: [README, item 5](../README.md#o-que-ela-faz).
 - No Excel, os totais são fórmulas.
 - No CSV, texto que começa com "=", "+", "-" ou "@" ganha um apóstrofo, para não virar fórmula.
 - No Firefox, a aba do PDF não tem `opener` e a análise, por ser um iframe, só envia mensagens da extensão, não recebe. Por isso é ela que envia o conteúdo para a aba.
+- No Firefox, as folhas dos dois PDFs (análise e cenário) não têm margem em cima e embaixo, para ele não escrever ali o próprio cabeçalho e rodapé. O respiro fica dentro do conteúdo.
 - `xlsx.js` e `icons.js` também servem às simulações: mudou aqui, teste lá.
