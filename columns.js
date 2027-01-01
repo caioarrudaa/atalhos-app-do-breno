@@ -75,7 +75,7 @@
 
   // ---------- collapse or expand everything ----------
   const ALL_ID = 'adb-columns-all';
-  const ICON = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ICON = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const IN = ICON('M12 4v16M2 12h6M5.500 9 8.500 12l-3 3M22 12h-6M18.500 9l-3 3 3 3');
   const OUT = ICON('M12 4v16M8.500 12h-6M5.500 9l-3 3 3 3M15.500 12h6M18.500 9l3 3-3 3');
   const isOpen = (b) => b.getAttribute('aria-label').startsWith('Encolher');
@@ -124,11 +124,12 @@
     b.setAttribute('aria-label', text);
     b.innerHTML = text === 'Colapsar tudo' ? IN : OUT;
   }
+  // the round button of a header: design-system/README.md, checked by tests/20-botoes.mjs
   st.textContent = `
-    #${ALL_ID} { margin-left: auto; flex: 0 0 auto; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid rgba(128,128,128,0.35); border-radius: 50%; background: transparent; color: var(--color-text-muted, #6C7179); cursor: pointer; }
-    #${ALL_ID}:hover { background: rgba(128,128,128,0.15); color: var(--color-text-primary, inherit); }
-    #${ALL_ID}:focus-visible { outline: 2px solid rgb(255, 89, 23); outline-offset: 2px; }
+    #${ALL_ID} { margin-left: auto; flex: 0 0 auto; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border-hairline); border-radius: 50%; background: transparent; color: var(--color-text-muted); cursor: pointer; }
+    #${ALL_ID}:hover { background: var(--color-bg-subtle); color: var(--color-text-primary); }
+    #${ALL_ID}:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
     @media (max-width: 479px) { #${ALL_ID} { display: none; } }`;
   let due = 0;
   new MutationObserver(() => {

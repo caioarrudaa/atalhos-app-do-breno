@@ -1,0 +1,14 @@
+# exportar a análise
+
+O que faz: [README, item 5](../README.md#o-que-ela-faz).
+
+- **Código:** `tag-analysis/export.js`, `xlsx.js`, `print.*`, `icons.js`; o PDF está em `shared.js`
+- **Dados salvos:** Nenhum. O arquivo é montado no navegador.
+- **Testes:** `3-export`, `8-papel`. À parte: `6-pdf`
+
+## Não pode quebrar
+
+- Exporta sempre o período escolhido.
+- No Excel, os totais são fórmulas.
+- No CSV, texto que começa com "=", "+", "-" ou "@" ganha um apóstrofo, para não virar fórmula.
+- `xlsx.js` e `icons.js` também servem às simulações: mudou aqui, teste lá.

@@ -1,0 +1,25 @@
+// A janela do dia no horizonte: cresce até um limite, depois rola, e o ícone do tipo que se vê que é clicável. Precisa de `npm run app`
+import * as L from './lib.mjs'; const { t } = L; import { app } from './lib-app.mjs';
+const base={};{let s=2800;for(let d=new Date('2026-01-01T12:00:00Z');d.getUTCFullYear()<2029;d.setUTCDate(d.getUTCDate()+1)){const n=d.getUTCDate();s+=n===5?3200:n===10?-1500:-62.37;base[d.toISOString().slice(0,10)]=Math.round(s*100)/100;}}
+const dyn=u=>u.pathname.endsWith('/resumos')?{itens:Object.keys(base).filter(d=>d>=u.searchParams.get('dataInicio')&&d<=u.searchParams.get('dataFim')).map(data=>({data,saldo:base[data],totalEntradas:0,totalSaidas:data.endsWith('02')?18.71:0,totalDiarios:0,totalCartoes:0,totalEconomias:0}))}:null;
+const B=await app({'GET /v1/app/tags':{itens:[L.tag('t1','Mercado',4)]}},dyn);const sw=B.ctx.serviceWorkers()[0]||await B.ctx.waitForEvent('serviceworker');
+const it=(i,data,tags=[])=>({id:'i'+i,data,tipo:'Saida',descricao:'teste '+i,valor:100+i,tags});
+const T=[{id:'t1',nome:'Mercado'}];
+await sw.evaluate(async([itens])=>{await chrome.storage.sync.set({adbNews:{id:'analise',no:0,day:'',done:true},adbNewsCenarios:{id:'cenarios',no:0,day:'',done:true}});await chrome.storage.local.set({adbSim:{u1:[{id:'s1',nome:'teste',diario:{'2027-01':40},itens}]}})},[[it(1,'2027-01-03'),it(2,'2027-01-02'),it(3,'2027-01-02'),it(4,'2027-01-14'),it(5,'2027-01-20',T),it(6,'2027-01-20',T),...Array.from({length:10},(_,k)=>it(10+k,'2027-02-04'))]]);
+const p=await B.ctx.newPage();await p.goto('https://web.appdobreno.com.br/saldos/horizonte');await p.waitForSelector('.adb-s-pill');await p.waitForTimeout(800);
+await p.click('.adb-s-pill');await p.locator('.adb-s-menu .adb-s-opt',{hasText:'teste'}).click();await p.waitForSelector('tfoot[data-adb-delta]');
+
+const abre = async (n, m) => { await p.locator(`table button[aria-label^="Ver movimentações do dia ${n} de ${m}/27" i]`).click(); await p.waitForTimeout(250); }, fecha = async () => { await p.click('.adb-s-day .adb-s-x'); await p.waitForTimeout(100); };
+const mede = () => p.evaluate(() => { const c = document.querySelector('.adb-s-day'), b = c.querySelector('.adb-s-body'); return { alto: c.offsetHeight, rola: b.scrollHeight > b.clientHeight + 1 }; });
+try {
+  await p.setViewportSize({ width: 2560, height: 1237 }); await p.waitForTimeout(300); const h = {}; for (const [k, n, m] of [['vazio', 25, 'jan'], ['um', 14, 'jan'], ['dois', 2, 'jan'], ['dez', 4, 'fev']]) { await abre(n, m); h[k] = await mede(); await p.screenshot({ path: `out/dia-${k}.png` }); if (k !== 'dez') await fecha(); }
+  t('tela grande: cresce do vazio até 2 de janeiro', h.vazio.alto < h.um.alto && h.um.alto < h.dois.alto && h.dois.alto <= 920 && !h.dois.rola, JSON.stringify(h)); t('dez movimentações: para no limite e rola', h.dez.alto === 920 && h.dez.rola, JSON.stringify(h.dez));
+  t('a diferença entre os saldos é a última coisa, dentro da rolagem', await p.evaluate(() => { const b = document.querySelector('.adb-s-day .adb-s-body'); return /diferença/i.test(b.lastElementChild.textContent); }), await p.evaluate(() => document.querySelector('.adb-s-day .adb-s-body').lastElementChild.textContent.slice(0, 120)));
+  await p.locator('.adb-s-day .adb-s-body').evaluate(e => e.scrollTo(0, 1e6)); await p.waitForTimeout(100); await p.screenshot({ path: 'out/dia-dez-fim.png' }); await fecha();
+  await p.setViewportSize({ width: 1440, height: 820 }); await p.waitForTimeout(200); await abre(4, 'fev'); t('tela menor: cabe na tela', (await mede()).alto <= 788); await fecha(); await abre(25, 'jan');
+  const tipo = p.locator('.adb-s-day [aria-label^="tipo" i]').first(); t('ícone do tipo com seta ao lado', await tipo.evaluate(e => [...e.querySelectorAll('svg')].filter(x => x.getBoundingClientRect().width > 0).length === 2)); await p.locator('.adb-s-day .adb-s-form').screenshot({ path: 'out/dia-form.png' });
+  { const c = await p.locator('.adb-s-day .adb-s-first').evaluate(e => [...e.children].map(x => [x.innerText.trim(), !!x.querySelector('input'), [...x.querySelectorAll('svg')].filter(i => i.getBoundingClientRect().width > 0).length, x.querySelector('input')?.placeholder])); t('ordem: tipo com nome e seta, lápis e descrição, valor', JSON.stringify(c) === '[["saída",false,2,null],["",true,1,"descrição"],["R$",true,0,"0,00"]]', JSON.stringify(c)); }
+  await tipo.click(); await p.waitForTimeout(150); t('nova: "mudar para"', /^\s*mudar para/.test(await p.textContent('.adb-s-sheet')), (await p.textContent('.adb-s-sheet')).slice(0, 60)); await p.screenshot({ path: 'out/dia-mudar-para.png' }); await p.keyboard.press('Escape'); await p.waitForTimeout(150); await fecha();
+  await abre(14, 'jan'); await p.locator('.adb-s-day [aria-label^="Editar" i]').first().click(); await p.waitForTimeout(250); await p.locator('[aria-label^="tipo" i]').last().click(); await p.waitForTimeout(150); t('editar: "mudar para"', /^\s*mudar para/.test(await p.locator('.adb-s-sheet').last().textContent()));
+} catch (e) { t('roteiro até o fim', false, e.message.slice(0, 400)); await p.screenshot({ path: 'out/dia-falha.png' }); }
+await B.close(); L.done();

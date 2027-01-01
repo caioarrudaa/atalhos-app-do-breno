@@ -1,2 +1,6 @@
 dist/
 .DS_Store
+tests/app/
+tests/app.novo/
+tests/out/
+node_modules/

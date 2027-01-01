@@ -1,5 +1,9 @@
 # Changelog
 
+## Próxima versão
+
+- Nos saldos, o botão de colapsar ou expandir todas as colunas ficou igual aos botões do horizonte e da análise: mesmo tamanho, borda e fundo ao passar o mouse.
+
 ## 1.17.0, 2026-12-31
 
 - **Saídas do dia:** em configurações, "notificações" liga um aviso com as saídas previstas para hoje, no horário que você escolher (07:00 no começo). Começa desligado, e a permissão de notificações só é pedida quando você liga. O navegador precisa estar aberto; se abrir depois do horário, o aviso chega logo. Se no horário o computador estiver dormindo, bloqueado ou parado, o aviso espera você voltar e a tela terminar de desbloquear. Sem os dados do app, ou se algo falhar, tenta de novo no mesmo dia. Novos `notifications.js`, `background.js` e `notify-permission.html`.

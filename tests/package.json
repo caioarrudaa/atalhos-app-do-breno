@@ -1,0 +1,14 @@
+{
+  "name": "atalhos-app-do-breno-tests",
+  "private": true,
+  "type": "module",
+  "description": "Testes da extensão. A extensão em si não tem dependências nem build.",
+  "scripts": {
+    "app": "node baixa-app.mjs",
+    "navegador": "playwright install chromium",
+    "test": "sh roda.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.65.0"
+  }
+}

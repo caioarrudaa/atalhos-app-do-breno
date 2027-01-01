@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atalhos: design system</title>
+<link rel="stylesheet" href="../tag-analysis/page.css"><link rel="stylesheet" href="../tag-analysis/overview.css">
+<style>
+/* Só a moldura desta página. Os componentes vêm dos arquivos da extensão, para nunca ficarem diferentes dela */
+.ds { max-width: 1080px; margin: 0 auto; padding: 24px 20px 80px; } .ds h1 { font-size: 32px; margin: 0; } .ds h2 { font-size: 20px; margin: 40px 0 8px; } .ds h3 { font-size: 14px; color: var(--muted); margin: 24px 0 8px; }
+.ds p { color: var(--muted); font-weight: 500; font-size: 14px; max-width: 720px; margin: 4px 0; }
+.ds .topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ds .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.ds .item { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; min-width: 0; } .ds .item > svg { width: 24px; height: 24px; flex: none; }
+.ds .item b { display: block; font-size: 14px; } .ds .item small { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.ds .alinhar { border-style: dashed; border-color: var(--red); } .ds .alinhar b::after { content: ' · alinhar'; color: var(--red); } .ds .app b::after { content: ' · só como no app'; color: var(--muted); font-weight: 500; }
+.ds .par { display: flex; align-items: center; gap: 24px; padding: 12px 0; border-top: 1px solid var(--line2); flex-wrap: wrap; } .ds .par > b { width: 180px; font-size: 14px; } .ds .par > span { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.ds .cor { display: flex; align-items: center; gap: 12px; } .ds .cor i { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+</style>
+</head>
+<body>
+<div class="ds">
+  <div class="topo"><div><h1>design system</h1><p>Regras e medidas em README.md. Esta página mostra o que existe.</p></div>
+    <div class="theme" id="tema"><button data-t="light" class="on">claro</button><button data-t="dark">escuro</button></div></div>
+  <h2>a alinhar</h2><p>A mesma ação com mais de um desenho. À esquerda, o padrão. À direita, o que ainda está no código.</p><div id="alinhar"></div>
+  <h2>botões do cabeçalho</h2><div class="par"><b>redondo</b><button class="hicon" id="b1" title="atualizar" aria-label="atualizar"></button><button class="hicon" id="b2" title="colapsar tudo" aria-label="colapsar tudo"></button></div><div class="par"><b>com texto</b><button class="exportpdf" id="b3"><span>exportar</span></button></div>
+  <h2>cores</h2><div class="grade" id="cores"></div>
+  <h2>ícones</h2><div id="icones"></div>
+</div>
+<script src="catalogo.js"></script>
+<script>
+const svg = i => `<svg viewBox="${i.caixa || '0 0 24 24'}" aria-hidden="true" style="${i.cor ? `color:${i.cor}` : ''}" ${i.traco ? `fill="none" stroke="currentColor" stroke-width="${i.traco}" stroke-linecap="round" stroke-linejoin="round"` : 'fill="currentColor"'}>${i.d.map(d => i.poligono ? `<polygon points="${d}"/>` : `<path fill-rule="evenodd" d="${d}"/>`).join('')}${i.extra || ''}</svg>`;
+const todos = CATALOGO.flatMap(g => g.icones), $ = i => document.getElementById(i), padrao = a => todos.find(i => i.acao === a && i.uso === 'padrao');
+const acoes = [...new Set(todos.filter(i => i.uso === 'alinhar').map(i => i.acao))], lado = i => `<span>${svg(i).replace('<svg', '<svg width="24" height="24"')}${i.pegar}</span>`;
+$('alinhar').innerHTML = acoes.map(a => `<div class="par"><b>${a}</b>${lado(padrao(a))}<span>→</span>${todos.filter(i => i.acao === a && i.uso === 'alinhar').map(lado).join('')}</div>`).join('');
+$('icones').innerHTML = CATALOGO.map(g => `<h3>${g.grupo}</h3><div class="grade">${g.icones.map(i => `<div class="item ${i.uso}">${svg(i)}<div><b>${i.acao}</b><small>${i.pegar}</small></div></div>`).join('')}</div>`).join('');
+const p = a => svg(padrao(a)).replace('<svg', '<svg width="18" height="18"'); $('b1').innerHTML = p('atualizar, sincronizar'); $('b2').innerHTML = p('colapsar tudo'); $('b3').insertAdjacentHTML('afterbegin', svg(padrao('exportar')).replace('<svg', '<svg width="20" height="20"'));
+$('cores').innerHTML = [['texto', 'var(--text)'], ['texto apagado', 'var(--muted)'], ['fundo', 'var(--bg)'], ['fundo ao passar o mouse', 'var(--hover)'], ['linha', 'var(--line)'], ['destaque', '#FF5917'], ['entrada', '#529952'], ['saída, apagar', '#E62D2D'], ['diário', '#EC4899'], ['economia', '#84CC16'], ['cartão', '#7C3AED']].map(([n, c]) => `<div class="cor"><i style="background:${c}"></i><div><b>${n}</b><br><small>${c}</small></div></div>`).join('');
+$('tema').onclick = e => { const t = e.target.dataset.t; if (!t) return; document.documentElement.dataset.theme = t; document.querySelectorAll('#tema button').forEach(b => b.classList.toggle('on', b === e.target)); };
+</script>
+</body>
+</html>

@@ -137,6 +137,8 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 | `notifications.js`, `background.js`, `notify-permission.*` | as saídas do dia e o lembrete do diário: as opções, a cópia local das saídas, os horários, os alarmes e o pedido de permissão |
 | `columns.js` | nos saldos, as tooltips dos títulos das colunas, dos valores e dos dias, o botão de colapsar ou expandir tudo e a borda esquerda fixa ao colapsar ou expandir |
 | `simulations.js` | no horizonte, os cenários, a janela do dia, a linha da diferença, exportar e importar, e "criar no app" (o único pedido da extensão que grava no app) |
+| `side-panel.js` | no painel de movimentações, a largura ajustável, a busca, as tags inteiras ao passar o mouse e a volta ao mesmo ponto da lista |
+| `currency.js` | a moeda, em configurações: troca só o símbolo na tela |
 | `toast-close.js` | o X que fecha os avisos do app |
 | `tag-analysis.js` | item "análise" no menu lateral; busca tags, movimentações e previsão de diário na API do app e as entrega à página da análise |
 | `whats-new.js` | avisos do que a extensão acrescenta: a página "análise" e o horizonte, no menu, e os cenários, dentro do horizonte, com um passo a passo. Cada um aparece até 3 vezes, em dias diferentes, até a pessoa abrir o que ele mostra. Quem já abriu não vê de novo depois de atualizar |
@@ -147,6 +149,8 @@ Carregada assim, a extensão sai quando o Firefox fecha. Para ficar instalada, o
 | `scripts/package-firefox.sh` | Gera a versão para Firefox em `dist/`, com o mesmo código e um manifesto derivado do `manifest.json` |
 
 Sem build e sem dependências: JavaScript puro, carregado direto pelo Chrome.
+
+Para mudar o código, comece pelo [AGENTS.md](AGENTS.md). As regras de cada função estão em [specs/](specs/README.md), ícones, botões e cores no [design system](design-system/README.md), e os testes em [tests/](tests/README.md).
 
 Para publicar uma versão: atualize `version` no `manifest.json`, registre a mudança no [CHANGELOG.md](CHANGELOG.md) e rode:
 
