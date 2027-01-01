@@ -180,6 +180,7 @@
   // compra is the day it was bought, and data is when its bill is due
   let scenarios = [];
   let ready = false; // the scenarios of this account were read
+  let first = null; // the first scenario ever, just created, by id: today's cell asks for the first click, until any day is clicked
   let view = null; // the scenario on screen, by id; null is "atual". Only in memory: opening the app always shows the real balances
   let real = null; // Map day -> balance in the app
   let totals = new Map(); // day -> what is already in the app, by type: { Entrada, Saida, Diario, Cartao, Economia }
@@ -389,6 +390,7 @@
     const sc = current();
     const cells = readCells();
     const on = !!(sc && real);
+    const start = sc && sc.id === first && !sc.itens.length ? today() : null;
     facts = null;
     if (on && cells.length) calculate(cells, sc);
     for (const { b, day } of cells) {
@@ -396,6 +398,7 @@
       const td = b.parentElement;
       setAttr(b, 'data-adb-sim', s ? short(s.sim) : null);
       setAttr(b, 'aria-description', s ? `simulado: ${short(s.sim)}` : null);
+      setAttr(td, 'data-adb-start', day === start ? '' : null);
       setAttr(td, 'data-adb-tone', s ? tone(s.sim) : null);
       setAttr(td, 'data-adb-items', s && s.items.length ? String(s.items.length) : null);
       setAttr(td, 'data-adb-again', s && s.items.length && s.items.every((o) => o.n > 1) ? '' : null); // only repetitions: a lighter mark
@@ -446,6 +449,7 @@
     if (!day) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (first) { first = null; paintTable(); }
     if (real) openDay(day, b); else load().then(() => openDay(day, b), (err) => toast(err.message));
   }, true);
 
@@ -790,13 +794,37 @@
       scenarios.push(novo);
       save();
       show(novo.id);
-      toast('clique em um dia para simular movimentações');
+      firstEver().then((yes) => (yes ? tellWhere(novo) : toast('cenário criado. clique em um dia para simular movimentações')));
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     w.body.append(h('label', { class: 'adb-s-row' }, h('i', { html: I.write }), input), err);
     w.foot.append(primary(sc ? 'salvar' : 'criar cenário', '', go), plain('cancelar', () => w.layer.close()));
     input.focus();
     input.select();
+  }
+  // The last step of what whats-new.js starts: only for the first scenario ever created, even if it is deleted later
+  const FIRST = 'adbNewsPrimeiro';
+  async function firstEver() {
+    try {
+      if ((await chrome.storage.sync.get(FIRST))[FIRST]) return false;
+      await chrome.storage.sync.set({ [FIRST]: { done: true } });
+      return true;
+    } catch { return false; } // the extension was updated under this tab
+  }
+  function tellWhere(sc) {
+    const w = win('cenário criado', { small: true, opener: document.querySelector(`#${BAR} .adb-s-pill`), close: () => {
+      dropLayer(w.layer);
+      first = sc.id;
+      paint();
+      document.querySelector(`${TABLE} td[data-adb-start]`)?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    } });
+    const ok = primary('entendi', '', () => w.layer.close());
+    w.body.append(
+      lead(`"${sc.nome}" fica salvo só neste navegador, e não no app do breno.`),
+      points('para simular, clique em um dia da tabela.',
+        ['para abrir em outro navegador, exporte em ', h('b', {}, 'Excel'), ' na lista de cenários e, lá, com esta extensão instalada, use ', h('b', {}, 'importar cenário'), '.']));
+    w.foot.append(ok);
+    ok.focus();
   }
   function askClear() {
     const sc = current();
@@ -980,7 +1008,9 @@
       tipos: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, { label: t.label, color: t.color, d: t.d }])),
       // the whole horizonte, as the table shows it: [day, balance, tone, how many simulated, only repetitions]
       grade: days.map(([d, s]) => [d, short(s.sim), tone(s.sim), s.items.length, s.items.every((o) => o.n > 1)]),
-      deltas: shown.map((m) => [m.month, m.total, short(m.total), m.daily]),
+      deltas: shown.map((m) => [m.month, m.total, short(m.total), m.daily, m.own]),
+      curto: { min: short(facts.real.min), fim: short(days.at(-1)[1].real) },
+      lido: readAt ? `${pad(readAt.getHours())}:${pad(readAt.getMinutes())}` : '',
       dias: days.filter(([d]) => d >= facts.from).map(([d, s]) => [d, s.real, s.sim]),
       meses: shown.filter((m) => m.month >= facts.from.slice(0, 7)).map((m) => ({ mes: m.month, real: m.real, sim: m.sim, dif: m.total, diario: m.daily, tom: [tone(m.real), tone(m.sim)] })),
       diario: days.at(-1)[1].daily, // what the changed forecasts add up to
@@ -1556,6 +1586,8 @@ ${TABLE} td[data-adb-items] { position: relative; box-shadow: inset 0 0 0 3px va
 ${TABLE} td[data-adb-items] button { font-weight: 700; }
 ${TABLE} td[data-adb-again] { box-shadow: none; outline: 2px dashed var(--color-text-primary); outline-offset: -2px; }
 ${TABLE} td[data-adb-again]::before { background: var(--color-bg-surface); color: var(--color-text-primary); }
+${TABLE} td[data-adb-start] { position: relative; outline: 3px solid #FF5917; outline-offset: -1px; border-radius: 6px; z-index: 1; }
+${TABLE} td[data-adb-start]::after { content: 'clique aqui para simular'; position: absolute; z-index: 3; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); padding: 4px 12px; border-radius: 999px; background: #FF5917; color: #fff; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; pointer-events: none; }
 ${TABLE} thead th[data-adb-daily]::after { content: attr(data-adb-daily); display: inline-block; margin-left: 6px; padding: 0 6px 0 21px; border-radius: 8px; background: #EC4899 url("data:image/svg+xml,${encodeURIComponent(FORECAST_ICON.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('#EC4899', '#fff'))}") 5px 50% / 12px no-repeat; color: #fff; font-size: 12px; line-height: 16px; font-weight: 700; text-transform: none; vertical-align: 1px; }
 ${TABLE} td[data-adb-items]::before { content: attr(data-adb-items); position: absolute; z-index: 1; left: 8px; top: 50%; transform: translateY(-50%); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; pointer-events: none; }
 ${TABLE} tfoot[data-adb-delta] td { position: sticky; bottom: 0; z-index: 2; height: 48px; padding: 0 12px; border-top: 2px solid var(--color-text-primary); border-right: 1px solid var(--table-grid-line); background: var(--color-bg-surface); color: var(--color-text-primary); font-size: 14px; line-height: 20px; text-align: right; cursor: default; }

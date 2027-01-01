@@ -1,8 +1,8 @@
 // app do breno: what's new
 // Tells people about what the extension adds to the app, and that it comes from the
 // extension. A window beside the thing, with the thing lit. One for each item of NEWS:
-// the page "análise", in the menu, and the "cenários", in the horizonte. "agora não"
-// puts it off: it comes back when the app is opened on another day, up to 3 times in
+// the page "análise", in the menu; the "horizonte", in the menu, where the simulations
+// are; and the list of "cenários", inside the horizonte. "agora não" puts it off: it comes back when the app is opened on another day, up to 3 times in
 // all. Opening the thing, from here or not, ends it for good.
 //
 // Each one keeps its own answer in chrome.storage.sync. The key and the id of "análise"
@@ -25,16 +25,24 @@
       from: 'esta página vem',
     },
     {
-      id: 'cenarios', key: 'adbNewsCenarios', target: '#adb-s-bar .adb-s-pill', below: true, // the list in the header, from simulations.js
-      title: 'novo no horizonte: cenários', yes: 'ver cenários',
+      id: 'horizonte', key: 'adbNewsHorizonte', target: 'aside:not([role="dialog"]) nav button[aria-label="horizonte"]', // the app's own menu item
+      found: () => location.pathname.startsWith('/saldos/horizonte'), after: 'cenarios', // already there: the next one takes over
+      title: 'novo no horizonte: simulações', yes: 'ir para o horizonte',
       text: 'teste uma compra, uma viagem ou um aumento e veja como ficam seus saldos, sem mudar nada no app.',
+      from: 'as simulações vêm', many: true,
+    },
+    {
+      id: 'cenarios', key: 'adbNewsCenarios', target: '#adb-s-bar .adb-s-pill', below: true, // the list in the header, from simulations.js
+      title: 'crie seu primeiro cenário', yes: 'abrir a lista',
+      text: 'um cenário é uma cópia do seu horizonte para simular à vontade. nada muda no app.',
       steps: [
-        'clique em <b>atual</b>, aqui em cima, e crie um cenário. você pode ter até 3.',
+        'clique em <b>atual</b>, aqui em cima, para abrir a lista.',
+        'clique em <b>novo cenário</b> e dê um nome. você pode ter até 3.',
         'clique em um dia da tabela para simular movimentações ou mudar a previsão de diário do mês.',
-        'compare: a tabela mostra os saldos simulados e, no fim, a diferença de cada mês para o atual.',
-        'gostou? crie as movimentações no app. só acontece depois que você confirmar.',
+        'compare: a tabela mostra os saldos simulados e a diferença de cada mês para o atual.',
       ],
-      from: 'os cenários vêm',
+      from: 'os cenários vêm', many: true,
+      next: '#adb-s-bar .adb-s-act:not(:disabled)', // "novo cenário", lit in the list once it opens
     },
   ];
   const ID = 'adb-news';
@@ -97,6 +105,9 @@
     }
   }
 
+  // the next click, inside what was just opened. The ring goes away with the list
+  function point(el) { if (el) { Object.assign(el.style, { outline: `2px solid ${ACCENT}`, outlineOffset: '-2px', borderRadius: '10px' }); el.focus({ preventScroll: true }); } }
+
   function show(n) {
     const m = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [29, 31, 35]).map(Number), dark = (m[0] + m[1] + m[2]) / 3 < 128;
     const bg = dark ? '#26282c' : '#fff', fg = dark ? '#ededee' : '#1d1f23';
@@ -117,12 +128,12 @@
         <div id="${ID}-d" style="font-size:15px;line-height:22px">
           <p style="margin:0 0 12px;opacity:.8">${n.text}</p>${n.steps ? `
           <ol style="margin:0 0 14px;padding:0 0 0 20px;list-style:decimal;font-size:14px;line-height:20px">${n.steps.map(x => `<li style="margin:0 0 6px;padding-left:4px">${x}</li>`).join('')}</ol>` : ''}
-          <p style="margin:0 0 18px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:19px;background:${dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.05)'}">${n.from} da extensão <b>Atalhos para o app do breno</b>, que você instalou no navegador, e não ${n.steps ? 'fazem' : 'faz'} parte do app do breno.</p>
+          <p style="margin:0 0 18px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:19px;background:${dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.05)'}">${n.from} da extensão <b>Atalhos para o app do breno</b>, que você instalou no navegador, e não ${n.many ? 'fazem' : 'faz'} parte do app do breno.</p>
         </div>
         ${button(n.yes, `background:${ACCENT};color:#fff;`)}${button('agora não', `margin-top:6px;background:none;color:${fg};`)}
       </div>
       <div style="position:absolute;width:14px;height:14px;transform:rotate(45deg);border-radius:2px;background:${bg}"></div>`;
-    const [yes, no] = el.querySelectorAll('button'), open = () => { visited(n); const x = target(n); if (x) x.click(); };
+    const [yes, no] = el.querySelectorAll('button'), open = () => { visited(n); const x = target(n); if (x) x.click(); if (n.next) point(document.querySelector(n.next)); };
     yes.addEventListener('click', open); el.querySelector('[data-lit]').addEventListener('click', open); no.addEventListener('click', () => later(n));
     // a click on the dark does nothing: it may have been meant for the app, just before this opened
     back = document.activeElement;
@@ -139,5 +150,8 @@
   });
   // opened without us on a day when the window is not due counts too
   document.addEventListener('click', e => { for (const n of NEWS) if (e.target.closest && e.target.closest(n.target)) visited(n); }, true);
-  Promise.all(NEWS.map(n => read(n).then(v => { n.over ||= quiet(v); }))).then(() => { if (!NEWS.every(n => n.over)) timer = setInterval(look, 400); }).catch(() => {});
+  Promise.all(NEWS.map(n => read(n).then(v => { n.done = v.done; n.over ||= quiet(v); }))).then(() => {
+    for (const n of NEWS) if (n.after && NEWS.find(x => x.id === n.after).done) n.over = true; // knows the scenarios: no need to be taken there
+    if (!NEWS.every(n => n.over)) timer = setInterval(look, 400);
+  }).catch(() => {});
 })();
