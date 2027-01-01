@@ -290,7 +290,7 @@
   }
 
   // The app's own checkbox, cloned: identical box, colour and tick.
-  const CHECK_SVG = UI_ICONS.tick(16);
+  const CHECK_SVG = UI_ICONS.check(16);
   function square(on) {
     const tpl = on ? checkTpl.on : checkTpl.off;
     if (tpl) {

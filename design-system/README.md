@@ -13,8 +13,10 @@ Ao entregar, diga o que foi reaproveitado e o que é novo. "Nada novo" é a resp
 
 ## Ícones
 
-- **Ação nossa:** traço, `fill="none"`, `currentColor`, pontas redondas, em 24 por 24.
-- **Controle que imita o app** (campos do formulário, setas de mês): o ícone cheio do próprio app. No catálogo, `uso: 'app'`. Nunca use um desses para uma ação nossa.
+- **Se o app tem um ícone para a ação, é o dele que vale**, em qualquer tela nossa, análise inclusive. Apagar, fechar, adicionar, buscar, marcado e setas são os do app. No catálogo, `doApp: true`, e o teste compara o desenho com o código do app.
+- **Exceção, decidida pelo dono:** editar é o lápis com a linha embaixo (`UI_ICONS.edit`). O lápis do app, sem linha, é só para o campo de descrição (`UI_ICONS.write`).
+- **Só quando o app não tem:** traço, `fill="none"`, `currentColor`, pontas redondas, em 24 por 24. É o caso de exportar, importar e atualizar.
+- Para saber se o app tem, abra a tela dele ou procure o desenho em `tests/app/` (`npm run app`).
 - **Tipos de movimentação:** sempre `TYPE_ICONS`, com a cor do tipo.
 - Ícone usado em mais de um arquivo mora em `tag-analysis/icons.js`, o primeiro a carregar no app e na análise. No código, `UI_ICONS.edit(18)`, com o tamanho em pixels. No `page.html`, `<i data-icon="edit" data-size="18"></i>`.
 - `uso: 'alinhar'` é dívida: está no código, mas a mesma ação já tem um padrão. Não copie. Hoje não há nenhum.

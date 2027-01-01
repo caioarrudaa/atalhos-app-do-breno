@@ -17,7 +17,7 @@
 - Nos saldos, passar o mouse no título de uma coluna mostra "Colapsar coluna" ou "Expandir coluna", e no valor de uma célula, "Ver movimentações de…", com a coluna e o dia. Nos totais do mês, "Ver total de…". No dia, "Marcar dia como ✅" ou "Remover ✅ do dia". Um botão no canto direito do topo colapsa ou expande todas as colunas. Ao clicar no título, a borda esquerda da coluna fica parada e só a direita se move. Novo `columns.js`.
 - Na análise, o aviso de novidades ficou mais claro e o botão é **atualizar**, com texto branco.
 - O puxador que alarga o painel de movimentações não fica mais por cima do "adicionar" e das outras janelas do app.
-- **Visual:** a mesma ação tem o mesmo ícone em toda a extensão (editar, apagar, fechar, adicionar, abrir uma lista), e o botão de colapsar todas as colunas ficou igual aos botões do horizonte e da análise.
+- **Visual:** apagar, fechar, adicionar, buscar e as setas usam os mesmos ícones do app, em toda a extensão, e editar é sempre o mesmo lápis, e o botão de colapsar todas as colunas ficou igual aos botões do horizonte e da análise.
 
 ## 1.16.0, 2026-12-28
 

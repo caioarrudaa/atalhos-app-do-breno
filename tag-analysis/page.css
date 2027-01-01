@@ -66,7 +66,7 @@
   .share { height: 3px; border-radius: 3px; background: var(--line2); margin-top: 8px; overflow: hidden; }
   .share span { display: block; height: 100%; }
   .grow { flex: 1; min-width: 0; }
-  .chevr { width: 16px; height: 16px; stroke: var(--dim); transition: transform .15s; flex: none; }
+  .chevr { width: 16px; height: 16px; color: var(--dim); transition: transform .15s; flex: none; }
   .open .chevr { transform: rotate(90deg); } .nochevr { width: 16px; }
 
   .mv { padding: 16px 18px 14px 44px; border-top: 1px solid var(--line2); background: var(--soft); }
@@ -110,17 +110,18 @@
   .sheet .hd { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line2); }
   .sheet .hd b { font-size: 18px; flex: 1; }
   .search { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .search .lens { flex: none; color: #91949A; }
   .search input { flex: 1; background: transparent; border: 0; outline: 0; font-size: 15px; }
   .search input::placeholder { color: var(--dim); }
   .sheet .scroll { overflow: auto; flex: 1; padding: 14px 18px 18px; }
-  .x { width: 22px; height: 22px; stroke: var(--text); }
+  .x { width: 22px; height: 22px; color: var(--text); }
 
   /* period navigator, like the app's month bar */
   .pnav { grid-column: 1 / -1; padding-top: 2px; justify-self: center; display: flex; align-items: center; gap: 8px; position: relative; }
   .pnav .arr { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
   .pnav .arr:hover:not(:disabled) { background: var(--hover); }
   .pnav .arr:disabled { opacity: .25; cursor: default; }
-  .pnav .arr svg { width: 24px; height: 24px; stroke: var(--text); stroke-width: 1.8; }
+  .pnav .arr svg { width: 24px; height: 24px; color: var(--text); }
   .ppill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 14px; border: 2px solid var(--line2); border-radius: 999px; background: var(--bg); color: var(--text); }
   .ppill strong { font: 700 16px/20px "DM Sans", sans-serif; }
   .ppill svg { width: 24px; height: 24px; fill: var(--muted); }
@@ -147,13 +148,12 @@
   .fpanel .fr .n { flex: 1; }
   .cb { width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .cb.on { background: var(--accent); border-color: var(--accent); }
-  .cb svg { width: 16px; height: 16px; stroke: #fff; }
+  .cb svg { width: 16px; height: 16px; color: #fff; }
   .fpanel .ff { padding: 16px; border-top: 1px solid var(--line); margin-top: -1px; }
   .fpanel .apply { width: 100%; height: 40px; border-radius: 64px; background: var(--text); color: var(--bg); font: 700 16px/24px "DM Sans", sans-serif; }
   .card .head + .big { margin-top: 14px; }
   h2.sec .ttl, #splitTitle { display: inline-flex; align-items: center; gap: 6px; }
   .ppill:hover { background: var(--hover); }
-  .ppill .chev { width: 16px; height: 16px; stroke: var(--muted); }
   .ppill .kind { font-size: 12px; font-weight: 700; color: var(--accent); }
   .pmenu { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); min-width: 340px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 0; overflow: hidden; display: none; z-index: 30; }
   .pmenu .mh { padding: 12px 16px; font: 700 14px/20px "DM Sans", sans-serif; color: var(--muted); border-bottom: 1px solid var(--line); }
@@ -161,7 +161,7 @@
   .pmenu button { white-space: nowrap; display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px; border-bottom: 1px solid var(--line); font: 700 14px/20px "DM Sans", sans-serif; text-align: left; }
   .pmenu button:last-child { border-bottom: 0; }
   .pmenu button .n { flex: 1; color: var(--text); font-size: 14px; font-weight: 700; }
-  .pmenu .ck { width: 18px; height: 18px; stroke: var(--text); flex: none; }
+  .pmenu .ck { width: 18px; height: 18px; color: var(--text); flex: none; }
   .pmenu button span { white-space: nowrap; color: var(--muted); font-weight: 500; font-size: 13px; }
   .pmenu button:hover { background: var(--hover); }
   .legend .opts { margin-left: auto; position: relative; }

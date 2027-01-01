@@ -1,22 +1,22 @@
 // app do breno: the icons used in more than one file. Before drawing one, see design-system/README.md.
 // Loaded first, both in the app (manifest.json) and in the analysis (page.html).
 
-// Our own, in strokes, by action. size: in pixels
+// By action, and the app's own drawing when it has one (the one exception is edit): the same action must look the same on its screens and on ours.
+// size: in pixels
 const UI_ICONS = (() => {
-  const line = (d, width) => (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.map((x) => `<path d="${x}"/>`).join('')}</svg>`;
-  // the app's own glyphs, for what stands in for one of its controls
   const solid = (d) => (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
   return {
-    edit: line(['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'], 2),
-    trash: line(['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6'], 2),
-    close: line(['M6 6l12 12M18 6 6 18'], 2.2),
-    plus: line(['M12 5v14M5 12h14'], 2),
-    check: line(['M5 12.5L10 17L19 7'], 2.4),
-    prev: line(['M14.5 6.5L9 12L14.5 17.5'], 1.8),
-    next: line(['M9.5 6.5L15 12L9.5 17.5'], 1.8),
+    // ours, on purpose: the line sets "edit this" apart from the app's pencil, which marks the description field
+    edit: (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+    write: solid('m14.06 9.02.92.92L5.92 19H5v-.92zM17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z'),
+    trash: solid('M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM8 9h8v10H8zm7.5-5-1-1h-5l-1 1H5v2h14V4z'),
+    close: solid('M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'),
+    plus: solid('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z'),
+    check: solid('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'),
+    prev: solid('M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'),
+    next: solid('M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'),
     info: (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>`,
     down: solid('M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'),
-    tick: solid('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'), // inside the app's checkbox
     search: solid('M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14'),
   };
 })();

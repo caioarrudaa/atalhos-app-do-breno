@@ -1,6 +1,7 @@
 // Todos os desenhos que a extensão usa, por ação. Antes de criar um ícone, procure a ação aqui.
 // uso: padrao = use este | app = imita um controle do app do breno, só onde o app usa o mesmo | alinhar = está no código, mas
 // deve virar o padrão da mesma ação e não pode ser copiado | grafico = legenda de gráfico
+// doApp: o desenho é do próprio app. Se o app tem um ícone para a ação, o padrão é o dele, nunca um nosso
 // vezes: em quantos lugares do código o desenho está escrito. Só pode diminuir: para usar de novo, referencie o que já existe.
 // Conferido por tests/0-design-system.mjs
 const CATALOGO = [
@@ -11,27 +12,24 @@ const CATALOGO = [
     { acao: "Excel", uso: "padrao", pegar: "EXPORT_ICONS.xlsx", d: ["M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5","M8 11.5h8v6.5H8zM12 11.5V18M8 14.75h8"], vezes: 1, traco: 1.7, cor: "#529952" },
     { acao: "CSV", uso: "padrao", pegar: "EXPORT_ICONS.csv", d: ["M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5","M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"], vezes: 1, traco: 1.7 },
     { acao: "editar", uso: "padrao", pegar: "UI_ICONS.edit(tamanho), em tag-analysis/icons.js", d: ["M12 20h9","M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"], vezes: 1, traco: 2 },
-    { acao: "apagar", uso: "padrao", pegar: "UI_ICONS.trash(tamanho), em tag-analysis/icons.js", d: ["M3 6h18","M8 6V4h8v2","M19 6l-1 14H6L5 6"], vezes: 1, traco: 2 },
-    { acao: "fechar", uso: "padrao", pegar: "UI_ICONS.close(tamanho), em tag-analysis/icons.js", d: ["M6 6l12 12M18 6 6 18"], vezes: 1, traco: 2.2 },
-    { acao: "adicionar", uso: "padrao", pegar: "UI_ICONS.plus(tamanho), em tag-analysis/icons.js", d: ["M12 5v14M5 12h14"], vezes: 1, traco: 2 },
+    { acao: "campo de descrição", uso: "app", pegar: "UI_ICONS.write(tamanho), em tag-analysis/icons.js", d: ["m14.06 9.02.92.92L5.92 19H5v-.92zM17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z"], vezes: 1, doApp: true },
+    { acao: "apagar", uso: "padrao", pegar: "UI_ICONS.trash(tamanho), em tag-analysis/icons.js", d: ["M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM8 9h8v10H8zm7.5-5-1-1h-5l-1 1H5v2h14V4z"], vezes: 1, doApp: true },
+    { acao: "fechar", uso: "padrao", pegar: "UI_ICONS.close(tamanho), em tag-analysis/icons.js", d: ["M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"], vezes: 1, doApp: true },
+    { acao: "adicionar", uso: "padrao", pegar: "UI_ICONS.plus(tamanho), em tag-analysis/icons.js", d: ["M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"], vezes: 1, doApp: true },
     { acao: "atualizar, sincronizar", uso: "padrao", pegar: "I.sync, em simulations.js", d: ["M20 11a8 8 0 1 0-.6 4","M20 4v7h-7"], vezes: 3, traco: 2 },
-    { acao: "buscar", uso: "padrao", pegar: "as buscas da análise", d: ["M20 20L16 16"], vezes: 3, traco: 2, extra: "<circle cx=\"11\" cy=\"11\" r=\"7\"/>" },
-    { acao: "buscar", uso: "app", pegar: "UI_ICONS.search(tamanho), em tag-analysis/icons.js", d: ["M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"], vezes: 1 },
-    { acao: "filtrar", uso: "padrao", pegar: "FUNNEL, em tag-analysis/overview.js", d: ["M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"], vezes: 3 },
+    { acao: "buscar", uso: "padrao", pegar: "UI_ICONS.search(tamanho), em tag-analysis/icons.js", d: ["M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"], vezes: 1, doApp: true },
+    { acao: "filtrar", uso: "padrao", pegar: "FUNNEL, em tag-analysis/overview.js", d: ["M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"], vezes: 3, doApp: true },
     { acao: "criar no app", uso: "padrao", pegar: "I.create, em simulations.js", d: ["M4 4 21 12 4 20 7 12Z","M7 12h6"], vezes: 1, traco: 2 },
     { acao: "colapsar tudo", uso: "padrao", pegar: "IN, em columns.js", d: ["M12 4v16M2 12h6M5.5 9 8.5 12l-3 3M22 12h-6M18.5 9l-3 3 3 3"], vezes: 1, traco: 2 },
     { acao: "expandir tudo", uso: "padrao", pegar: "OUT, em columns.js", d: ["M12 4v16M8.5 12h-6M5.5 9l-3 3 3 3M15.5 12h6M18.5 9l3 3-3 3"], vezes: 1, traco: 2 },
   ] },
   { grupo: "Estados e setas", icones: [
-    { acao: "marcado, em uma lista", uso: "padrao", pegar: "UI_ICONS.check(tamanho), em tag-analysis/icons.js", d: ["M5 12.5L10 17L19 7"], vezes: 1, traco: 2.4 },
-    { acao: "marcado, na caixa de tags do app", uso: "app", pegar: "UI_ICONS.tick(tamanho), em tag-analysis/icons.js", d: ["M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"], vezes: 1 },
+    { acao: "marcado, em uma lista", uso: "padrao", pegar: "UI_ICONS.check(tamanho), em tag-analysis/icons.js", d: ["M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"], vezes: 1, doApp: true },
     { acao: "marcado, em uma caixa", uso: "padrao", pegar: "save-and-add.js", d: ["M3.5 8.5l3 3 6-7"], vezes: 1, traco: 2.2, caixa: "0 0 16 16" },
     { acao: "informação", uso: "padrao", pegar: "UI_ICONS.info(tamanho), em tag-analysis/icons.js", d: ["M12 11v5"], vezes: 3, traco: 2, extra: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"7.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>" },
-    { acao: "abre uma lista", uso: "padrao", pegar: "UI_ICONS.down(tamanho), em tag-analysis/icons.js", d: ["M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"], vezes: 2 },
-    { acao: "próximo, entrar", uso: "padrao", pegar: "UI_ICONS.next(tamanho), em tag-analysis/icons.js", d: ["M9.5 6.5L15 12L9.5 17.5"], vezes: 1, traco: 1.8 },
-    { acao: "próximo, entrar", uso: "app", pegar: "I.right, em simulations.js", d: ["M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"], vezes: 1 },
-    { acao: "anterior", uso: "padrao", pegar: "UI_ICONS.prev(tamanho), em tag-analysis/icons.js", d: ["M14.5 6.5L9 12L14.5 17.5"], vezes: 1, traco: 1.8 },
-    { acao: "anterior", uso: "app", pegar: "I.left, em simulations.js", d: ["M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"], vezes: 1 },
+    { acao: "abre uma lista", uso: "padrao", pegar: "UI_ICONS.down(tamanho), em tag-analysis/icons.js", d: ["M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"], vezes: 2, doApp: true },
+    { acao: "próximo, entrar", uso: "padrao", pegar: "UI_ICONS.next(tamanho), em tag-analysis/icons.js", d: ["M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"], vezes: 1, doApp: true },
+    { acao: "anterior", uso: "padrao", pegar: "UI_ICONS.prev(tamanho), em tag-analysis/icons.js", d: ["M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"], vezes: 1, doApp: true },
     { acao: "dia anterior", uso: "app", pegar: "I.before, em simulations.js", d: ["16,18.112 9.81,12 16,5.87 14.07,4 6,12 14.07,20"], vezes: 1, poligono: true },
     { acao: "dia seguinte", uso: "app", pegar: "I.after, em simulations.js", d: ["8,18.112 14.187,12 8,5.87 9.924,4 17.98,12 9.924,20"], vezes: 1, poligono: true },
     { acao: "voltar, em uma janela", uso: "app", pegar: "bundles.js", d: ["M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"], vezes: 1 },
@@ -49,15 +47,13 @@ const CATALOGO = [
     { acao: "vários tipos", uso: "padrao", pegar: "DOTS, em tag-analysis/page.js", d: ["M5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z","M16 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z","M10.5 2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z","M10.5 13.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"], vezes: 1, caixa: "0 0 16 16" },
   ] },
   { grupo: "Campos do formulário do app (imitam o app: só em simulations.js)", icones: [
-    { acao: "valor", uso: "app", pegar: "I.money", d: ["M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2m-2 0H3V6h14zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3m13 0v11c0 1.1-.9 2-2 2H4v-2h17V7z"], vezes: 1 },
-    { acao: "cartão", uso: "app", pegar: "I.card", d: ["M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2m0 14H4v-6h16zm0-10H4V6h16z"], vezes: 1 },
-    { acao: "repetir", uso: "app", pegar: "I.repeat", d: ["M21 12V6c0-1.1-.9-2-2-2h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h7v-2H5V10h14v2zm-2-4H5V6h14zm-3.36 12c.43 1.45 1.77 2.5 3.36 2.5 1.93 0 3.5-1.57 3.5-3.5s-1.57-3.5-3.5-3.5c-.95 0-1.82.38-2.45 1H18V18h-4v-4h1.5v1.43c.9-.88 2.14-1.43 3.5-1.43 2.76 0 5 2.24 5 5s-2.24 5-5 5c-2.42 0-4.44-1.72-4.9-4z"], vezes: 1 },
-    { acao: "até quando", uso: "app", pegar: "I.until", d: ["M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m0 16H5V9h14zM5 7V5h14v2zm5.56 10.46 5.93-5.93-1.06-1.06-4.87 4.87-2.11-2.11-1.06 1.06z"], vezes: 1 },
-    { acao: "quantas vezes", uso: "app", pegar: "I.hash", d: ["m20.5 10 .5-2h-4l1-4h-2l-1 4h-4l1-4h-2L9 8H5l-.5 2h4l-1 4h-4L3 16h4l-1 4h2l1-4h4l-1 4h2l1-4h4l.5-2h-4l1-4zm-7 4h-4l1-4h4z"], vezes: 1 },
-    { acao: "tags", uso: "app", pegar: "I.label", d: ["M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12zM16 17H5V7h11l3.55 5z"], vezes: 1 },
-    { acao: "diminuir", uso: "app", pegar: "I.minus", d: ["M19 13H5v-2h14z"], vezes: 1 },
-    { acao: "editar a descrição", uso: "app", pegar: "I.write", d: ["m14.06 9.02.92.92L5.92 19H5v-.92zM17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z"], vezes: 1 },
-    { acao: "aumentar", uso: "app", pegar: "I.more", d: ["M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"], vezes: 1 },
+    { acao: "valor", uso: "app", pegar: "I.money", d: ["M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2m-2 0H3V6h14zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3m13 0v11c0 1.1-.9 2-2 2H4v-2h17V7z"], vezes: 1, doApp: true },
+    { acao: "cartão", uso: "app", pegar: "I.card", d: ["M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2m0 14H4v-6h16zm0-10H4V6h16z"], vezes: 1, doApp: true },
+    { acao: "repetir", uso: "app", pegar: "I.repeat", d: ["M21 12V6c0-1.1-.9-2-2-2h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h7v-2H5V10h14v2zm-2-4H5V6h14zm-3.36 12c.43 1.45 1.77 2.5 3.36 2.5 1.93 0 3.5-1.57 3.5-3.5s-1.57-3.5-3.5-3.5c-.95 0-1.82.38-2.45 1H18V18h-4v-4h1.5v1.43c.9-.88 2.14-1.43 3.5-1.43 2.76 0 5 2.24 5 5s-2.24 5-5 5c-2.42 0-4.44-1.72-4.9-4z"], vezes: 1, doApp: true },
+    { acao: "até quando", uso: "app", pegar: "I.until", d: ["M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m0 16H5V9h14zM5 7V5h14v2zm5.56 10.46 5.93-5.93-1.06-1.06-4.87 4.87-2.11-2.11-1.06 1.06z"], vezes: 1, doApp: true },
+    { acao: "quantas vezes", uso: "app", pegar: "I.hash", d: ["m20.5 10 .5-2h-4l1-4h-2l-1 4h-4l1-4h-2L9 8H5l-.5 2h4l-1 4h-4L3 16h4l-1 4h2l1-4h4l-1 4h2l1-4h4l.5-2h-4l1-4zm-7 4h-4l1-4h4z"], vezes: 1, doApp: true },
+    { acao: "tags", uso: "app", pegar: "I.label", d: ["M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12zM16 17H5V7h11l3.55 5z"], vezes: 1, doApp: true },
+    { acao: "diminuir", uso: "app", pegar: "I.minus", d: ["M19 13H5v-2h14z"], vezes: 1, doApp: true },
   ] },
   { grupo: "Tipos de movimentação", icones: [
     { acao: "entrada", uso: "padrao", pegar: "TYPE_ICONS.Entrada, em tag-analysis/icons.js", d: ["M8 0C12.4183 3.69692e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C3.69692e-07 3.58172 3.58172 3.86258e-07 8 0ZM6 8.55469V5H4V12H11V10H7.45703L12.2676 5.17285L10.8398 3.75293L6 8.55469Z"], vezes: 1, caixa: "0 0 16 16", cor: "#529952" },

@@ -59,22 +59,19 @@
     trash: UI_ICONS.trash(20),
     pencil: UI_ICONS.edit(20),
     search: UI_ICONS.search(24),
-    // the app's - and +, for how many times
     minus: svg(path('M19 13H5v-2h14z'), 20),
-    more: svg(path('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z'), 20),
-    tick: UI_ICONS.tick(16),
     create: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4 21 12 4 20 7 12Z"/><path d="M7 12h6"/></svg>',
     arrow: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 6h9M7 2.500 10.500 6 7 9.500"/></svg>',
     sync: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg>',
     info: UI_ICONS.info(18),
     // the ones of the app's own form
     downBig: UI_ICONS.down(24),
-    right: svg(path('M10 6 8.590 7.410 13.170 12l-4.580 4.590L10 18l6-6z'), 20),
+    right: UI_ICONS.next(20),
     before: svg('<polygon points="16,18.112 9.810,12 16,5.870 14.070,4 6,12 14.070,20"/>'),
     after: svg('<polygon points="8,18.112 14.187,12 8,5.870 9.924,4 17.980,12 9.924,20"/>'),
-    left: svg(path('M15.410 7.410 14 6l-6 6 6 6 1.410-1.410L10.830 12z')),
+    left: UI_ICONS.prev(24),
     money: svg(path('M19 14V6c0-1.100-.900-2-2-2H3c-1.100 0-2 .900-2 2v8c0 1.100.900 2 2 2h14c1.100 0 2-.900 2-2m-2 0H3V6h14zm-7-7c-1.660 0-3 1.340-3 3s1.340 3 3 3 3-1.340 3-3-1.340-3-3-3m13 0v11c0 1.100-.900 2-2 2H4v-2h17V7z')),
-    write: svg(path('m14.060 9.020.920.920L5.920 19H5v-.920zM17.660 3c-.250 0-.510.100-.700.290l-1.830 1.830 3.750 3.750 1.830-1.830c.390-.390.390-1.020 0-1.410l-2.340-2.340c-.200-.200-.450-.290-.710-.290m-3.600 3.190L3 17.250V21h3.750L17.810 9.940z')),
+    write: UI_ICONS.write(24),
     card: svg(path('M20 4H4c-1.110 0-1.990.890-1.990 2L2 18c0 1.110.890 2 2 2h16c1.110 0 2-.890 2-2V6c0-1.110-.890-2-2-2m0 14H4v-6h16zm0-10H4V6h16z')),
     calendar: svg(path('M20 3h-1V1h-2v2H7V1H5v2H4c-1.100 0-2 .900-2 2v16c0 1.100.900 2 2 2h16c1.100 0 2-.900 2-2V5c0-1.100-.900-2-2-2m0 18H4V10h16zm0-13H4V5h16z')),
     repeat: svg(path('M21 12V6c0-1.100-.900-2-2-2h-1V2h-2v2H8V2H6v2H5c-1.100 0-2 .900-2 2v14c0 1.100.900 2 2 2h7v-2H5V10h14v2zm-2-4H5V6h14zm-3.360 12c.430 1.450 1.770 2.500 3.360 2.500 1.930 0 3.500-1.570 3.500-3.500s-1.570-3.500-3.500-3.500c-.950 0-1.820.380-2.450 1H18V18h-4v-4h1.500v1.430c.900-.880 2.140-1.430 3.500-1.430 2.760 0 5 2.240 5 5s-2.240 5-5 5c-2.420 0-4.440-1.720-4.900-4z')),
@@ -1183,7 +1180,7 @@
     const times = h('input', { inputmode: 'numeric', autocomplete: 'off', maxlength: 2, title: `De ${MIN_TIMES} a ${MAX_TIMES}`, 'aria-label': 'número de vezes' });
     const step = (html, label, by) => h('button', { class: 'adb-s-icon', 'aria-label': label, title: label, html, on: { click: () => { draft.rep.vezes = Math.min(MAX_TIMES, Math.max(MIN_TIMES, draft.rep.vezes + by)); times.value = String(draft.rep.vezes); refresh(); } } });
     const less = step(I.minus, 'Diminuir', -1);
-    const more = step(I.more, 'Aumentar', 1);
+    const more = step(I.plus, 'Aumentar', 1);
     const ofEach = h('span');
     const timesRow = h('div', { class: 'adb-s-row adb-s-count' }, h('i', { html: I.hash }), times, ofEach, less, more);
     const tagsRow = row(I.label, 'tags', () => pickTags(draft, refresh));
@@ -1549,7 +1546,7 @@
         if (!chosen.delete(t.id)) chosen.add(t.id);
         b.setAttribute('aria-pressed', String(chosen.has(t.id)));
         b.setAttribute('aria-label', say(t));
-      } } }, mark, h('span', {}, h('b', {}, t.nome)), h('i', { class: 'adb-s-box', html: I.tick }));
+      } } }, mark, h('span', {}, h('b', {}, t.nome)), h('i', { class: 'adb-s-box', html: I.check }));
       return b;
     });
     const none = h('p', { class: 'adb-s-none' }, tags.size ? 'nenhuma tag encontrada' : 'nenhuma tag criada');
