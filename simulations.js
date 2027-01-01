@@ -52,20 +52,23 @@
   const I = {
     actual: svg(path('M21 7.280V5c0-1.100-.900-2-2-2H5c-1.110 0-2 .900-2 2v14c0 1.100.890 2 2 2h14c1.100 0 2-.900 2-2v-2.280c.590-.350 1-.980 1-1.720V9c0-.740-.410-1.370-1-1.720zM20 9v6h-7V9h7zM5 19V5h14v2h-6c-1.100 0-2 .900-2 2v6c0 1.100.900 2 2 2h6v2H5z') + '<circle cx="16" cy="12" r="1.500"/>', 20),
     scenario: svg(path('M13 11.330 18 18H6l5-6.670V6h2m2.960-2H8.040c-.420 0-.650.480-.390.810L9 6.500v4.170L3.200 18.400c-.490.660-.020 1.600.800 1.600h16c.820 0 1.290-.940.800-1.600L15 10.670V6.500l1.350-1.690c.260-.330.030-.810-.390-.810z'), 20),
-    down: svg(path('M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'), 20),
-    check: svg(path('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'), 16),
-    close: svg(path('M19 6.41 17.59 5 12 10.590 6.410 5 5 6.410 10.590 12 5 17.590 6.410 19 12 13.410 17.590 19 19 17.590 13.410 12z')),
-    plus: svg(path('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z'), 20),
-    trash: svg(path('M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM8 9h8v10H8zm7.500-5-1-1h-5l-1 1H5v2h14V4z'), 20),
-    pencil: svg(path('m14.060 9.020.920.920L5.920 19H5v-.920zM17.660 3c-.250 0-.510.100-.700.290l-1.830 1.830 3.750 3.750 1.830-1.830c.390-.390.390-1.020 0-1.410l-2.340-2.340c-.200-.200-.450-.290-.710-.290m-3.600 3.190L3 17.250V21h3.750L17.810 9.940z'), 20),
-    search: svg(path('M15.5 14h-.79l-.28-.27C15.410 12.590 16 11.110 16 9.500 16 5.910 13.090 3 9.500 3S3 5.910 3 9.500 5.910 16 9.500 16c1.610 0 3.090-.590 4.230-1.570l.270.280v.790l5 4.990L20.490 19zm-6 0C7.010 14 5 11.990 5 9.500S7.010 5 9.500 5 14 7.010 14 9.500 11.990 14 9.500 14')),
+    down: UI_ICONS.down(20),
+    check: UI_ICONS.check(16),
+    close: UI_ICONS.close(24),
+    plus: UI_ICONS.plus(20),
+    trash: UI_ICONS.trash(20),
+    pencil: UI_ICONS.edit(20),
+    search: UI_ICONS.search(24),
+    // the app's - and +, for how many times
     minus: svg(path('M19 13H5v-2h14z'), 20),
+    more: svg(path('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z'), 20),
+    tick: UI_ICONS.tick(16),
     create: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4 21 12 4 20 7 12Z"/><path d="M7 12h6"/></svg>',
     arrow: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 6h9M7 2.500 10.500 6 7 9.500"/></svg>',
     sync: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg>',
-    info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    info: UI_ICONS.info(18),
     // the ones of the app's own form
-    downBig: svg(path('M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z')),
+    downBig: UI_ICONS.down(24),
     right: svg(path('M10 6 8.590 7.410 13.170 12l-4.580 4.590L10 18l6-6z'), 20),
     before: svg('<polygon points="16,18.112 9.810,12 16,5.870 14.070,4 6,12 14.070,20"/>'),
     after: svg('<polygon points="8,18.112 14.187,12 8,5.870 9.924,4 17.980,12 9.924,20"/>'),
@@ -82,8 +85,6 @@
   // 16 is the size the app draws them at. The glyph is a hole in the shape: the disc behind keeps it from taking the colour of a hover
   const typeIcon = (t, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--color-bg-surface)"/><path fill-rule="evenodd" clip-rule="evenodd" d="${TYPES[t].d}" fill="${TYPES[t].color}"/></svg>`;
 
-  // the app's icon for the daily forecast: the diário with a dotted edge
-  const FORECAST_ICON = '<svg width="20" height="20" viewBox="0 0 16 16" fill="#EC4899" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C9.1025 7.98277e-08 10.1388 0.208334 11.1084 0.625C12.0779 1.04166 12.9271 1.61464 13.6562 2.34375C14.3853 3.07282 14.9583 3.92303 15.375 4.89453C15.7917 5.8662 16 6.90504 16 8.00977C16 9.11431 15.7916 10.1491 15.375 11.1143C14.9583 12.0795 14.3854 12.9271 13.6562 13.6562C12.9271 14.3854 12.0779 14.9583 11.1084 15.375C10.1388 15.7917 9.1025 16 8 16V14.5C9.80556 14.5 11.3406 13.8684 12.6045 12.6045C13.8684 11.3406 14.5 9.80556 14.5 8C14.5 6.19444 13.8684 4.6594 12.6045 3.39551C11.3406 2.13162 9.80555 1.5 8 1.5V0Z M5.49805 13.75C5.77705 13.7501 6.0137 13.8464 6.20801 14.0391C6.40245 14.2318 6.5 14.4686 6.5 14.748C6.49992 15.0271 6.40356 15.2637 6.21094 15.458C6.01816 15.6525 5.7814 15.75 5.50195 15.75C5.22295 15.7499 4.9863 15.6536 4.79199 15.4609C4.59755 15.2682 4.5 15.0314 4.5 14.752C4.50008 14.4729 4.59644 14.2363 4.78906 14.042C4.98184 13.8475 5.2186 13.75 5.49805 13.75Z M1.99805 10.75C2.27705 10.7501 2.5137 10.8464 2.70801 11.0391C2.90245 11.2318 3 11.4686 3 11.748C2.99992 12.0271 2.90356 12.2637 2.71094 12.458C2.51816 12.6525 2.2814 12.75 2.00195 12.75C1.72295 12.7499 1.4863 12.6536 1.29199 12.4609C1.09755 12.2682 1 12.0314 1 11.752C1.00008 11.4729 1.09644 11.2363 1.28906 11.042C1.48184 10.8475 1.7186 10.75 1.99805 10.75Z M8 4C10.2091 4 12 5.79086 12 8C12 10.2091 10.2091 12 8 12H5V4H8ZM7 10H8C9.10457 10 10 9.10457 10 8C10 6.89543 9.10457 6 8 6H7V10Z M0.998047 7C1.27705 7.00008 1.5137 7.09644 1.70801 7.28906C1.90245 7.48184 2 7.7186 2 7.99805C1.99992 8.27705 1.90356 8.5137 1.71094 8.70801C1.51816 8.90245 1.2814 9 1.00195 9C0.722947 8.99992 0.486298 8.90356 0.291992 8.71094C0.0975477 8.51816 2.44298e-08 8.2814 0 8.00195C7.80651e-05 7.72295 0.0964354 7.4863 0.289062 7.29199C0.48184 7.09755 0.718602 7 0.998047 7Z M1.99805 3.25C2.27705 3.25008 2.5137 3.34644 2.70801 3.53906C2.90245 3.73184 3 3.9686 3 4.24805C2.99992 4.52705 2.90356 4.7637 2.71094 4.95801C2.51816 5.15245 2.2814 5.25 2.00195 5.25C1.72295 5.24992 1.4863 5.15356 1.29199 4.96094C1.09755 4.76816 1 4.5314 1 4.25195C1.00008 3.97295 1.09644 3.7363 1.28906 3.54199C1.48184 3.34755 1.7186 3.25 1.99805 3.25Z M5.49805 0.25C5.77705 0.250078 6.0137 0.346436 6.20801 0.539062C6.40245 0.73184 6.5 0.968602 6.5 1.24805C6.49992 1.52705 6.40356 1.7637 6.21094 1.95801C6.01816 2.15245 5.7814 2.25 5.50195 2.25C5.22295 2.24992 4.9863 2.15356 4.79199 1.96094C4.59755 1.76816 4.5 1.5314 4.5 1.25195C4.50008 0.972948 4.59644 0.736298 4.78906 0.541992C4.98184 0.347548 5.2186 0.25 5.49805 0.25Z"/></svg>';
 
   // props: html and on are ours, the rest are attributes. Text only ever goes in as text
   function h(tag, props = {}, ...kids) {
@@ -1182,7 +1183,7 @@
     const times = h('input', { inputmode: 'numeric', autocomplete: 'off', maxlength: 2, title: `De ${MIN_TIMES} a ${MAX_TIMES}`, 'aria-label': 'número de vezes' });
     const step = (html, label, by) => h('button', { class: 'adb-s-icon', 'aria-label': label, title: label, html, on: { click: () => { draft.rep.vezes = Math.min(MAX_TIMES, Math.max(MIN_TIMES, draft.rep.vezes + by)); times.value = String(draft.rep.vezes); refresh(); } } });
     const less = step(I.minus, 'Diminuir', -1);
-    const more = step(I.plus, 'Aumentar', 1);
+    const more = step(I.more, 'Aumentar', 1);
     const ofEach = h('span');
     const timesRow = h('div', { class: 'adb-s-row adb-s-count' }, h('i', { html: I.hash }), times, ofEach, less, more);
     const tagsRow = row(I.label, 'tags', () => pickTags(draft, refresh));
@@ -1548,7 +1549,7 @@
         if (!chosen.delete(t.id)) chosen.add(t.id);
         b.setAttribute('aria-pressed', String(chosen.has(t.id)));
         b.setAttribute('aria-label', say(t));
-      } } }, mark, h('span', {}, h('b', {}, t.nome)), h('i', { class: 'adb-s-box', html: I.check }));
+      } } }, mark, h('span', {}, h('b', {}, t.nome)), h('i', { class: 'adb-s-box', html: I.tick }));
       return b;
     });
     const none = h('p', { class: 'adb-s-none' }, tags.size ? 'nenhuma tag encontrada' : 'nenhuma tag criada');

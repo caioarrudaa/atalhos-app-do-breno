@@ -5,10 +5,10 @@
   :root {
     --bg: #1D1F23; --card: #1D1F23; --line: rgba(255,255,255,.15); --line2: rgba(255,255,255,.08);
     --text: #EDEDEE; --muted: #91949A; --dim: #6C7179; --accent: #FF5917;
-    --hover: rgba(255,255,255,.04); --red: #E62D2D; --tip: #2A2D33; --soft: rgba(255,255,255,.015); --chiptext: #FFFFFF;
+    --hover: rgba(255,255,255,.04); --subtle: #2B2E34; --red: #E62D2D; --tip: #2A2D33; --soft: rgba(255,255,255,.015); --chiptext: #FFFFFF;
     --tag-1: #5A5A5A; --tag-2: #3E5E88; --tag-3: #6E5A17; --tag-4: #3E7C68; --tag-5: #993B3B; --tag-6: #5B4B82; --tag-7: #8C4A5E; --tag-8: #6E5035;
   }
-  [data-theme=light] { --chiptext: #1D1F23; --tag-1: #E0E0E0; --tag-2: #BEE0FF; --tag-3: #F0F0B3; --tag-4: #ADE695; --tag-5: #FFB3B3; --tag-6: #CCB8F2; --tag-7: #FFCCD9; --tag-8: #E8D5C2; --bg: #FFFFFF; --card: #FFFFFF; --line: rgba(0,0,0,.14); --line2: rgba(0,0,0,.07); --text: #1D1F23; --muted: #6C7179; --dim: #91949A; --hover: rgba(0,0,0,.04); --tip: #FFFFFF; --soft: rgba(0,0,0,.02); }
+  [data-theme=light] { --chiptext: #1D1F23; --tag-1: #E0E0E0; --tag-2: #BEE0FF; --tag-3: #F0F0B3; --tag-4: #ADE695; --tag-5: #FFB3B3; --tag-6: #CCB8F2; --tag-7: #FFCCD9; --tag-8: #E8D5C2; --bg: #FFFFFF; --card: #FFFFFF; --line: rgba(0,0,0,.14); --line2: rgba(0,0,0,.07); --text: #1D1F23; --muted: #6C7179; --dim: #91949A; --hover: rgba(0,0,0,.04); --subtle: #EDEDEE; --tip: #FFFFFF; --soft: rgba(0,0,0,.02); }
   [data-theme=light] .period input[type=date] { color-scheme: light; }
   [data-theme=light] .card { background: var(--card); }
   .theme { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 2px; gap: 2px; }
@@ -33,7 +33,7 @@
   header.top .stamp { justify-self: end; font-size: 13px; color: var(--muted); font-weight: 500; }
   .picker-btn { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; padding: 6px 12px; border-radius: 10px; }
   .picker-btn:hover { background: var(--hover); }
-  .chev { width: 18px; height: 18px; stroke: var(--text); }
+  .chev { width: 24px; height: 24px; fill: var(--muted); }
 
   main { max-width: 780px; margin: 0 auto; padding: 8px 20px 80px; }
   h2.sec { font-size: 14px; font-weight: 700; color: var(--muted); margin: 26px 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -138,7 +138,6 @@
   .fwrap { position: relative; margin: 0; font-weight: 700; color: var(--text); }
   .fpill { display: flex; align-items: center; gap: 8px; width: auto; height: 32px; padding: 0 6px 0 8px; border: 2px solid var(--line); border-radius: 64px; font: 700 16px/24px "DM Sans", sans-serif; }
   .fpill .lbl { flex: none; margin-right: 6px; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
-  .fpill .chev { width: 24px; height: 24px; fill: var(--muted); stroke: none; }
   .fpill:hover { background: var(--hover); }
   .fpanel { display: none; position: absolute; top: calc(100% + 8px); left: 0; width: 336px; z-index: 25; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,.18); overflow: hidden; }
   .fpanel.show { display: block; }

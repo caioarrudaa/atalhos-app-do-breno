@@ -204,10 +204,8 @@
   }
 
   // ---------- 3. search ----------
-  const SEARCH_ICON =
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
-  const CLEAR_ICON =
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const SEARCH_ICON = UI_ICONS.search(20);
+  const CLEAR_ICON = UI_ICONS.close(18);
 
   function addSearch(a) {
     const row = getFilterRow(a);
@@ -329,7 +327,7 @@
       const plus = document.createElement('button');
       plus.type = 'button';
       plus.setAttribute('aria-label', 'Adicionar movimentação');
-      plus.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+      plus.innerHTML = UI_ICONS.plus(24);
       Object.assign(plus.style, {
         width: '72px', height: '72px', borderRadius: '50%', border: '2px solid rgba(128,128,128,0.35)',
         background: 'transparent', color: 'inherit', display: 'flex', alignItems: 'center',

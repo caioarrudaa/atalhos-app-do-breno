@@ -1,9 +1,5 @@
 # Changelog
 
-## Próxima versão
-
-- Nos saldos, o botão de colapsar ou expandir todas as colunas ficou igual aos botões do horizonte e da análise: mesmo tamanho, borda e fundo ao passar o mouse.
-
 ## 1.17.0, 2026-12-31
 
 - **Saídas do dia:** em configurações, "notificações" liga um aviso com as saídas previstas para hoje, no horário que você escolher (07:00 no começo). Começa desligado, e a permissão de notificações só é pedida quando você liga. O navegador precisa estar aberto; se abrir depois do horário, o aviso chega logo. Se no horário o computador estiver dormindo, bloqueado ou parado, o aviso espera você voltar e a tela terminar de desbloquear. Sem os dados do app, ou se algo falhar, tenta de novo no mesmo dia. Novos `notifications.js`, `background.js` e `notify-permission.html`.
@@ -21,6 +17,7 @@
 - Nos saldos, passar o mouse no título de uma coluna mostra "Colapsar coluna" ou "Expandir coluna", e no valor de uma célula, "Ver movimentações de…", com a coluna e o dia. Nos totais do mês, "Ver total de…". No dia, "Marcar dia como ✅" ou "Remover ✅ do dia". Um botão no canto direito do topo colapsa ou expande todas as colunas. Ao clicar no título, a borda esquerda da coluna fica parada e só a direita se move. Novo `columns.js`.
 - Na análise, o aviso de novidades ficou mais claro e o botão é **atualizar**, com texto branco.
 - O puxador que alarga o painel de movimentações não fica mais por cima do "adicionar" e das outras janelas do app.
+- **Visual:** a mesma ação tem o mesmo ícone em toda a extensão (editar, apagar, fechar, adicionar, abrir uma lista), e o botão de colapsar todas as colunas ficou igual aos botões do horizonte e da análise.
 
 ## 1.16.0, 2026-12-28
 

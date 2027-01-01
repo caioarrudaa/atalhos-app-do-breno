@@ -96,8 +96,8 @@ function start(D) {
   const mlab = ym => MESES[+ym.slice(5, 7) - 1] + '/' + ym.slice(2, 4);
   const tagColor = i => `var(--tag-${COR[D.tags[i][1]] ? D.tags[i][1] : 1})`;
   const tagName = i => D.tags[i][0];
-  const PENCIL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-  const chevR = '<svg class="chevr" viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const PENCIL = UI_ICONS.edit(18);
+  const chevR = UI_ICONS.next(20).replace('<svg ', '<svg class="chevr" ');
 
   // movements as objects
   const M = D.m.map((r, k) => ({ k, d: r[0], t: r[1], desc: r[2] || '(sem descrição)', v: r[3], tags: r[4] }));
@@ -232,9 +232,9 @@ function start(D) {
   function renderChart(costItems, w, P) {
     const svg = $('chart'), box = $('chartbox');
     const showAvg = store.get('avg', true), showVar = store.get('var', true);
-    const CK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
+    const CK = UI_ICONS.check(12);
     $('legend').innerHTML = COST.map(t => `<span>${icon(t)}${TYPES[t].label}</span>`).join('') + (w[0] && w[1] ? '<span><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.035);border:1px dashed var(--muted)"></span>período</span>' : '')
-      + (showAvg && costItems.length ? `<span>${DASHED}média do período</span>` : '') + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><div class="fpanel optpanel ${optOpen ? 'show' : ''}"><div class="fh">mostrar</div><button class="fr" data-tog="avg"><span class="n">média do período</span><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span></button><button class="fr" data-tog="var"><span class="n">variação mês a mês</span><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span></button></div></span>`;
+      + (showAvg && costItems.length ? `<span>${DASHED}média do período</span>` : '') + `<span class="opts"><button class="optbtn" id="optBtn" aria-expanded="${optOpen}">opções${UI_ICONS.down(20)}</button><div class="fpanel optpanel ${optOpen ? 'show' : ''}"><div class="fh">mostrar</div><button class="fr" data-tog="avg"><span class="n">média do período</span><span class="cb ${showAvg ? 'on' : ''}">${showAvg ? CK : ''}</span></button><button class="fr" data-tog="var"><span class="n">variação mês a mês</span><span class="cb ${showVar ? 'on' : ''}">${showVar ? CK : ''}</span></button></div></span>`;
     if (!costItems.length) {
       const W = Math.max(320, box.clientWidth - 24);
       svg.setAttribute('viewBox', `0 0 ${W} 140`); svg.setAttribute('height', 140);
@@ -393,7 +393,7 @@ function start(D) {
     $('pLabel').innerHTML = on ? esc(P.label) : 'todo o período';
     const ds = all.filter(m => COST.includes(m.t)).map(m => m.d).sort();
     arrowsOff(['pPrev'], whyNoArrows(gran)); arrowsOff(['pNext'], whyNoArrows(gran) || whyNoNext(ymOf(periodAt(gran, pOff + 1).end)));
-    $('pMenu').innerHTML = Object.entries(GRAN).filter(([k]) => k !== 'c').map(([k, g]) => { const p = periodAt(k, 0); return `<button data-gran="${k}"><span class="n">${g.label}</span><span>${p ? p.label : ''}</span>${k === gran ? '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>' : '<span style="width:18px"></span>'}</button>`; }).join('') + customPeriod.html(gran === 'c', today);
+    $('pMenu').innerHTML = Object.entries(GRAN).filter(([k]) => k !== 'c').map(([k, g]) => { const p = periodAt(k, 0); return `<button data-gran="${k}"><span class="n">${g.label}</span><span>${p ? p.label : ''}</span>${k === gran ? UI_ICONS.check(18).replace('<svg ', '<svg class="ck" ') : '<span style="width:18px"></span>'}</button>`; }).join('') + customPeriod.html(gran === 'c', today);
   }
   const movePeriod = off => { pOff = off; openGroups = new Set(); render(); };
   customPeriod.bind($('pMenu'), () => { gran = 'c'; store.set('gran', gran); movePeriod(0); });
@@ -407,7 +407,7 @@ function start(D) {
   document.addEventListener('click', e => { if (!e.target.closest('#pnav')) $('pMenu').classList.remove('show'); });
 
   // ---------- por tags filter (like the app's side panel) ----------
-  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
+  const CHECK = UI_ICONS.check(16);
   function renderFilter() {
     $('fLabel').innerHTML = setLabel(typeSet);
     if (!draft) return;
@@ -465,7 +465,7 @@ function start(D) {
     if (e.target.closest('#optBtn')) { setOpt(!optOpen); return; }
     const b = e.target.closest('[data-tog]'); if (!b) return; const k = b.dataset.tog; store.set(k, !store.get(k, true)); render(); });
   // ---------- tag groups ("organizar tags") ----------
-  const TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+  const TRASH = UI_ICONS.trash(18);
   const getGroups = () => store.get('groups', []);
   const setGroups = g => { store.set('groups', g); renderGroupsEditor(); render(); };
   function renderGroupsEditor() {

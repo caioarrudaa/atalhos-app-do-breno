@@ -17,6 +17,6 @@ for (const tema of ['light', 'dark']) { const p = await B.ctx.newPage(); p.setDe
     await p.goto(U + '/saldos'); const col = await le(p, '#adb-columns-all');
     for (const k of ['parado', 'mouse']) { const e = igual(ref[k], col[k]); t(`${tema}: colapsar tudo, ${k}`, !e.length, e.join('; ')); }
     await p.click('#adb-ta-nav'); const f = await (await p.waitForSelector('#adb-ta-overlay iframe')).contentFrame(); await L.ready(f); const an = await le(f, '#oRefresh');
-    for (const k of ['parado', 'mouse']) { const e = igual(ref[k], an[k], k === 'mouse' ? ['fundo'] : []); t(`${tema}: atualizar, na análise, ${k}`, !e.length, e.join('; ')); } // fundo ao passar o mouse: em changes/alinhar-visual
+    for (const k of ['parado', 'mouse']) { const e = igual(ref[k], an[k]); t(`${tema}: atualizar, na análise, ${k}`, !e.length, e.join('; ')); }
   } catch (e) { t(`${tema}: percurso`, false, e.message.split('\n')[0]); } await p.close(); }
 await B.close(); L.done();

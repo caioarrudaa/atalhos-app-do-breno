@@ -11,18 +11,18 @@
 <body>
 
 <header class="top geralview"><div class="crumb"><h1>análise</h1></div><div class="center"><div class="pnav" >
-    <button class="arr" id="oPrev" aria-label="Período anterior"><svg viewBox="0 0 24 24" fill="none"><path d="M14.5 6.5L9 12L14.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="ppill" id="oPill" aria-haspopup="true"><strong id="oLabel"></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
-    <button class="arr" id="oNext" aria-label="Próximo período"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="arr" id="oPrev" aria-label="Período anterior"><i data-icon="prev" data-size="24"></i></button>
+    <button class="ppill" id="oPill" aria-haspopup="true"><strong id="oLabel"></strong><i data-icon="down" data-size="24"></i></button>
+    <button class="arr" id="oNext" aria-label="Próximo período"><i data-icon="next" data-size="24"></i></button>
     <div class="pmenu" id="oMenu"></div>
   </div></div><div class="hright"><span class="stamp" id="oStamp"></span><button class="hicon" id="oRefresh" title="atualizar" aria-label="atualizar os dados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button><span class="expwrap"><button class="exportpdf" id="oExport" aria-label="exportar"><span>exportar</span></button></span></div></header>
-<header class="top tagview"><div class="crumb"><button class="up" id="oBack" title="voltar para a análise geral">análise</button><span class="into"><svg class="sep" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.500 6.500L15 12L9.500 17.500" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg><button class="picker-btn" id="pickerBtn" aria-label="Escolher tag">
+<header class="top tagview"><div class="crumb"><button class="up" id="oBack" title="voltar para a análise geral">análise</button><span class="into"><i data-icon="next" data-size="24" class="sep"></i><button class="picker-btn" id="pickerBtn" aria-label="Escolher tag">
     <span class="tagico" id="selIco"></span><span id="selName"></span>
-    <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6.5 9.5L12 15L17.5 9.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <i data-icon="down" data-size="24" class="chev"></i>
   </button></span></div><div class="center"><div class="pnav" id="pnav">
-    <button class="arr" id="pPrev" aria-label="Período anterior"><svg viewBox="0 0 24 24" fill="none"><path d="M14.5 6.5L9 12L14.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="ppill" id="pPill" aria-haspopup="true"><strong id="pLabel"></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
-    <button class="arr" id="pNext" aria-label="Próximo período"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="arr" id="pPrev" aria-label="Período anterior"><i data-icon="prev" data-size="24"></i></button>
+    <button class="ppill" id="pPill" aria-haspopup="true"><strong id="pLabel"></strong><i data-icon="down" data-size="24"></i></button>
+    <button class="arr" id="pNext" aria-label="Próximo período"><i data-icon="next" data-size="24"></i></button>
     <div class="pmenu" id="pMenu"></div>
   </div></div><div class="hright"><span class="stamp" id="stamp"></span><button class="hicon" id="refresh" title="atualizar" aria-label="atualizar os dados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button><span class="expwrap"><button class="exportpdf" id="tExport" aria-label="exportar"><span>exportar</span></button></span></div></header>
 
@@ -37,15 +37,15 @@
   <div class="chartbox" id="c1"><div class="legend" id="c1tools"></div><svg class="chart" width="100%"></svg><div class="tip"></div></div>
   <h2 class="sec"><span class="withinfo">economizado e balanço por mês<span id="c2i"></span></span><span class="aside" id="c2t"></span></h2>
   <div class="chartbox" id="c2"><div class="legend" id="c2tools"></div><svg class="chart" width="100%"></svg><div class="tip"></div></div>
-  <h2 class="sec"><span class="thead">movimentações por tag<span class="fwrap" id="tWrap"><button class="fpill" id="tPill"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--muted);flex:none"><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"/></svg><span class="lbl" id="tLabel"></span><svg class="chev" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button><span class="fpanel" id="tPanel"></span></span></span><span class="aside" id="oTagsAside"></span></h2>
+  <h2 class="sec"><span class="thead">movimentações por tag<span class="fwrap" id="tWrap"><button class="fpill" id="tPill"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--muted);flex:none"><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"/></svg><span class="lbl" id="tLabel"></span><i data-icon="down" data-size="24" class="chev"></i></button><span class="fpanel" id="tPanel"></span></span></span><span class="aside" id="oTagsAside"></span></h2>
   <div class="list" id="oTags"></div>
   <p class="cnote" id="oHint"></p>
 </main>
 <div class="ov" id="semOv"><div class="sheet" role="dialog" aria-label="diário médio do período">
-  <div class="hd"><b>diário médio do período</b><button id="semX" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <div class="hd"><b>diário médio do período</b><button id="semX" aria-label="Fechar"><i data-icon="close" data-size="22" class="x"></i></button></div>
   <div class="scroll">
     <p class="gintro">marque as tags que entram no diário médio e desmarque o que não deve contar, como viagem ou restaurante.</p>
-    <div class="semrule" role="note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/></svg><p><b>basta uma tag desmarcada para a movimentação sair.</b> um jantar com as tags restaurante e viagem sai se só viagem estiver desmarcada.</p></div>
+    <div class="semrule" role="note"><i data-icon="info" data-size="20"></i><p><b>basta uma tag desmarcada para a movimentação sair.</b> um jantar com as tags restaurante e viagem sai se só viagem estiver desmarcada.</p></div>
     <div class="gsec gsec-row"><span>tags</span><button class="gadd" id="semAll"></button></div>
     <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#91949A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20L16 16" stroke-linecap="round"/></svg><input id="semQ" placeholder="filtrar tags" autocomplete="off"></div>
     <div class="list" id="semList"></div>
@@ -68,7 +68,7 @@
   <div class="cards" id="cards"></div>
 
   <div class="hlbox">
-  <button class="hltoggle" id="hlToggle" aria-expanded="false"><span class="hlt"><b>destacar período</b><span>destaca o que foi gasto durante e depois de um período, como as datas de uma viagem.</span></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
+  <button class="hltoggle" id="hlToggle" aria-expanded="false"><span class="hlt"><b>destacar período</b><span>destaca o que foi gasto durante e depois de um período, como as datas de uma viagem.</span></span><i data-icon="down" data-size="24"></i></button>
   <div id="hlBody" hidden>
   <div class="period">
     <label>de <span class="dt"><input type="text" class="dtxt" data-for="ida" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10"><button type="button" class="dcal" aria-label="abrir calendário"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg></button><input type="hidden" class="dval" id="ida"></span></label>
@@ -90,8 +90,8 @@
   <div class="list" id="types"></div>
 
 
-  <h2 class="sec"><span style="display:flex;align-items:center;gap:14px"><span class="withinfo"><span id="splitTitle">por tags</span><span class="info" tabindex="0" role="note" aria-label="sobre por tags"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg><span class="infotip"><b>como ler</b>quebra o custo desta tag pelas outras tags das mesmas movimentações. ex.: numa viagem, quanto foi mercado, restaurante ou em cada cartão. movimentações sem nenhuma outra tag ficam em "sem outra tag".</span></span></span><div class="fwrap" id="fwrap">
-    <button class="fpill" id="fPill"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--muted);flex:none"><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"/></svg><span class="lbl" id="fLabel"></span><svg class="chev" viewBox="0 0 24 24"><path d="M8.12 9.29 12 13.17l3.88-3.88c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-4.59 4.59c-.39.39-1.02.39-1.41 0L6.7 10.7a.996.996 0 0 1 0-1.41c.39-.38 1.03-.39 1.42 0"/></svg></button>
+  <h2 class="sec"><span style="display:flex;align-items:center;gap:14px"><span class="withinfo"><span id="splitTitle">por tags</span><span class="info" tabindex="0" role="note" aria-label="sobre por tags"><i data-icon="info" data-size="18"></i><span class="infotip"><b>como ler</b>quebra o custo desta tag pelas outras tags das mesmas movimentações. ex.: numa viagem, quanto foi mercado, restaurante ou em cada cartão. movimentações sem nenhuma outra tag ficam em "sem outra tag".</span></span></span><div class="fwrap" id="fwrap">
+    <button class="fpill" id="fPill"><svg width="24" height="24" viewBox="0 0 24 24" style="fill:var(--muted);flex:none"><path d="M11 18h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1M3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1m4 6h10c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1"/></svg><span class="lbl" id="fLabel"></span><i data-icon="down" data-size="24" class="chev"></i></button>
     <div class="fpanel" id="fPanel"></div>
   </div></span><span class="aside" id="splitAside"></span></h2>
   <div class="list" id="split"></div>
@@ -100,7 +100,7 @@
 
 <div class="ov" id="gconf">
   <div class="sheet confirm" role="alertdialog" aria-labelledby="gconfT">
-    <div class="chd"><b id="gconfT">apagar grupo</b><button id="gconfX" aria-label="fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="chd"><b id="gconfT">apagar grupo</b><button id="gconfX" aria-label="fechar"><i data-icon="close" data-size="22" class="x"></i></button></div>
     <div class="cname" id="gconfName"></div>
     <div class="ctext">as tags do grupo voltam para "tags sem grupo". essa ação não poderá ser desfeita.</div>
     <button class="cyes" id="gconfYes">apagar</button>
@@ -109,7 +109,7 @@
 </div>
 <div class="ov" id="gov">
   <div class="sheet" role="dialog" aria-label="gerir grupos">
-    <div class="hd"><b>gerir grupos</b><button id="closeGov" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="hd"><b>gerir grupos</b><button id="closeGov" aria-label="Fechar"><i data-icon="close" data-size="22" class="x"></i></button></div>
     <div class="scroll">
       <p class="gintro">agrupe suas tags para ler "por tags" do seu jeito. ex.: um grupo "contas e cartões" mostra separado onde a viagem foi paga, e o resto fica em "tags sem grupo".</p>
       <div class="gsec gsec-row"><span>grupos</span><button class="gadd" id="gAdd">+ novo grupo</button></div>
@@ -122,7 +122,7 @@
 </div>
 <div class="ov" id="ov">
   <div class="sheet" role="dialog" aria-label="Escolher tag">
-    <div class="hd"><b>escolher tag</b><button id="closeOv" aria-label="Fechar"><svg class="x" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="hd"><b>escolher tag</b><button id="closeOv" aria-label="Fechar"><i data-icon="close" data-size="22" class="x"></i></button></div>
     <div class="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#91949A" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20L16 16" stroke-linecap="round"/></svg>
       <input id="q" placeholder="filtrar tags" autocomplete="off">
@@ -131,10 +131,10 @@
   </div>
 </div>
 
+<script src="icons.js"></script>
 <script src="shared.js"></script>
 <script src="loading.js"></script>
 <script src="xlsx.js"></script>
-<script src="icons.js"></script>
 <script src="export.js"></script>
 <script src="overview.js"></script>
 <script src="page.js"></script>

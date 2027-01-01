@@ -73,9 +73,9 @@ function startOverview(D, tagPage, view) {
   const sum = ms => ms.reduce((z, o) => { for (const k in o) if (k !== 'a') z[k] = (z[k] || 0) + o[k]; return z; }, { E: 0, X: 0, S: 0, D: 0, C: 0, V: 0, paidD: 0, days: 0, prev: 0 });
   const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
-  const CK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
-  const X = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg>';
-  const chevR = '<svg class="chevr" viewBox="0 0 24 24" fill="none"><path d="M9.5 6.5L15 12L9.5 17.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CK = UI_ICONS.check(16);
+  const X = UI_ICONS.close(16);
+  const chevR = UI_ICONS.next(20).replace('<svg ', '<svg class="chevr" ');
 
   // ---------- pieces shared with the tag page ----------
   const { DOTS } = tagPage;
@@ -153,7 +153,7 @@ function startOverview(D, tagPage, view) {
       days && cut && 'os dias futuros ficam fora da conta.',
       leftOut('diários em que todas as tags estão com a opção "ignorar" para diário médio', 'diário médio'));
   }
-  const DOWN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
+  const DOWN = UI_ICONS.down(20);
 
   // "opções": the same pill and panel as the tag page's chart
   const opt = (k, d = true) => store.get('o.' + k, d);
@@ -434,7 +434,7 @@ function startOverview(D, tagPage, view) {
     const secs = [...groups.map(g => ({ t: g.name, f: r => inG.get(tid(r.i)) === g.id })), { rest: true, t: groups.length ? 'tags sem grupo' : 'todas as tags', f: r => !inG.has(tid(r.i)) }]
       .map(x => { const rows = agg.filter(r => r.n && x.f(r)).sort(tagSort.by('sortt', r => tname(r.i), r => r.v)), set = new Set(rows.map(r => r.i)); return { ...x, rows, v: items.filter(m => m.tags.some(i => set.has(i))).reduce((z, m) => z + m.v, 0) }; }).filter(x => x.rows.length).sort((p, q) => !!p.rest - !!q.rest || tagSort.by('sortg', x => x.t, x => x.v)(p, q)); // the ungrouped tags always close the list
     const no = pack(items.filter(m => !m.tags.length));
-    $('oTags').innerHTML = `<div class="subsec grouphead"><span>grupos</span>${tagSort.html()}<button class="editgroups" id="oGroups" aria-label="gerir grupos" title="gerir grupos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>`
+    $('oTags').innerHTML = `<div class="subsec grouphead"><span>grupos</span>${tagSort.html()}<button class="editgroups" id="oGroups" aria-label="gerir grupos" title="gerir grupos">${UI_ICONS.edit(18)}</button></div>`
       + secs.map(x => `<div class="subsec"><span>${esc(x.t)}</span><span class="gsum">${money(x.v)}</span></div>${x.rows.map(row).join('')}`).join('')
       + (no.n ? `<div class="row">${body(no, 'sem tag', NOTAGICO)}<span class="nochevr"></span></div>` : '')
       + (!items.length ? '<div class="empty">sem movimentações neste período</div>' : '');

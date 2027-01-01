@@ -1,13 +1,13 @@
 // app do breno: análise. Pieces used by the general page (overview.js) and by the tag page (page.js)
 // the app's movement types, with its own icons and colours
 const TYPES = {
-  E: { label: 'entradas', color: '#529952', paths: [['M8 0C12.4183 3.69692e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C3.69692e-07 3.58172 3.58172 3.86258e-07 8 0ZM6 8.55469V5H4V12H11V10H7.45703L12.2676 5.17285L10.8398 3.75293L6 8.55469Z']] },
-  S: { label: 'saídas', color: '#E62D2D', paths: [['M8 0C12.4183 -3.86258e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C-3.86258e-07 3.58172 3.58172 3.86258e-07 8 0ZM5 4V6H8.54297L3.73242 10.8271L5.16016 12.2471L10 7.44531V11H12V4H5Z']] },
-  D: { label: 'diários', color: '#EC4899', paths: [['M8 6L8.2041 6.01074C9.21278 6.113 10 6.96435 10 8C10 9.10457 9.10457 10 8 10H7V6H8Z'], ['M8 0C12.4183 -3.86258e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 3.86258e-07 12.4183 0 8C6.44552e-07 3.58172 3.58172 3.86258e-07 8 0ZM5 4V12H8L8.20605 11.9951C10.3194 11.8879 12 10.14 12 8C12 5.79086 10.2091 4 8 4H5Z', 1]] },
-  X: { label: 'economias', color: '#84CC16', paths: [['M8 0C12.4183 0 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0ZM5 4V12H11V10H7V9H10V7H7V6H11V4H5Z', 1]] },
-  C: { label: 'gastos com cartão', color: '#7C3AED', paths: [['M8 0C12.4183 7.39383e-07 16 3.58172 16 8C16 12.4183 12.4183 16 8 16C3.58172 16 7.72516e-07 12.4183 0 8C7.39384e-07 3.58172 3.58172 7.72516e-07 8 0ZM8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12H10V10H8C6.89543 10 6 9.10457 6 8C6 6.89543 6.89543 6 8 6H10V4H8Z', 1]] },
+  E: { label: 'entradas', ...TYPE_ICONS.Entrada },
+  S: { label: 'saídas', ...TYPE_ICONS.Saida },
+  D: { label: 'diários', ...TYPE_ICONS.Diario },
+  X: { label: 'economias', ...TYPE_ICONS.Economia },
+  C: { label: 'gastos com cartão', ...TYPE_ICONS.Cartao },
 };
-const icon = (t, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true">${TYPES[t].paths.map(([d, eo]) => `<path ${eo ? 'fill-rule="evenodd" clip-rule="evenodd"' : ''} d="${d}" fill="${TYPES[t].color}"/>`).join('')}</svg>`;
+const icon = (t, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="${TYPES[t].d}" fill="${TYPES[t].color}"/></svg>`;
 const pad2 = n => String(n).padStart(2, '0');
 // today where the user is, not in UTC: at 22h in Brazil the UTC date is already tomorrow
 const localToday = () => { const n = new Date(); return `${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}`; };
@@ -36,7 +36,9 @@ function notice(text, label, run) {
   button('fechar', null, 'no'); document.body.append(el);
 }
 
-const INFO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>';
+const INFO = UI_ICONS.info(18);
+// the icons of page.html: <i data-icon="name" data-size="18"> becomes the drawing
+for (const i of document.querySelectorAll('i[data-icon]')) i.outerHTML = UI_ICONS[i.dataset.icon](i.dataset.size).replace('<svg ', `<svg class="${i.className}" `);
 // a line of the explanation is text, or [mark, text]: the mark is what the reader sees on the chart
 const info = (label, title, ...ps) => `<span class="info" tabindex="0" role="note" aria-label="${label}">${INFO}<span class="infotip"><b>${title}</b>${ps.filter(Boolean).map(p => Array.isArray(p) ? `<span class="ip key"><i class="km">${p[0]}</i><span>${p[1]}</span></span>` : `<span class="ip">${p}</span>`).join('')}</span></span>`;
 const DASHED = '<i class="sw" style="border-top:2px dashed #FF5917"></i>';
@@ -50,8 +52,8 @@ const tagSort = (() => {
   const key = s => s.replace(/^[^\p{L}\p{N}]+/u, '');
   const az = (a, b) => key(a).localeCompare(key(b), 'pt-BR', { sensitivity: 'base', numeric: true });
   const by = (k, name, val) => (p, q) => get(k) === 'az' ? az(name(p), name(q)) : val(q) - val(p) || az(name(p), name(q));
-  const CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17L19 7"/></svg>';
-  const DOWN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
+  const CK = UI_ICONS.check(18).replace('<svg ', '<svg class="ck" ');
+  const DOWN = UI_ICONS.down(20);
   const block = (k, title) => `<div class="sh">${title}</div>` + [['val', 'maior valor'], ['az', 'ordem alfabética']].map(([v, l]) => `<button data-sort="${k}:${v}" aria-pressed="${get(k) === v}"><span>${l}</span>${get(k) === v ? CK : ''}</button>`).join('');
   let open = false;
   const html = () => `<span class="sortwrap"><button class="sortbtn" data-sortopen="1" aria-expanded="${open}">ordenar${DOWN}</button><div class="sortmenu ${open ? 'show' : ''}">${block('sortg', 'grupos')}${block('sortt', 'tags em cada grupo')}</div></span>`;
@@ -69,7 +71,7 @@ const tagSort = (() => {
 })();
 
 // the app's dashed "D": previsão de diário
-const PREVICO = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="#EC4899"><path d="M8 0a8 8 0 0 1 0 16v-1.500a6.500 6.500 0 0 0 0-13V0Z"/><circle cx="5.500" cy="14.750" r="1"/><circle cx="2" cy="11.750" r="1"/><circle cx="1" cy="8" r="1"/><circle cx="2" cy="4.250" r="1"/><circle cx="5.500" cy="1.250" r="1"/><path fill-rule="evenodd" d="M8 4a4 4 0 0 1 0 8H5V4h3ZM7 10h1a2 2 0 0 0 0-4H7v4Z"/></svg>';
+const PREVICO = FORECAST_ICON.replace('<svg width="20" height="20" ', '<svg class="ico" ');
 // little pictures of what is on the charts, for "como ler"
 const MARK = {
   line: '<svg viewBox="0 0 18 18"><path d="M1 9H17" stroke="#FF5917" stroke-width="2" stroke-dasharray="4 3"/></svg>',
@@ -95,7 +97,6 @@ const MARK = {
   const addD = (s, n) => { const d = utc(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
   // same day n months away, or the last day of that month
   const addM = (s, n) => { const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1 + n, last = new Date(Date.UTC(y, m + 1, 0)); return iso(new Date(Date.UTC(y, m, Math.min(+s.slice(8), last.getUTCDate())))); };
-  const V = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const el = document.createElement('div');
   el.className = 'dpick'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'escolher data');
   document.body.appendChild(el);
@@ -108,8 +109,8 @@ const MARK = {
   const pair = () => [...dt.closest('.rf, .period').querySelectorAll('.dt')];
   function draw(focus) {
     const today = localToday(), sel = val().value, [a, b] = pair().map(x => x.querySelector('.dval').value), n = shown(), range = a && b && a < b;
-    const title = (label, tip, i) => `<button type="button" class="dpt" data-view="${i}" aria-expanded="${months}" title="${tip}">${label}${V('M7 10l5 5 5-5')}</button>`;
-    const prev = l => `<button type="button" class="dpn" data-go="-1" aria-label="${l}">${V('M14.500 6.500L9 12l5.500 5.500')}</button>`, next = l => `<button type="button" class="dpn" data-go="1" aria-label="${l}">${V('M9.500 6.500L15 12l-5.500 5.500')}</button>`;
+    const title = (label, tip, i) => `<button type="button" class="dpt" data-view="${i}" aria-expanded="${months}" title="${tip}">${label}${UI_ICONS.down(20)}</button>`;
+    const prev = l => `<button type="button" class="dpn" data-go="-1" aria-label="${l}">${UI_ICONS.prev(20)}</button>`, next = l => `<button type="button" class="dpn" data-go="1" aria-label="${l}">${UI_ICONS.next(20)}</button>`;
     const month = i => {
       const m1 = addM(left, i), mz = addD(addM(m1, 1), -1), lead = utc(m1).getUTCDay(), len = +mz.slice(8), t = title(`${MES[+m1.slice(5, 7) - 1]} ${m1.slice(0, 4)}`, 'escolher mês e ano', i), P = prev('mês anterior'), N = next('próximo mês');
       const day = d => { const on = d === a || d === b, c = [on && 'on', range && d >= a && d <= b && 'in', range && (d === a || d === m1) && 'first', range && (d === b || d === mz) && 'last', d === today && 'today'];
@@ -187,7 +188,7 @@ const customPeriod = (() => {
   const cuts = () => { const r = get(); return !!r && (r[0].slice(8) !== '01' || r[1] !== monthEnd(r[1])); };
   const label = () => { const r = get(); return r ? `${br(r[0])} - ${br(r[1])}` : ''; };
   const CAL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg>';
-  const CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500L10 17L19 7"/></svg>';
+  const CK = UI_ICONS.check(18).replace('<svg ', '<svg class="ck" ');
   const field = (n, name, v) => `<label>${name}<span class="dt"><input type="text" class="rtxt" data-n="${n}" value="${br(v)}" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off"><button type="button" class="dcal" aria-label="abrir calendário">${CAL}</button><input type="hidden" class="dval" data-n="${n}" value="${v}"></span></label>`;
   const html = (on, today) => { const r = get() || [today.slice(0, 8) + '01', today];
     return `<button data-rangeopen="1" aria-expanded="${on}"><span class="n">período personalizado</span>${on ? CK : '<span style="width:18px"></span>'}</button><div class="rangebox" ${on ? '' : 'hidden'}><div class="rf">${field(0, 'de', r[0])}${field(1, 'até', r[1])}</div><p class="rerr" role="alert"></p><button class="rapply" data-rangeapply="1">aplicar</button></div>`; };

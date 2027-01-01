@@ -26,6 +26,7 @@
         "https://web.appdobreno.com.br/*"
       ],
       "js": [
+        "tag-analysis/icons.js",
         "save-and-add.js",
         "installments.js",
         "bundles.js",
@@ -33,7 +34,6 @@
         "toast-close.js",
         "columns.js",
         "tag-analysis/xlsx.js",
-        "tag-analysis/icons.js",
         "simulations.js",
         "currency.js",
         "notifications.js",

@@ -4,7 +4,6 @@ O que está combinado ou sugerido e **ainda não foi feito**. Uma pasta por muda
 
 | Mudança | Situação |
 |---|---|
-| [alinhar-visual](alinhar-visual/proposta.md) | Aguarda aprovação |
 | Dividir `simulations.js` (quase 2 mil linhas) em partes, sem mudar comportamento | Sugerida. Não começar sem aprovação |
 | Um arquivo só para falar com a API, no lugar de três cópias | Sugerida. Não começar sem aprovação |
 

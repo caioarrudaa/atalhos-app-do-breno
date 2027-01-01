@@ -16,8 +16,8 @@ Ao entregar, diga o que foi reaproveitado e o que é novo. "Nada novo" é a resp
 - **Ação nossa:** traço, `fill="none"`, `currentColor`, pontas redondas, em 24 por 24.
 - **Controle que imita o app** (campos do formulário, setas de mês): o ícone cheio do próprio app. No catálogo, `uso: 'app'`. Nunca use um desses para uma ação nossa.
 - **Tipos de movimentação:** sempre `TYPE_ICONS`, com a cor do tipo.
-- `uso: 'alinhar'` é dívida: está no código, mas a mesma ação já tem um padrão. Não copie.
-- Ícone usado em mais de um arquivo mora em `tag-analysis/icons.js`. No `manifest.json`, esse arquivo precisa vir antes de quem o usa.
+- Ícone usado em mais de um arquivo mora em `tag-analysis/icons.js`, o primeiro a carregar no app e na análise. No código, `UI_ICONS.edit(18)`, com o tamanho em pixels. No `page.html`, `<i data-icon="edit" data-size="18"></i>`.
+- `uso: 'alinhar'` é dívida: está no código, mas a mesma ação já tem um padrão. Não copie. Hoje não há nenhum.
 - Botão só com ícone tem `title` e `aria-label`.
 
 ## Botões
@@ -40,7 +40,8 @@ Ao entregar, diga o que foi reaproveitado e o que é novo. "Nada novo" é a resp
 | Texto | `--color-text-primary` | `--text` |
 | Texto apagado, ícone parado | `--color-text-muted` | `--muted` |
 | Fundo | `--color-bg-surface` | `--bg` |
-| Fundo ao passar o mouse | `--color-bg-subtle` | `--hover` |
+| Fundo ao passar o mouse, em botão redondo | `--color-bg-subtle` | `--subtle` |
+| Fundo ao passar o mouse, no resto | `--color-bg-subtle` | `--hover` |
 | Linha, borda fina | `--border-hairline` | `--line` |
 | Foco do teclado | `--color-border-focus` | `--accent` |
 

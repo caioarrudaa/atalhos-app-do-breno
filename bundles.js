@@ -71,14 +71,11 @@
     return n;
   }
 
-  const PENCIL =
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const PENCIL = UI_ICONS.edit(18);
   const BACK =
     '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>';
-  const TRASH =
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
-  const CLOSE =
-    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const TRASH = UI_ICONS.trash(18);
+  const CLOSE = UI_ICONS.close(24);
 
   // ---------- instant tooltip (the native title takes too long) ----------
   let tip = null;
@@ -293,8 +290,7 @@
   }
 
   // The app's own checkbox, cloned: identical box, colour and tick.
-  const CHECK_SVG =
-    '<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="currentColor"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  const CHECK_SVG = UI_ICONS.tick(16);
   function square(on) {
     const tpl = on ? checkTpl.on : checkTpl.off;
     if (tpl) {
