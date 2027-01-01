@@ -1,5 +1,5 @@
 """Builds demo.html: the extension's own análise page, with the made-up account of demo-data.js.
-Open it in Chrome to use it or to take screenshots. render.sh runs this first, so it always follows the code.
+Open it in Chrome to use it or to take screenshots. tests/loja-imagens.mjs runs this first, so it always follows the code.
 Address options: ?theme=dark, ?g=y|s|q|m (period), ?tag=via (one tag's page), ?y=600 (scrolled), ?hl=1 (highlighted dates of the trip)"""
 import pathlib
 here = pathlib.Path(__file__).resolve().parent

@@ -26,5 +26,21 @@
   add(5, 11, 'Cartao', 1186.4, ['via', 'nu'], 'Passagens para Salvador'); add(6, 9, 'Cartao', 1340, ['via', 'nu'], 'Pousada em Itacaré');
   [[10, 'Cartao', 96.5, 'Transfer do aeroporto', 'tran'], [11, 'Diario', 74, 'Moqueca na praia', 'rest'], [12, 'Cartao', 460, 'Passeio de barco', 'laz'], [13, 'Diario', 58.9, 'Acarajé e água de coco', 'rest'], [14, 'Cartao', 212.3, 'Jantar no centro', 'rest'], [15, 'Cartao', 980, 'Aluguel do carro', 'tran'], [16, 'Diario', 120, 'Trilha com guia', 'laz'], [17, 'Cartao', 188.7, 'Almoço em família', 'rest'], [18, 'Diario', 145, 'Lembranças', 'laz']].forEach(([d, t, v, n, x]) => add(7, d, t, v, t === 'Cartao' ? ['via', x, 'nu'] : ['via', x], n));
   add(8, 9, 'Cartao', 320, ['via', 'nu'], 'Fotos da viagem');
-  globalThis.DEMO = { today: TODAY, previsaoDia: 50, tags, movs: movs.filter(x => x.data <= TODAY || !['Diario', 'Cartao'].includes(x.tipo)).sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0) };
+  // the year ahead, for the horizonte: only what already has a date. The análise of 2026 does not use it
+  const futuro = [], next = (m, d, tipo, valor, tags, descricao) => futuro.push({ id: 'f' + futuro.length, data: `2027-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, tipo, valor, tags, descricao });
+  const card = [1180, 1040, 960, 1120, 990, 1060, 1240, 980, 1020, 1090, 1150, 1480];
+  for (let m = 1; m <= 12; m++) {
+    next(m, 5, 'Entrada', 6400, ['sal', 'itau'], 'Salário'); next(m, 6, 'Economia', 300, ['nu'], 'Reserva'); next(m, 8, 'Saida', 389, ['sau', 'itau'], 'Plano de saúde');
+    next(m, 10, 'Saida', 2050, ['casa', 'itau'], 'Aluguel'); next(m, 10, 'Saida', 540, ['casa', 'itau'], 'Condomínio'); next(m, 12, 'Saida', 175, ['casa', 'itau'], 'Conta de luz'); next(m, 15, 'Saida', 119.9, ['casa', 'itau'], 'Internet');
+    next(m, 15, 'Cartao', card[m - 1], ['nu'], 'Fatura do cartão');
+  }
+  next(1, 20, 'Saida', 1480, ['tran', 'itau'], 'IPVA'); next(11, 30, 'Entrada', 3200, ['sal', 'itau'], '13º salário, 1ª parcela'); next(12, 18, 'Entrada', 2560, ['sal', 'itau'], '13º salário, 2ª parcela');
+  // the scenarios of the images, as simulations.js keeps them
+  const sim = (id, data, tipo, valor, descricao, t, vezes) => ({ id, data, tipo, valor, descricao, tags: t.map(i => ({ id: i, nome: tags.find(x => x.id === i).nome })), ...(vezes && { rep: { tipo: 'monthly', ...(vezes < 99 && { vezes }) } }) });
+  const cenarios = [
+    { id: 'c1', nome: 'trocar de carro', diario: {}, itens: [sim('a', '2027-03-08', 'Entrada', 18000, 'Venda do carro atual', ['tran']), sim('b', '2027-03-08', 'Saida', 20500, 'Entrada do carro novo', ['tran']), sim('c', '2027-04-10', 'Saida', 490, 'Parcela do carro', ['tran'], 24), sim('d', '2027-03-15', 'Saida', 210, 'Seguro', ['tran'], 10)] },
+    { id: 'c2', nome: 'viagem em julho', diario: { '2027-07': 90 }, itens: [sim('e', '2027-04-12', 'Saida', 1450, 'Passagens', ['via']), sim('f', '2027-07-09', 'Saida', 1900, 'Hotel', ['via'])] },
+    { id: 'c3', nome: 'apartamento maior', diario: {}, itens: [sim('g', '2027-05-10', 'Saida', 750, 'Aluguel maior', ['casa'], 99), sim('h', '2027-05-03', 'Saida', 1800, 'Mudança', ['casa'])] },
+  ];
+  globalThis.DEMO = { today: TODAY, previsaoDia: 50, futuro, cenarios, tags, movs: movs.filter(x => x.data <= TODAY || !['Diario', 'Cartao'].includes(x.tipo)).sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0) };
 })();

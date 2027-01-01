@@ -33,5 +33,5 @@ sh roda.sh 15-simulacoes 2-falhas:a   # só algumas partes
 
 - O relógio dos testes no app é fixo (28/12/2026, em `lib-app.mjs`): eles não quebram com a virada do mês.
 - `17-aviso-cenarios` lê a 1.16.0 do histórico do git: precisa de um clone completo.
-- `loja.mjs` e `loja-capturas.mjs` não são testes: geram as capturas da loja.
+- `loja*.mjs` não são testes, são as imagens da loja: `node loja-capturas.mjs` fotografa o app com a conta fictícia e `node loja-imagens.mjs` monta `store-assets/out/`.
 - Falhou sem ninguém mexer na extensão? O app pode ter mudado: `npm run app` e rode de novo.
