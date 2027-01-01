@@ -29,6 +29,7 @@ sh roda.sh 15-simulacoes 2-falhas:a   # só algumas partes
 | `15-simulacoes`, `18-pdf-cenario`, `19-janela-do-dia` | simulações |
 | `20-botoes` | o mesmo botão é igual em telas diferentes, claro e escuro |
 | `5-volume`, `6-pdf` | contas enormes; demorados, fora do `npm test` |
+| `21-firefox` | o pacote do Firefox num Firefox de verdade, com perfil temporário; fora do `npm test`. Rode antes de publicar |
 
 - O relógio dos testes no app é fixo (28/12/2026, em `lib-app.mjs`): eles não quebram com a virada do mês.
 - `17-aviso-cenarios` lê a 1.16.0 do histórico do git: precisa de um clone completo.

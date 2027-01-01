@@ -8,7 +8,7 @@ O que a extensão faz **hoje**, uma página por função. O que ainda vai mudar 
 | [combinações de tags](combinacoes.md) | `bundles.js`, `tag-ids.js` | `15-simulacoes` cobre a seção dentro das simulações. **Sem teste:** a tela de tags do app e "gerir combinações". |
 | [parcelas digitáveis](parcelas.md) | `installments.js` | `10-parcelas` |
 | [análise](analise.md) | `tag-analysis.js` (menu e leitura), `tag-analysis/` (a página, em um iframe) | `1-numeros` (calculadora independente), `2-falhas`, `4-relogio-tela`, `7-graficos`, `11-esc`. À parte: `5-volume` |
-| [exportar a análise](exportar-analise.md) | `tag-analysis/export.js`, `xlsx.js`, `print.*`, `icons.js`; o PDF está em `shared.js` | `3-export`, `8-papel`. À parte: `6-pdf` |
+| [exportar a análise](exportar-analise.md) | `tag-analysis/export.js`, `xlsx.js`, `print.*`, `icons.js`; o PDF está em `shared.js` | `3-export`, `8-papel`. À parte: `6-pdf`, `21-firefox` |
 | [notificações](notificacoes.md) | `notifications.js` (opções e cópia das saídas), `background.js` (alarmes), `notify-permission.*` | `12-saidas`, `16-horario-app` |
 | [simulações](simulacoes.md) | `simulations.js`; PDF do cenário em `tag-analysis/scenario.*`; Excel em `tag-analysis/xlsx.js` | `15-simulacoes`, `18-pdf-cenario`, `19-janela-do-dia`, `20-botoes` |
 | [painel de movimentações](painel-de-movimentacoes.md) | `side-panel.js` | `11-esc` passa pela busca. **Sem teste:** o puxador, a posição da lista e reabrir o painel. |

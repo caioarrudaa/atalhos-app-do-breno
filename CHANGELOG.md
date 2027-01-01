@@ -18,6 +18,7 @@
 - Na análise, o aviso de novidades ficou mais claro e o botão é **atualizar**, com texto branco.
 - O puxador que alarga o painel de movimentações não fica mais por cima do "adicionar" e das outras janelas do app.
 - **Visual:** apagar, fechar, adicionar, buscar e as setas usam os mesmos ícones do app, em toda a extensão, e editar é sempre o mesmo lápis, e o botão de colapsar todas as colunas ficou igual aos botões do horizonte e da análise.
+- **Firefox:** exportar a análise em PDF voltou a funcionar. A página abria vazia, com "nada para exportar".
 
 ## 1.16.0, 2026-12-28
 

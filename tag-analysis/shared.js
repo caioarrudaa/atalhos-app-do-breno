@@ -258,10 +258,19 @@ const exportPdf = ({ el, draw, kind, name, mark = '', period }) => {
   copy.querySelector('.printhead').innerHTML = `<div class="ph-k">${name ? kind : 'app do breno'}</div><div class="ph-t">${mark}${esc(name || kind)}</div><div class="ph-s">${esc(period)} · gerado em ${when} · app do breno</div>`;
   const file = name ? `${kind} - ${name.replace(/[\\/:*?"<>|]/g, ' ').trim()}` : kind;
   // the copy goes from this page to that tab, in memory: the browser's storage refuses more than about 5 MB
-  const snap = { type: 'adb-ta-print', html: copy.outerHTML, period, kind, tag: name || '', title: `${file} - ${period.replace(/\//g, '-')}` }, tab = window.open('print.html', '_blank');
+  const snap = { type: 'adb-ta-print', html: copy.outerHTML, period, kind, tag: name || '', title: `${file} - ${period.replace(/\//g, '-')}` }, id = crypto.randomUUID(), tab = window.open(`print.html#${id}`, '_blank');
   if (!tab) return notice('o navegador bloqueou a aba do PDF. libere os pop-ups deste site e tente de novo.');
-  const hand = e => { if (e.source !== tab || e.origin !== location.origin || e.data !== 'adb-ta-print-ready') return; removeEventListener('message', hand); tab.postMessage(snap, location.origin); };
+  let given = false;
+  const hand = e => { if (e.source !== tab || e.origin !== location.origin || e.data !== 'adb-ta-print-ready') return; given = true; removeEventListener('message', hand); tab.postMessage(snap, location.origin); };
   addEventListener('message', hand);
+  // Firefox cuts the link between the two tabs, and an iframe like ours gets no extension messages there, only sends them:
+  // so it is sent until the tab answers
+  (async () => {
+    for (let i = 0; i < 40; i++) {
+      await new Promise(ok => setTimeout(ok, 250));
+      if (given || (await chrome.runtime.sendMessage({ ...snap, id }).catch(() => null))?.ok) return removeEventListener('message', hand);
+    }
+  })();
 };
 
 // ---------- "configurações avançadas" of a tag ----------
